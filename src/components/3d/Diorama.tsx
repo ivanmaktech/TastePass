@@ -503,3 +503,29 @@ export function WoodenBridge({
     </group>
   )
 }
+
+/** Small decorative satellite island: sandy mound with a few trees. */
+export function SatelliteIsland({ position, seed = 1 }: { position: [number, number, number]; seed?: number }) {
+  const items = useScatter(5, 1.4, seed * 17)
+  return (
+    <group position={position}>
+      <mesh castShadow receiveShadow position={[0, 0.1, 0]}>
+        <cylinderGeometry args={[2.6, 3.1, 0.5, 12]} />
+        <meshStandardMaterial color={DIORAMA.sand} flatShading />
+      </mesh>
+      <mesh castShadow receiveShadow position={[0, 0.45, 0]}>
+        <cylinderGeometry args={[2, 2.4, 0.4, 12]} />
+        <meshStandardMaterial color={DIORAMA.grass} flatShading />
+      </mesh>
+      {items.map((p, i) => (
+        <group key={i} position={[p.x, 0.65, p.z]}>
+          {p.c < 0.5 ? (
+            <Pine position={[0, 0, 0]} scale={0.7 + p.c * 0.5} />
+          ) : (
+            <RoundTree position={[0, 0, 0]} scale={0.6 + p.c * 0.5} />
+          )}
+        </group>
+      ))}
+    </group>
+  )
+}

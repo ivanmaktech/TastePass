@@ -250,6 +250,7 @@ import {
   RefLighthouse,
   useScatter,
   WoodenBridge,
+  SatelliteIsland,
 } from './Diorama'
 import { PalmTree } from './MalaysiaLandmarks'
 
@@ -961,8 +962,8 @@ export function UniverseScene({
       gl={{ antialias: true, alpha: true }}
       style={{ position: 'absolute', inset: 0 }}
     >
-      <color attach="background" args={['#bfe3ea']} />
-      <fog attach="fog" args={['#dfefff', 60, 140]} />
+      <color attach="background" args={['#b8dfe0']} />
+      <fog attach="fog" args={['#cfe8e4', 70, 160]} />
       <ambientLight intensity={0.75} />
       <directionalLight position={[20, 30, 10]} intensity={1.4} castShadow shadow-mapSize={[1024, 1024]} />
       <Suspense fallback={null}>
@@ -973,8 +974,41 @@ export function UniverseScene({
           <Cloud position={[0, 15, 10]} speed={0.08} opacity={0.35} bounds={[14, 2, 4]} color="#fbe9f4" />
         </Clouds>
         <Sea />
+        {/* backdrop hills like reference */}
+        <group position={[0, 0, -55]}>
+          <mesh castShadow receiveShadow position={[0, 6, 0]}>
+            <sphereGeometry args={[28, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
+            <meshStandardMaterial color='#8fbb8a' flatShading />
+          </mesh>
+          <mesh castShadow receiveShadow position={[-30, 4, 8]}>
+            <sphereGeometry args={[20, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
+            <meshStandardMaterial color='#7fae7c' flatShading />
+          </mesh>
+          <mesh castShadow receiveShadow position={[32, 5, 6]}>
+            <sphereGeometry args={[22, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
+            <meshStandardMaterial color='#86b584' flatShading />
+          </mesh>
+        </group>
+        <group position={[-60, 0, 20]}>
+          <mesh castShadow receiveShadow position={[0, 5, 0]}>
+            <sphereGeometry args={[18, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
+            <meshStandardMaterial color='#8fbb8a' flatShading />
+          </mesh>
+        </group>
+        <group position={[62, 0, 18]}>
+          <mesh castShadow receiveShadow position={[0, 6, 0]}>
+            <sphereGeometry args={[20, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
+            <meshStandardMaterial color='#7fae7c' flatShading />
+          </mesh>
+        </group>
         <Boats />
         <Chunk position={[-10, -0.4, -18]} size={0.9} color="#9a8f9e" />
+        {/* small satellite islands */}
+        <SatelliteIsland position={[-38, 0, 22]} seed={1} />
+        <SatelliteIsland position={[40, 0, 26]} seed={2} />
+        <SatelliteIsland position={[0, 0, 42]} seed={3} />
+        <SatelliteIsland position={[-52, 0, -10]} seed={4} />
+        <SatelliteIsland position={[55, 0, -6]} seed={5} />
         <Chunk position={[16, -0.5, 8]} size={0.7} color="#9a8f9e" />
         <Chunk position={[40, -0.4, 4]} size={1.1} color="#9a8f9e" />
         <Chunk position={[-40, -0.5, -4]} size={0.8} color="#9a8f9e" />
