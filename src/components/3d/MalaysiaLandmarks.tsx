@@ -1,0 +1,411 @@
+import { useMemo, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
+import * as THREE from 'three'
+
+// Malaysian landmark low-poly components + dense decoration pieces.
+
+/** Petronas Twin Towers (KLCC): silver towers with skybridge and spires. */
+export function PetronasTowers({
+  position,
+  scale = 1,
+}: {
+  position: [number, number, number]
+  scale?: number
+}) {
+  const spireL = useRef<THREE.Mesh>(null)
+  const spireR = useRef<THREE.Mesh>(null)
+  useFrame((state) => {
+    const pulse = 0.8 + Math.sin(state.clock.elapsedTime * 2) * 0.2
+    if (spireL.current) (spireL.current.material as THREE.MeshStandardMaterial).emissiveIntensity = pulse
+    if (spireR.current) (spireR.current.material as THREE.MeshStandardMaterial).emissiveIntensity = pulse
+  })
+  const tower = (x: number) => (
+    <group position={[x, 0, 0]}>
+      <mesh castShadow position={[0, 1.6, 0]}>
+        <cylinderGeometry args={[0.34, 0.42, 3.2, 12]} />
+        <meshStandardMaterial color="#cfd8e3" metalness={0.5} roughness={0.25} flatShading />
+      </mesh>
+      {/* ribbed bands */}
+      {[0.6, 1.4, 2.2].map((y) => (
+        <mesh key={y} position={[0, y, 0]}>
+          <cylinderGeometry args={[0.36, 0.36, 0.08, 12]} />
+          <meshStandardMaterial color="#e8eef5" flatShading />
+        </mesh>
+      ))}
+      {/* spire */}
+      <mesh ref={x < 0 ? spireL : spireR} castShadow position={[0, 3.85, 0]}>
+        <coneGeometry args={[0.08, 1.1, 6]} />
+        <meshStandardMaterial color="#e8eef5" emissive="#bfe6ff" emissiveIntensity={0.8} flatShading />
+      </mesh>
+    </group>
+  )
+  return (
+    <group position={position} scale={scale}>
+      {tower(-0.5)}
+      {tower(0.5)}
+      {/* skybridge */}
+      <mesh castShadow position={[0, 1.9, 0]}>
+        <boxGeometry args={[0.55, 0.14, 0.3]} />
+        <meshStandardMaterial color="#b8c4d4" metalness={0.4} roughness={0.3} />
+      </mesh>
+      {/* base plaza */}
+      <mesh receiveShadow position={[0, 0.06, 0]}>
+        <cylinderGeometry args={[1.1, 1.2, 0.12, 12]} />
+        <meshStandardMaterial color="#e8e4da" flatShading />
+      </mesh>
+      <mesh position={[0, 0.14, 0.9]}>
+        <boxGeometry args={[0.5, 0.08, 0.4]} />
+        <meshStandardMaterial color="#8fd47a" flatShading />
+      </mesh>
+      <mesh position={[0, 0.14, -0.9]}>
+        <boxGeometry args={[0.5, 0.08, 0.4]} />
+        <meshStandardMaterial color="#8fd47a" flatShading />
+      </mesh>
+    </group>
+  )
+}
+
+/** KL Tower (Menara Kuala Lumpur): slender tower with pod and antenna. */
+export function KLTower({
+  position,
+  scale = 1,
+}: {
+  position: [number, number, number]
+  scale?: number
+}) {
+  const pod = useRef<THREE.Mesh>(null)
+  useFrame((state) => {
+    if (pod.current) pod.current.rotation.y = state.clock.elapsedTime * 0.4
+  })
+  return (
+    <group position={position} scale={scale}>
+      <mesh castShadow receiveShadow position={[0, 0.1, 0]}>
+        <cylinderGeometry args={[0.7, 0.8, 0.2, 10]} />
+        <meshStandardMaterial color="#d8e2c8" flatShading />
+      </mesh>
+      <mesh castShadow position={[0, 1.5, 0]}>
+        <cylinderGeometry args={[0.14, 0.2, 2.6, 8]} />
+        <meshStandardMaterial color="#e3e9f0" flatShading />
+      </mesh>
+      <mesh ref={pod} castShadow position={[0, 3, 0]}>
+        <sphereGeometry args={[0.42, 10, 8]} />
+        <meshStandardMaterial color="#f5f0e6" flatShading />
+      </mesh>
+      <mesh castShadow position={[0, 3.7, 0]}>
+        <cylinderGeometry args={[0.05, 0.09, 0.9, 6]} />
+        <meshStandardMaterial color="#cfd8e3" flatShading />
+      </mesh>
+      <mesh position={[0, 4.25, 0]}>
+        <sphereGeometry args={[0.07, 6, 6]} />
+        <meshStandardMaterial color="#9fe8ff" emissive="#9fe8ff" emissiveIntensity={1.2} />
+      </mesh>
+    </group>
+  )
+}
+
+/** Putrajaya-style mosque: pink dome with minaret. */
+export function Mosque({
+  position,
+  scale = 1,
+  domeColor = '#f2b8c6',
+}: {
+  position: [number, number, number]
+  scale?: number
+  domeColor?: string
+}) {
+  return (
+    <group position={position} scale={scale}>
+      <mesh castShadow receiveShadow position={[0, 0.25, 0]}>
+        <boxGeometry args={[1.6, 0.5, 1.6]} />
+        <meshStandardMaterial color="#f5eee0" flatShading />
+      </mesh>
+      <mesh castShadow position={[0, 0.75, 0]}>
+        <sphereGeometry args={[0.62, 12, 10, 0, Math.PI * 2, 0, Math.PI / 2]} />
+        <meshStandardMaterial color={domeColor} flatShading />
+      </mesh>
+      <mesh position={[0, 1.42, 0]}>
+        <coneGeometry args={[0.1, 0.3, 8]} />
+        <meshStandardMaterial color="#e8c987" emissive="#e8c987" emissiveIntensity={0.4} />
+      </mesh>
+      {/* minaret */}
+      <mesh castShadow position={[1.1, 0.9, 1.1]}>
+        <cylinderGeometry args={[0.12, 0.15, 1.8, 8]} />
+        <meshStandardMaterial color="#f5eee0" flatShading />
+      </mesh>
+      <mesh castShadow position={[1.1, 1.9, 1.1]}>
+        <sphereGeometry args={[0.16, 8, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
+        <meshStandardMaterial color={domeColor} flatShading />
+      </mesh>
+      <mesh position={[1.1, 2.15, 1.1]}>
+        <sphereGeometry args={[0.06, 6, 6]} />
+        <meshStandardMaterial color="#ffe9a8" emissive="#ffe9a8" emissiveIntensity={1} />
+      </mesh>
+    </group>
+  )
+}
+
+/** Batu Caves: golden Murugan-like statue before a limestone hill with stairs. */
+export function BatuCaves({
+  position,
+  scale = 1,
+}: {
+  position: [number, number, number]
+  scale?: number
+}) {
+  return (
+    <group position={position} scale={scale}>
+      {/* limestone hill with cave arch */}
+      <mesh castShadow receiveShadow position={[0, 1.1, -0.6]}>
+        <dodecahedronGeometry args={[1.5, 0]} />
+        <meshStandardMaterial color="#b8b2a8" flatShading />
+      </mesh>
+      <mesh castShadow position={[0.9, 0.8, -0.3]}>
+        <dodecahedronGeometry args={[0.8, 0]} />
+        <meshStandardMaterial color="#c8c2b8" flatShading />
+      </mesh>
+      {/* cave mouth */}
+      <mesh position={[0, 0.75, 0.15]}>
+        <cylinderGeometry args={[0.45, 0.45, 0.5, 12, 1, false, 0, Math.PI]} />
+        <meshStandardMaterial color="#3a3440" side={THREE.DoubleSide} />
+      </mesh>
+      {/* golden statue */}
+      <mesh castShadow position={[-1, 0.85, 0.5]}>
+        <capsuleGeometry args={[0.22, 0.5, 4, 8]} />
+        <meshStandardMaterial color="#f5c542" metalness={0.55} roughness={0.3} emissive="#c9982a" emissiveIntensity={0.25} />
+      </mesh>
+      <mesh castShadow position={[-1, 1.5, 0.5]}>
+        <sphereGeometry args={[0.18, 8, 8]} />
+        <meshStandardMaterial color="#f5c542" metalness={0.55} roughness={0.3} />
+      </mesh>
+      {/* rainbow stairs */}
+      {Array.from({ length: 6 }, (_, i) => (
+        <mesh key={i} castShadow position={[-0.35 + i * 0.12, 0.12 + i * 0.18, 0.75 - i * 0.12]}>
+          <boxGeometry args={[0.7, 0.06, 0.2]} />
+          <meshStandardMaterial
+            color={['#e2604f', '#f0975a', '#f5c542', '#77c97a', '#5b9bd5', '#8b6fc9'][i]}
+            flatShading
+          />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
+/** Penang beach corner: sand, palm trees, beach umbrella. */
+export function PenangBeach({
+  position,
+  scale = 1,
+}: {
+  position: [number, number, number]
+  scale?: number
+}) {
+  return (
+    <group position={position} scale={scale}>
+      {/* sand patch */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow position={[0, 0.32, 0]}>
+        <circleGeometry args={[1.6, 16]} />
+        <meshStandardMaterial color="#f7e9c8" />
+      </mesh>
+      <PalmTree position={[-0.7, 0.32, -0.3]} />
+      <PalmTree position={[0.8, 0.32, 0.2]} scale={0.8} />
+      {/* umbrella */}
+      <mesh castShadow position={[0.2, 0.55, 0.5]}>
+        <coneGeometry args={[0.4, 0.3, 8]} />
+        <meshStandardMaterial color="#e2604f" flatShading />
+      </mesh>
+      <mesh position={[0.2, 0.35, 0.5]}>
+        <cylinderGeometry args={[0.02, 0.02, 0.5, 5]} />
+        <meshStandardMaterial color="#a8683f" />
+      </mesh>
+      {/* towel */}
+      <mesh rotation={[-Math.PI / 2, 0, 0.4]} position={[-0.3, 0.34, 0.5]}>
+        <planeGeometry args={[0.5, 0.25]} />
+        <meshStandardMaterial color="#5b9bd5" />
+      </mesh>
+    </group>
+  )
+}
+
+export function PalmTree({ position, scale = 1 }: { position: [number, number, number]; scale?: number }) {
+  const leaves = Array.from({ length: 6 }, (_, i) => {
+    const a = (i / 6) * Math.PI * 2
+    return { rot: [0.5, a, 0.35] as [number, number, number], pos: [Math.cos(a) * 0.3, 1.3, Math.sin(a) * 0.3] as [number, number, number] }
+  })
+  return (
+    <group position={position} scale={scale}>
+      <mesh castShadow position={[0, 0.65, 0]} rotation={[0.08, 0, 0.1]}>
+        <cylinderGeometry args={[0.07, 0.11, 1.3, 6]} />
+        <meshStandardMaterial color="#a8683f" flatShading />
+      </mesh>
+      {leaves.map((l, i) => (
+        <mesh key={i} castShadow position={l.pos} rotation={l.rot}>
+          <coneGeometry args={[0.16, 0.7, 4]} />
+          <meshStandardMaterial color="#5fbf77" flatShading />
+        </mesh>
+      ))}
+      <mesh position={[0.12, 1.05, 0.08]}>
+        <sphereGeometry args={[0.09, 6, 6]} />
+        <meshStandardMaterial color="#8a5a3b" flatShading />
+      </mesh>
+    </group>
+  )
+}
+
+/** Langkawi Sky Bridge: curved suspension deck on a single pylon. */
+export function LangkawiSkyBridge({
+  position,
+  scale = 1,
+}: {
+  position: [number, number, number]
+  scale?: number
+}) {
+  const curve = useMemo(() => {
+    const a = new THREE.Vector3(-1.6, 1.8, 0)
+    const m = new THREE.Vector3(0, 2.4, 0)
+    const b = new THREE.Vector3(1.6, 1.8, 0)
+    return new THREE.QuadraticBezierCurve3(a, m, b)
+  }, [])
+  const geo = useMemo(() => new THREE.TubeGeometry(curve, 24, 0.09, 6, false), [curve])
+  const pylon = useRef<THREE.Mesh>(null)
+  useFrame((state) => {
+    if (pylon.current) pylon.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.5) * 0.05
+  })
+  return (
+    <group position={position} scale={scale}>
+      {/* pylon tower */}
+      <mesh ref={pylon} castShadow position={[0, 1.2, 0]}>
+        <cylinderGeometry args={[0.14, 0.2, 2.6, 8]} />
+        <meshStandardMaterial color="#cfd8e3" metalness={0.4} roughness={0.3} flatShading />
+      </mesh>
+      {/* curved deck */}
+      <mesh geometry={geo} castShadow>
+        <meshStandardMaterial color="#e8eef5" metalness={0.3} roughness={0.4} flatShading />
+      </mesh>
+      {/* cables */}
+      {[-1.1, -0.55, 0.55, 1.1].map((x, i) => {
+        const t = (x + 1.6) / 3.2
+        const p = curve.getPoint(t)
+        return (
+          <mesh key={i} position={[(p.x + 0) / 2, (p.y + 2.3) / 2, p.z]} rotation={[0, 0, x < 0 ? 0.5 : -0.5]}>
+            <cylinderGeometry args={[0.015, 0.015, Math.abs(2.3 - p.y) * 2, 4]} />
+            <meshStandardMaterial color="#8a95a5" />
+          </mesh>
+        )
+      })}
+    </group>
+  )
+}
+
+/** Malacca-style shophouse row: colourful terraced roofs. */
+export function ShophouseRow({
+  position,
+  scale = 1,
+  colors = ['#e2604f', '#f0975a', '#f5c542', '#77c97a'],
+}: {
+  position: [number, number, number]
+  scale?: number
+  colors?: string[]
+}) {
+  return (
+    <group position={position} scale={scale}>
+      {colors.map((c, i) => (
+        <group key={i} position={[-0.9 + i * 0.6, 0, 0]}>
+          <mesh castShadow receiveShadow position={[0, 0.35, 0]}>
+            <boxGeometry args={[0.55, 0.7, 0.6]} />
+            <meshStandardMaterial color="#f5eee0" flatShading />
+          </mesh>
+          <mesh castShadow position={[0, 0.78, 0]} rotation={[0, 0, 0]}>
+            <boxGeometry args={[0.62, 0.12, 0.66]} />
+            <meshStandardMaterial color={c} flatShading />
+          </mesh>
+          <mesh position={[0, 0.3, 0.31]}>
+            <boxGeometry args={[0.16, 0.22, 0.02]} />
+            <meshStandardMaterial color="#3a3440" />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  )
+}
+
+/** Rotunda canopy (KL Sentral / Dataran Merdeka style). */
+export function DataranFlagpole({ position, scale = 1 }: { position: [number, number, number]; scale?: number }) {
+  return (
+    <group position={position} scale={scale}>
+      <mesh castShadow position={[0, 0.9, 0]}>
+        <cylinderGeometry args={[0.03, 0.04, 1.8, 6]} />
+        <meshStandardMaterial color="#cfd8e3" />
+      </mesh>
+      <mesh position={[0.22, 1.55, 0]} rotation={[0, 0, -Math.PI / 2]}>
+        <planeGeometry args={[0.44, 0.28]} />
+        <meshStandardMaterial color="#e2604f" side={THREE.DoubleSide} />
+      </mesh>
+    </group>
+  )
+}
+
+/** Dense tree cluster for lush decoration. */
+export function TreeCluster({
+  position,
+  count = 5,
+  scale = 1,
+  colors = ['#5fbf77', '#77d68d', '#4aa868'],
+}: {
+  position: [number, number, number]
+  count?: number
+  scale?: number
+  colors?: string[]
+}) {
+  const trees = useMemo(
+    () =>
+      Array.from({ length: count }, (_, i) => ({
+        x: Math.cos(i * 2.4) * (0.5 + (i % 3) * 0.45),
+        z: Math.sin(i * 2.4) * (0.5 + (i % 2) * 0.5),
+        s: 0.5 + (i % 3) * 0.25,
+        c: colors[i % colors.length],
+      })),
+    [count, colors],
+  )
+  return (
+    <group position={position} scale={scale}>
+      {trees.map((t, i) => (
+        <group key={i} position={[t.x, 0, t.z]} scale={t.s}>
+          <mesh castShadow position={[0, 0.3, 0]}>
+            <cylinderGeometry args={[0.07, 0.1, 0.6, 5]} />
+            <meshStandardMaterial color="#8a5a3b" flatShading />
+          </mesh>
+          <mesh castShadow position={[0, 0.85, 0]}>
+            <sphereGeometry args={[0.42, 7, 6]} />
+            <meshStandardMaterial color={t.c} flatShading />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  )
+}
+
+/** Small bush blob. */
+export function Bush({ position, color = '#77d68d', scale = 1 }: { position: [number, number, number]; color?: string; scale?: number }) {
+  return (
+    <mesh castShadow position={position} scale={scale}>
+      <sphereGeometry args={[0.28, 7, 6]} />
+      <meshStandardMaterial color={color} flatShading />
+    </mesh>
+  )
+}
+
+/** Street lamp with warm glow. */
+export function Lamp({ position }: { position: [number, number, number] }) {
+  return (
+    <group position={position}>
+      <mesh position={[0, 0.4, 0]}>
+        <cylinderGeometry args={[0.025, 0.035, 0.8, 5]} />
+        <meshStandardMaterial color="#4a4458" />
+      </mesh>
+      <mesh position={[0, 0.85, 0]}>
+        <sphereGeometry args={[0.09, 6, 6]} />
+        <meshStandardMaterial color="#ffe9a8" emissive="#ffd97a" emissiveIntensity={1.1} />
+      </mesh>
+    </group>
+  )
+}

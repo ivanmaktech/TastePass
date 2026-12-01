@@ -10,17 +10,13 @@ import {
   Crystal,
   House,
   Chunk,
-  Castle,
   CrystalFountain,
   Waterfall,
   TasteBuddy3D,
   MagicBridge,
   Coin,
   Pavilion,
-  Tower,
   Library,
-  Forge,
-  Workshop,
   Gazebo,
   Pond,
   ObservatoryDome,
@@ -240,6 +236,48 @@ function TravellingParticles({ world, active, transition }: { world: WorldDef; a
 }
 
 // ---------------- Island contents ----------------
+// ---------------- Island contents (Malaysian landmark edition) ----------------
+
+/** Shared lush decoration ring placed on every island. */
+function LushRing({ radius = 3.6, seed = 0, palms = false }: { radius?: number; seed?: number; palms?: boolean }) {
+  const items = useMemo(() => {
+    const arr: { x: number; z: number; type: number; c: string }[] = []
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2 + seed
+      arr.push({
+        x: Math.cos(a) * (radius + (i % 3) * 0.35),
+        z: Math.sin(a) * (radius + (i % 2) * 0.3),
+        type: i % 3,
+        c: ['#5fbf77', '#77d68d', '#4aa868'][i % 3],
+      })
+    }
+    return arr
+  }, [radius, seed])
+  return (
+    <group>
+      {items.map((t, i) =>
+        palms && i % 3 === 0 ? (
+          <PalmTree key={i} position={[t.x, 0, t.z]} scale={0.8} />
+        ) : t.type === 1 ? (
+          <TreeCluster key={i} position={[t.x, 0, t.z]} count={3} scale={0.6} />
+        ) : (
+          <group key={i} position={[t.x, 0, t.z]}>
+            <mesh castShadow position={[0, 0.28, 0]}>
+              <cylinderGeometry args={[0.06, 0.09, 0.55, 5]} />
+              <meshStandardMaterial color="#8a5a3b" flatShading />
+            </mesh>
+            <mesh castShadow position={[0, 0.75, 0]}>
+              <sphereGeometry args={[0.38, 7, 6]} />
+              <meshStandardMaterial color={t.c} flatShading />
+            </mesh>
+          </group>
+        ),
+      )}
+    </group>
+  )
+}
+
+import { PetronasTowers, KLTower, Mosque, BatuCaves, PenangBeach, PalmTree, LangkawiSkyBridge, ShophouseRow, DataranFlagpole, TreeCluster, Bush, Lamp } from './MalaysiaLandmarks'
 
 function HomeIslandContent({
   onNavigate,
@@ -253,49 +291,64 @@ function HomeIslandContent({
   const dests = worlds.filter((w) => w.id !== 'home')
   return (
     <group>
-      {/* big hub island */}
-      <group scale={1.7}>
+      {/* big hub island — KL skyline base */}
+      <group scale={1.9}>
         <mesh castShadow receiveShadow position={[0, 0, 0]}>
-          <cylinderGeometry args={[5.2, 4.4, 0.7, 12]} />
-          <meshStandardMaterial color="#8fd47a" flatShading />
+          <cylinderGeometry args={[5.4, 4.6, 0.7, 14]} />
+          <meshStandardMaterial color="#9edd85" flatShading />
         </mesh>
         <mesh castShadow receiveShadow position={[0, -1.6, 0]}>
-          <cylinderGeometry args={[4.4, 1, 2.6, 12]} />
+          <cylinderGeometry args={[4.6, 1, 2.6, 14]} />
           <meshStandardMaterial color="#8a7f96" flatShading />
         </mesh>
-        <Chunk position={[6, -4.4, 2]} size={0.9} color="#8a7f96" />
-        <Chunk position={[-5.5, -3.8, 3]} size={0.6} color="#8a7f96" />
+        <Chunk position={[6.2, -4.4, 2]} size={0.9} color="#8a7f96" />
+        <Chunk position={[-5.8, -3.8, 3]} size={0.6} color="#8a7f96" />
       </group>
 
-      {/* central plaza */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.37, 0]}>
-        <circleGeometry args={[3.4, 24]} />
-        <meshStandardMaterial color="#e8ddf5" />
-      </mesh>
-      <CrystalFountain position={[0, 0.35, 0]} scale={1.1} />
-      <TasteBuddy3D position={[1.6, 0.9, 1.8]} scale={0.8} />
-      <Label position={[1.6, 2.2, 1.8]} text="🤖 TasteBuddy" small />
-
-      {/* castle */}
+      {/* KLCC — Petronas Twin Towers as the TastePass Castle centerpiece */}
       <Clickable onClick={() => {}}>
-        <Castle position={[-4.6, 0.35, -4]} scale={0.85} />
+        <PetronasTowers position={[-2.6, 0.35, -2.8]} scale={0.85} />
       </Clickable>
-      <Label position={[-4.6, 4.6, -4]} text="🏰 TastePass Castle" small />
+      <Label position={[-2.6, 4.4, -2.8]} text="🏰 TastePass KLCC" small />
 
-      {/* TasteBuddy garden */}
-      <group position={[4.4, 0.35, -4]}>
-        <Tree position={[0, 0, 0]} scale={0.8} color="#77d68d" />
-        <Tree position={[0.9, 0, 0.6]} scale={0.6} color="#a8e6a0" />
-        <Crystal position={[-0.7, 0.4, 0.5]} scale={0.4} color="#f9a8d4" />
-        <Crystal position={[0.4, 0.3, -0.8]} scale={0.35} color="#fbcfe8" />
-      </group>
-      <Label position={[4.4, 2.6, -4]} text="🌸 TasteBuddy Garden" small />
+      {/* KL Tower on a small hill */}
+      <Clickable onClick={() => {}}>
+        <group position={[3.6, 0.35, -3]}>
+          <mesh castShadow receiveShadow position={[0, 0.12, 0]}>
+            <sphereGeometry args={[0.85, 9, 7]} />
+            <meshStandardMaterial color="#9edd85" flatShading />
+          </mesh>
+          <KLTower position={[0, 0.4, 0]} scale={0.75} />
+        </group>
+      </Clickable>
+      <Label position={[3.6, 3.4, -3]} text="📡 KL Tower" small />
 
-      {/* four gateways at island edge facing each destination */}
+      {/* Central plaza with crystal fountain + TasteBuddy */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.37, 1.4]}>
+        <circleGeometry args={[2.8, 24]} />
+        <meshStandardMaterial color="#f2ecdd" />
+      </mesh>
+      <CrystalFountain position={[0, 0.35, 1.4]} scale={1} />
+      <TasteBuddy3D position={[1.5, 0.85, 2.6]} scale={0.75} />
+      <Label position={[1.5, 2, 2.6]} text="🤖 TasteBuddy" small />
+
+      {/* Merdeka flag + lamps around plaza */}
+      <DataranFlagpole position={[-2.2, 0.37, 1]} scale={0.9} />
+      <Lamp position={[2.2, 0.37, 0.4]} />
+      <Lamp position={[-1.2, 0.37, 3.4]} />
+      <Lamp position={[1.4, 0.37, -0.6]} />
+
+      {/* gardens: shophouse row + bushes */}
+      <ShophouseRow position={[0.4, 0.37, 4.6]} scale={0.7} />
+      <Label position={[0.4, 1.5, 4.6]} text="🏘️ TasteBuddy Garden" small />
+      <Bush position={[-3.8, 0.5, 2.8]} />
+      <Bush position={[4.4, 0.5, 1.8]} color="#a8e6a0" />
+
+      {/* four gateways at island edge */}
       {dests.map((w) => {
         const angle = Math.atan2(w.position[2], w.position[0])
-        const gx = Math.cos(angle) * 7.4
-        const gz = Math.sin(angle) * 7.4
+        const gx = Math.cos(angle) * 8.2
+        const gz = Math.sin(angle) * 8.2
         const rotY = -angle + Math.PI / 2
         const colors: Record<string, string> = {
           dna: '#b79bef',
@@ -306,7 +359,6 @@ function HomeIslandContent({
         return (
           <group key={w.id} position={[gx, 0.35, gz]} rotation={[0, rotY, 0]}>
             <Clickable onClick={() => onNavigate(w.id)}>
-              {/* gateway arch */}
               <mesh castShadow position={[0, 1.5, 0]}>
                 <torusGeometry args={[1, 0.18, 10, 24, Math.PI]} />
                 <meshStandardMaterial color={colors[w.id]} emissive={colors[w.id]} emissiveIntensity={0.55} flatShading />
@@ -346,14 +398,10 @@ function HomeIslandContent({
         )
       })}
 
-      {/* gardens & waterfalls */}
-      <Tree position={[-2.5, 0.35, 3.4]} scale={0.9} />
-      <Tree position={[2.8, 0.35, -2.6]} scale={0.7} />
-      <Waterfall position={[7.6, -0.6, 2.4]} />
-      <Waterfall position={[-7.2, -0.6, -3]} color="#e8ddf5" />
-      {/* DNA progress mini-crystal cluster near fountain */}
+      {/* waterfall off the edge + DNA progress crystals */}
+      <Waterfall position={[8.8, -0.6, 2.6]} />
       {Array.from({ length: Math.min(confirmedCount, 5) }, (_, i) => (
-        <Crystal key={i} position={[2.2 + i * 0.35, 0.7, 3.1]} scale={0.22} color="#c4b5fd" />
+        <Crystal key={i} position={[2.4 + i * 0.35, 0.72, 3.4]} scale={0.2} color="#c4b5fd" />
       ))}
     </group>
   )
@@ -387,7 +435,7 @@ function DNAIslandContent({
       <Clickable onClick={() => onLandmark('dna-core')}>
         <Bobber speed={0.8} amount={0.25}>
           <Spinner speed={0.5}>
-            <mesh castShadow position={[0, 4.2, 0]} scale={1.6 + growth * 0.9}>
+            <mesh castShadow position={[0, 4.2, 0]} scale={1.5 + growth * 0.8}>
               <octahedronGeometry args={[1, 0]} />
               <meshStandardMaterial color={coreColor} emissive={coreColor} emissiveIntensity={0.85} transparent opacity={0.9} flatShading />
             </mesh>
@@ -399,17 +447,17 @@ function DNAIslandContent({
       </Clickable>
       <Label position={[-30, 6.9, -14]} text="💎 Shopping DNA Core" small onClick={() => onLandmark('dna-core')} />
 
-      {/* Style Pavilion — purple glass */}
+      {/* Style Pavilion — Putrajaya mosque as the purple glass pavilion */}
       <Clickable onClick={() => onLandmark('dna-style')}>
-        <Pavilion position={[-3.4, 0.3, 2.6]} glassColor="#c4b5fd" scale={0.8} />
+        <Mosque position={[-3, 0.3, 2.2]} scale={0.75} domeColor="#d8c7fb" />
       </Clickable>
-      <Label position={[-33.4, 4.4, -11.4]} text="💜 Style Pavilion" small onClick={() => onLandmark('dna-style')} />
+      <Label position={[-33, 4, -11.8]} text="💜 Style Pavilion" small onClick={() => onLandmark('dna-style')} />
 
       {/* Colour Garden — crystal flowers */}
       <Clickable onClick={() => onLandmark('dna-colour')}>
-        <group position={[3.2, 0.3, 2.8]}>
+        <group position={[3, 0.3, 2.4]}>
           {['#f9a8d4', '#a8e6e0', '#f5c542', '#c4b5fd'].map((c, i) => (
-            <group key={i} position={[Math.cos(i * 1.7) * 0.8, 0, Math.sin(i * 1.7) * 0.8]}>
+            <group key={i} position={[Math.cos(i * 1.7) * 0.7, 0, Math.sin(i * 1.7) * 0.7]}>
               <mesh position={[0, 0.3, 0]}>
                 <cylinderGeometry args={[0.03, 0.03, 0.6, 5]} />
                 <meshStandardMaterial color="#6fbf73" />
@@ -422,37 +470,37 @@ function DNAIslandContent({
           ))}
         </group>
       </Clickable>
-      <Label position={[-27, 4, -11.2]} text="🎨 Colour Garden" small onClick={() => onLandmark('dna-colour')} />
+      <Label position={[-27, 4, -11.6]} text="🎨 Colour Garden" small onClick={() => onLandmark('dna-colour')} />
 
-      {/* Budget Tower — golden with coins */}
+      {/* Budget Tower — KL Tower with floating coins */}
       <Clickable onClick={() => onLandmark('dna-budget')}>
-        <Tower position={[-3, 0.3, -2.8]} color="#e8c987" roofColor="#d4a017" scale={0.9} />
-        <Coin position={[-3.8, 2.6, -2]} scale={0.8} />
-        <Coin position={[-2.2, 3, -2.6]} scale={0.7} />
+        <KLTower position={[-2.8, 0.3, -2.6]} scale={0.7} />
+        <Coin position={[-3.6, 2.6, -2]} scale={0.8} />
+        <Coin position={[-2, 3, -2.4]} scale={0.7} />
       </Clickable>
-      <Label position={[-27, 4.9, -16.8]} text="💰 Budget Tower" small onClick={() => onLandmark('dna-budget')} />
+      <Label position={[-32.8, 4.6, -16.6]} text="💰 Budget Tower" small onClick={() => onLandmark('dna-budget')} />
 
-      {/* Quality Forge */}
+      {/* Quality Forge — Batu Caves golden statue workshop */}
       <Clickable onClick={() => onLandmark('dna-quality')}>
-        <Forge position={[3.2, 0.3, -2.6]} scale={0.85} />
+        <BatuCaves position={[2.8, 0.3, -2.4]} scale={0.65} />
       </Clickable>
-      <Label position={[-26.8, 3.8, -16.6]} text="🛡️ Quality Forge" small onClick={() => onLandmark('dna-quality')} />
+      <Label position={[-27.2, 4, -16.4]} text="🛡️ Quality Forge" small onClick={() => onLandmark('dna-quality')} />
 
-      {/* Functionality Workshop */}
+      {/* Functionality Workshop — glass workshop tent */}
       <Clickable onClick={() => onLandmark('dna-function')}>
-        <Workshop position={[0, 0.3, -4]} scale={0.8} />
+        <Pavilion position={[0, 0.3, -3.6]} glassColor="#a8e6e0" scale={0.65} />
       </Clickable>
-      <Label position={[-30, 4, -18]} text="⚙️ Functionality Workshop" small onClick={() => onLandmark('dna-function')} />
+      <Label position={[-30, 3.6, -17.6]} text="⚙️ Functionality Workshop" small onClick={() => onLandmark('dna-function')} />
 
-      {/* Brand Library */}
+      {/* Brand Library — shophouse row */}
       <Clickable onClick={() => onLandmark('dna-brand')}>
-        <Library position={[0, 0.3, 3.8]} scale={0.85} />
+        <ShophouseRow position={[0, 0.3, 3.4]} scale={0.65} colors={['#c4b5fd', '#f9a8d4', '#a8e6e0', '#f5c542']} />
       </Clickable>
-      <Label position={[-30, 4.4, -10.2]} text="📚 Brand Library" small onClick={() => onLandmark('dna-brand')} />
+      <Label position={[-30, 3.9, -10.6]} text="📚 Brand Library" small onClick={() => onLandmark('dna-brand')} />
 
-      <Waterfall position={[5.6, -0.8, -1]} color="#d8c7fb" />
-      <Crystal position={[-4.6, 0.8, 0.4]} scale={0.4} />
-      <Crystal position={[4.8, 0.7, -0.6]} scale={0.35} />
+      <Waterfall position={[5.4, -0.8, -1]} color="#d8c7fb" />
+      <LushRing radius={3.4} seed={1} />
+      <Bush position={[-4.4, 0.5, 0.6]} color="#d8c7fb" />
     </group>
   )
 }
@@ -471,69 +519,49 @@ function MarketplaceIslandContent({ onLandmark, savedCount }: { onLandmark: (id:
         </mesh>
       </group>
 
-      {/* Grand plaza */}
+      {/* Grand plaza + fountain */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.36, 0]}>
-        <circleGeometry args={[2.4, 20]} />
+        <circleGeometry args={[2.2, 20]} />
         <meshStandardMaterial color="#f5e9c9" />
       </mesh>
       <Clickable onClick={() => onLandmark('mkt-plaza')}>
-        <CrystalFountain position={[0, 0.35, 0]} scale={0.8} />
+        <CrystalFountain position={[0, 0.35, 0]} scale={0.75} />
       </Clickable>
-      <Label position={[30, 4.4, -14]} text="🏆 Grand Marketplace Plaza" small onClick={() => onLandmark('mkt-plaza')} />
+      <Label position={[30, 4.2, -14]} text="🏆 Grand Marketplace Plaza" small onClick={() => onLandmark('mkt-plaza')} />
 
-      {/* Shopee Trading Hall — pagoda style */}
+      {/* Shopee Trading Hall — orange shophouse bazaar row */}
       <Clickable onClick={() => onLandmark('mkt-shopee')}>
-        <group position={[-3.4, 0.3, 2.6]} scale={0.8}>
-          <mesh castShadow position={[0, 0.5, 0]}>
-            <boxGeometry args={[1.6, 1, 1.6]} />
-            <meshStandardMaterial color="#f6d8b8" flatShading />
-          </mesh>
-          <mesh castShadow position={[0, 1.35, 0]}>
-            <coneGeometry args={[1.35, 0.55, 4]} />
-            <meshStandardMaterial color="#e2604f" flatShading />
-          </mesh>
-          <mesh castShadow position={[0, 1.75, 0]}>
-            <coneGeometry args={[0.9, 0.45, 4]} />
-            <meshStandardMaterial color="#e2604f" flatShading />
-          </mesh>
-        </group>
+        <ShophouseRow position={[-2.6, 0.3, 2.2]} scale={0.75} colors={['#e2604f', '#f0975a', '#f5c542', '#e2604f']} />
       </Clickable>
-      <Label position={[26.6, 3.9, -11.4]} text="🛍️ Shopee Trading Hall" small onClick={() => onLandmark('mkt-shopee')} />
+      <Label position={[27.4, 3.6, -11.8]} text="🛍️ Shopee Trading Hall" small onClick={() => onLandmark('mkt-shopee')} />
 
-      {/* Lazada Shopping Palace — domed palace */}
+      {/* Lazada Shopping Palace — domed mosque-palace hybrid */}
       <Clickable onClick={() => onLandmark('mkt-lazada')}>
-        <group position={[3.4, 0.3, 2.6]} scale={0.8}>
-          <mesh castShadow position={[0, 0.5, 0]}>
-            <boxGeometry args={[1.7, 1, 1.7]} />
-            <meshStandardMaterial color="#fdf3e3" flatShading />
+        <Mosque position={[2.8, 0.3, 2.2]} scale={0.8} domeColor="#f5c542" />
+      </Clickable>
+      <Label position={[32.8, 4.2, -11.8]} text="🏪 Lazada Shopping Palace" small onClick={() => onLandmark('mkt-lazada')} />
+
+      {/* Match Tower — KL Tower golden */}
+      <Clickable onClick={() => onLandmark('mkt-match')}>
+        <group position={[0, 0.3, -3]}>
+          <mesh castShadow receiveShadow position={[0, 0.1, 0]}>
+            <sphereGeometry args={[0.7, 8, 6]} />
+            <meshStandardMaterial color="#f0c4d8" flatShading />
           </mesh>
-          <mesh castShadow position={[0, 1.4, 0]}>
-            <sphereGeometry args={[0.95, 12, 10, 0, Math.PI * 2, 0, Math.PI / 2]} />
-            <meshStandardMaterial color="#f5c542" flatShading metalness={0.3} />
-          </mesh>
-          <mesh position={[0, 2.35, 0]}>
-            <sphereGeometry args={[0.12, 8, 8]} />
-            <meshStandardMaterial color="#fff3c9" emissive="#ffd97a" emissiveIntensity={1} />
-          </mesh>
+          <KLTower position={[0, 0.3, 0]} scale={0.7} />
         </group>
       </Clickable>
-      <Label position={[33.4, 4, -11.4]} text="🏪 Lazada Shopping Palace" small onClick={() => onLandmark('mkt-lazada')} />
-
-      {/* Match Tower */}
-      <Clickable onClick={() => onLandmark('mkt-match')}>
-        <Tower position={[0, 0.3, -3.2]} color="#f5c542" roofColor="#e8a04a" scale={1.1} />
-      </Clickable>
-      <Label position={[30, 5.7, -17.2]} text="🎯 Match Tower" small onClick={() => onLandmark('mkt-match')} />
+      <Label position={[30, 5, -17]} text="🎯 Match Tower" small onClick={() => onLandmark('mkt-match')} />
 
       {/* Comparison Hall */}
       <Clickable onClick={() => onLandmark('mkt-compare')}>
-        <House position={[-4, 0.3, -1.6]} wallColor="#f6d8b8" roofColor="#e8a04a" scale={0.8} />
+        <House position={[-3.6, 0.3, -1.4]} wallColor="#f6d8b8" roofColor="#e8a04a" scale={0.75} />
       </Clickable>
-      <Label position={[26, 3.8, -15.6]} text="⚖️ Comparison Hall" small onClick={() => onLandmark('mkt-compare')} />
+      <Label position={[26.4, 3.6, -15.4]} text="⚖️ Comparison Hall" small onClick={() => onLandmark('mkt-compare')} />
 
       {/* Favourite Vault */}
       <Clickable onClick={() => onLandmark('mkt-vault')}>
-        <group position={[4, 0.3, -1.6]} scale={0.8}>
+        <group position={[3.6, 0.3, -1.4]} scale={0.75}>
           <mesh castShadow position={[0, 0.45, 0]}>
             <boxGeometry args={[1.2, 0.9, 1.2]} />
             <meshStandardMaterial color="#e8c987" flatShading />
@@ -544,29 +572,32 @@ function MarketplaceIslandContent({ onLandmark, savedCount }: { onLandmark: (id:
           </mesh>
         </group>
       </Clickable>
-      <Label position={[34, 3.8, -15.6]} text={`💜 Favourite Vault${savedCount ? ` (${savedCount})` : ''}`} small onClick={() => onLandmark('mkt-vault')} />
+      <Label position={[33.6, 3.6, -15.4]} text={`💜 Favourite Vault${savedCount ? ` (${savedCount})` : ''}`} small onClick={() => onLandmark('mkt-vault')} />
 
-      {/* Product Gallery */}
+      {/* Product Gallery — market stalls */}
       <Clickable onClick={() => onLandmark('mkt-gallery')}>
-        <group position={[0, 0.3, 4]} scale={0.75}>
-          <mesh castShadow position={[0, 0.4, 0]}>
-            <boxGeometry args={[2.2, 0.8, 1.2]} />
-            <meshStandardMaterial color="#fdf3e3" flatShading />
-          </mesh>
-          {[-0.7, 0, 0.7].map((x, i) => (
-            <mesh key={i} castShadow position={[x, 1.05, 0]}>
-              <boxGeometry args={[0.4, 0.5, 0.9]} />
-              <meshStandardMaterial color={['#f9a8d4', '#a8e6e0', '#f5c542'][i]} />
-            </mesh>
+        <group position={[0, 0.3, 3.8]} scale={0.7}>
+          {[-0.9, 0, 0.9].map((x, i) => (
+            <group key={i} position={[x, 0, 0]}>
+              <mesh castShadow position={[0, 0.35, 0]}>
+                <boxGeometry args={[0.7, 0.6, 0.7]} />
+                <meshStandardMaterial color="#fdf3e3" flatShading />
+              </mesh>
+              <mesh castShadow position={[0, 0.8, 0]}>
+                <boxGeometry args={[0.8, 0.08, 0.8]} />
+                <meshStandardMaterial color={['#e2604f', '#f5c542', '#77c97a'][i]} flatShading />
+              </mesh>
+            </group>
           ))}
         </group>
       </Clickable>
-      <Label position={[30, 3.8, -10.2]} text="🖼️ Product Gallery" small onClick={() => onLandmark('mkt-gallery')} />
+      <Label position={[30, 3.5, -10.2]} text="🖼️ Product Gallery" small onClick={() => onLandmark('mkt-gallery')} />
 
-      {/* floating coins */}
-      <Coin position={[2, 2.4, 1]} scale={0.8} />
+      <Coin position={[2, 2.4, 0.6]} scale={0.8} />
       <Coin position={[-2.4, 2.8, -0.5]} scale={0.7} />
-      <Coin position={[1, 3, -2]} scale={0.6} />
+      <LushRing radius={3.5} seed={2} />
+      <Lamp position={[1.8, 0.37, -1.8]} />
+      <Lamp position={[-1.8, 0.37, 1.4]} />
     </group>
   )
 }
@@ -579,7 +610,6 @@ function GardenIslandContent({
   preferences: { key: string; label: string; value: string }[]
 }) {
   const growth = Math.min(1, preferences.length / 8)
-  // Style flowers placed at Style Meadow; colour orbs in pond; functionality trees
   return (
     <group>
       <group scale={1.5}>
@@ -593,15 +623,21 @@ function GardenIslandContent({
         </mesh>
       </group>
 
+      {/* Penang beach corner on the island edge */}
+      <Clickable onClick={() => onLandmark('gdn-colour')}>
+        <PenangBeach position={[3, 0.15, 2.6]} scale={0.85} />
+      </Clickable>
+      <Label position={[-17, 3, 18.6]} text="🏖️ Penang Colour Cove" small onClick={() => onLandmark('gdn-colour')} />
+
       {/* Learning Tree — central, grows with confirmed prefs */}
       <Clickable onClick={() => onLandmark('gdn-tree')}>
         <LearningTree position={[0, 0.3, -0.5]} growth={growth} />
       </Clickable>
       <Label position={[-20, 7.8, 15.5]} text="🌳 Learning Tree" small onClick={() => onLandmark('gdn-tree')} />
 
-      {/* Style Meadow — style-tinted flowers */}
+      {/* Style Meadow */}
       <Clickable onClick={() => onLandmark('gdn-style')}>
-        <group position={[-2.8, 0.3, 1.8]}>
+        <group position={[-2.8, 0.3, 1.6]}>
           {preferences.filter((p) => p.key.startsWith('style')).slice(0, 6).map((p, i) => (
             <group key={p.key} position={[Math.cos(i * 1.1) * 1, 0, Math.sin(i * 1.1) * 0.7]}>
               <mesh position={[0, 0.25, 0]}>
@@ -617,51 +653,34 @@ function GardenIslandContent({
           {preferences.filter((p) => p.key.startsWith('style')).length === 0 && <Tree position={[0, 0, 0]} scale={0.5} />}
         </group>
       </Clickable>
-      <Label position={[-23, 3.3, 17.8]} text="🌷 Style Meadow" small onClick={() => onLandmark('gdn-style')} />
+      <Label position={[-22.8, 3.3, 17.6]} text="🌷 Style Meadow" small onClick={() => onLandmark('gdn-style')} />
 
-      {/* Colour Pond — orbs of preferred colours float */}
-      <Clickable onClick={() => onLandmark('gdn-colour')}>
-        <group position={[2.6, 0.3, 2]}>
-          <Pond position={[0, 0.06, 0]} color="#8fd8e8" radius={1.2} />
-          {preferences.filter((p) => p.key.startsWith('colour')).slice(0, 4).map((p, i) => (
-            <mesh key={p.key} position={[Math.cos(i * 1.9) * 0.5, 0.15, Math.sin(i * 1.9) * 0.5]}>
-              <sphereGeometry args={[0.14, 8, 8]} />
-              <meshStandardMaterial
-                color={p.value === 'black' ? '#4a4458' : p.value === 'white' ? '#f5f5f5' : p.value === 'pastel' ? '#f9cfe8' : p.value === 'bright' ? '#ff9a6a' : '#e8c987'}
-                emissive={p.value === 'black' ? '#4a4458' : p.value === 'white' ? '#f5f5f5' : p.value === 'pastel' ? '#f9cfe8' : p.value === 'bright' ? '#ff9a6a' : '#e8c987'}
-                emissiveIntensity={0.4}
-              />
-            </mesh>
-          ))}
-        </group>
-      </Clickable>
-      <Label position={[-17.4, 3, 18]} text="🎨 Colour Pond" small onClick={() => onLandmark('gdn-colour')} />
-
-      {/* Functionality Forest — mini trees per functional preference */}
+      {/* Functionality Forest — palm cluster */}
       <Clickable onClick={() => onLandmark('gdn-func')}>
-        <group position={[2.8, 0.3, -2.4]}>
+        <group position={[2.6, 0.3, -2.4]}>
           {preferences.filter((p) => p.key.startsWith('functionality')).slice(0, 5).map((p, i) => (
-            <Tree key={p.key} position={[Math.cos(i * 1.3) * 0.9, 0, Math.sin(i * 1.3) * 0.7]} scale={0.45} color="#7fe0c8" />
+            <PalmTree key={p.key} position={[Math.cos(i * 1.3) * 0.8, 0, Math.sin(i * 1.3) * 0.6]} scale={0.55} />
           ))}
+          <Pond position={[0, 0.07, 0]} color="#a8e6e0" radius={0.9} />
         </group>
       </Clickable>
-      <Label position={[-17.2, 3.3, 13.6]} text="🌲 Functionality Forest" small onClick={() => onLandmark('gdn-func')} />
+      <Label position={[-17.4, 3.2, 13.6]} text="🌴 Functionality Forest" small onClick={() => onLandmark('gdn-func')} />
 
-      {/* Evidence Library */}
+      {/* Evidence Library — shophouse library */}
       <Clickable onClick={() => onLandmark('gdn-evidence')}>
-        <Library position={[-4, 0.3, -1.6]} scale={0.75} />
+        <Library position={[-3.6, 0.3, -1.8]} scale={0.7} />
       </Clickable>
-      <Label position={[-24, 3.7, 14.4]} text="📖 Evidence Library" small onClick={() => onLandmark('gdn-evidence')} />
+      <Label position={[-23.6, 3.6, 14.2]} text="📖 Evidence Library" small onClick={() => onLandmark('gdn-evidence')} />
 
-      {/* Preference Review Pavilion */}
+      {/* Preference Review Gazebo */}
       <Clickable onClick={() => onLandmark('gdn-review')}>
-        <Gazebo position={[0, 0.3, 3.6]} scale={0.8} />
+        <Gazebo position={[0, 0.3, 3.4]} scale={0.75} />
       </Clickable>
-      <Label position={[-20, 3.3, 12.4]} text="⛲ Preference Review" small onClick={() => onLandmark('gdn-review')} />
+      <Label position={[-20, 3.2, 12.4]} text="⛲ Preference Review" small onClick={() => onLandmark('gdn-review')} />
 
-      <Waterfall position={[5.6, -0.8, 1.4]} color="#bfe6d8" />
-      <Tree position={[-2, 0.3, 3.2]} scale={0.6} color="#5fd68f" />
-      <Crystal position={[4.4, 0.7, 0.6]} scale={0.35} color="#a8e6a0" />
+      <Waterfall position={[5.4, -0.8, -1.2]} color="#bfe6d8" />
+      <LushRing radius={3.5} seed={3} palms />
+      <Bush position={[-4.2, 0.5, 0.4]} />
     </group>
   )
 }
@@ -690,23 +709,35 @@ function ObservatoryIslandContent({
         </mesh>
       </group>
 
-      {/* Grand Observatory */}
+      {/* Langkawi Sky Bridge arching over the island */}
       <Clickable onClick={() => onLandmark('obs-dome')}>
-        <ObservatoryDome position={[0, 0.3, 0]} scale={0.9} />
+        <LangkawiSkyBridge position={[0, 0.6, 2.6]} scale={0.9} />
       </Clickable>
-      <Label position={[22, 5.2, 15]} text="🔭 Grand Observatory" small onClick={() => onLandmark('obs-dome')} />
+      <Label position={[22, 4.4, 18]} text="🌉 Langkawi Sky Bridge" small onClick={() => onLandmark('obs-dome')} />
 
-      {/* Shopping Constellation — floating star nodes + lines */}
+      {/* Grand Observatory dome on a hill */}
+      <Clickable onClick={() => onLandmark('obs-dome')}>
+        <group position={[0, 0.3, -0.6]}>
+          <mesh castShadow receiveShadow position={[0, 0.15, 0]}>
+            <sphereGeometry args={[1.1, 9, 7]} />
+            <meshStandardMaterial color="#a8d4e8" flatShading />
+          </mesh>
+          <ObservatoryDome position={[0, 0.5, 0]} scale={0.7} />
+        </group>
+      </Clickable>
+      <Label position={[22, 5.4, 14.4]} text="🔭 Grand Observatory" small onClick={() => onLandmark('obs-dome')} />
+
+      {/* Shopping Constellation */}
       <Clickable onClick={() => onLandmark('obs-constellation')}>
         <group position={[0, 5, 0]}>
           <ConstellationPoints />
         </group>
       </Clickable>
-      <Label position={[22, 8, 15]} text="✨ Shopping Constellation" small onClick={() => onLandmark('obs-constellation')} />
+      <Label position={[22, 7.6, 15]} text="✨ Shopping Constellation" small onClick={() => onLandmark('obs-constellation')} />
 
       {/* Budget Telescope */}
       <Clickable onClick={() => onLandmark('obs-budget')}>
-        <group position={[-3.2, 0.3, 1.6]} scale={0.7}>
+        <group position={[-3, 0.3, 1.4]} scale={0.65}>
           <mesh castShadow position={[0, 0.4, 0]}>
             <cylinderGeometry args={[0.3, 0.4, 0.8, 8]} />
             <meshStandardMaterial color="#eef3fa" flatShading />
@@ -717,41 +748,41 @@ function ObservatoryIslandContent({
           </mesh>
         </group>
       </Clickable>
-      <Label position={[18.8, 3.7, 16.6]} text="💰 Budget Telescope" small onClick={() => onLandmark('obs-budget')} />
+      <Label position={[19, 3.7, 16.4]} text="💰 Budget Telescope" small onClick={() => onLandmark('obs-budget')} />
 
-      {/* Style Gallery — holo panel bars scaled by real match score */}
+      {/* Style Gallery */}
       <Clickable onClick={() => onLandmark('obs-style')}>
-        <HoloPanel position={[3.2, 1.2, 1.6]} rotationY={-0.5} color="#c4b5fd" bars={[topScore / 100, 0.9, 0.4]} />
+        <HoloPanel position={[3, 1.2, 1.4]} rotationY={-0.5} color="#c4b5fd" bars={[topScore / 100, 0.9, 0.4]} />
       </Clickable>
-      <Label position={[25.2, 3.7, 16.6]} text="👗 Style Gallery" small onClick={() => onLandmark('obs-style')} />
+      <Label position={[25, 3.7, 16.4]} text="👗 Style Gallery" small onClick={() => onLandmark('obs-style')} />
 
       {/* Colour Observatory */}
       <Clickable onClick={() => onLandmark('obs-colour')}>
-        <HoloPanel position={[-3, 1.1, -1.8]} rotationY={0.7} color="#f9a8d4" bars={[0.5, Math.min(1, savedCount / 5), 0.85]} />
+        <HoloPanel position={[-2.8, 1.1, -1.8]} rotationY={0.7} color="#f9a8d4" bars={[0.5, Math.min(1, savedCount / 5), 0.85]} />
       </Clickable>
-      <Label position={[19, 3.6, 13.2]} text="🎨 Colour Observatory" small onClick={() => onLandmark('obs-colour')} />
+      <Label position={[19.2, 3.6, 13.2]} text="🎨 Colour Observatory" small onClick={() => onLandmark('obs-colour')} />
 
-      {/* Marketplace Radar — bars reflect real cross-marketplace activity */}
+      {/* Marketplace Radar */}
       <Clickable onClick={() => onLandmark('obs-radar')}>
-        <HoloPanel position={[3, 1.1, -1.8]} rotationY={-0.7} color="#9fd8e8" bars={[Math.min(1, eventsCount / 10), 0.45, 0.65]} />
+        <HoloPanel position={[2.8, 1.1, -1.8]} rotationY={-0.7} color="#9fd8e8" bars={[Math.min(1, eventsCount / 10), 0.45, 0.65]} />
       </Clickable>
-      <Label position={[25, 3.6, 13.2]} text="📡 Marketplace Radar" small onClick={() => onLandmark('obs-radar')} />
+      <Label position={[24.8, 3.6, 13.2]} text="📡 Marketplace Radar" small onClick={() => onLandmark('obs-radar')} />
 
-      {/* Learning Timeline — bars grow with activity */}
+      {/* Learning Timeline */}
       <Clickable onClick={() => onLandmark('obs-timeline')}>
-        <HoloPanel position={[0, 1, 3.4]} rotationY={0} color="#bfe6f2" bars={[0.3, Math.min(1, eventsCount / 14), Math.min(1, (eventsCount + savedCount) / 18)]} />
+        <HoloPanel position={[0, 1, 3.2]} rotationY={0} color="#bfe6f2" bars={[0.3, Math.min(1, eventsCount / 14), Math.min(1, (eventsCount + savedCount) / 18)]} />
       </Clickable>
-      <Label position={[22, 3.5, 18.4]} text="⏱️ Learning Timeline" small onClick={() => onLandmark('obs-timeline')} />
+      <Label position={[22, 3.5, 18.2]} text="⏱️ Learning Timeline" small onClick={() => onLandmark('obs-timeline')} />
 
-      {/* planets */}
       <Planet position={[-4.5, 4, -2]} color="#c4b5fd" scale={0.9} />
       <Planet position={[4.5, 5, -3]} color="#9fd8e8" scale={0.7} />
       <Planet position={[0, 7, -4]} color="#f9d5e5" scale={0.6} ring={false} />
+      <LushRing radius={3.5} seed={4} />
     </group>
   )
 }
 
-/** Constellation: nodes = preference categories, connected by glowing lines. */
+/** Constellation: glowing star nodes connected by lines. */
 function ConstellationPoints() {
   const nodes = useMemo(() => {
     const base: [number, number, number][] = [
@@ -782,10 +813,12 @@ function ConstellationPoints() {
           const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...a), new THREE.Vector3(...p)])
           return g
         }, [a, p])
-        return <line key={i}>
-          <primitive object={geo} attach="geometry" />
-          <lineBasicMaterial color="#cfe8ff" transparent opacity={0.6} />
-        </line>
+        return (
+          <line key={i}>
+            <primitive object={geo} attach="geometry" />
+            <lineBasicMaterial color="#cfe8ff" transparent opacity={0.6} />
+          </line>
+        )
       })}
     </group>
   )
