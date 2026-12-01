@@ -21,7 +21,7 @@ export function DiscoveryWorld({ highlight = null }: { highlight?: string | null
   const learned = preferences.filter((p) => p.source === 'feedback')
 
   return (
-    <div ref={containerRef} className="mx-auto max-w-5xl px-4 pb-24 pt-8">
+    <div ref={containerRef} className="px-4 pb-24 pt-6">
       <div className="mb-8 text-center">
         <span className="text-5xl animate-float inline-block">🌸</span>
         <h1 className="mt-2 font-display text-3xl font-bold text-ink">Discovery Garden</h1>
@@ -42,7 +42,7 @@ export function DiscoveryWorld({ highlight = null }: { highlight?: string | null
       ) : (
         <>
           <SectionTitle subtitle={`${learned.length} discovered preference${learned.length === 1 ? '' : 's'}`}>Your garden</SectionTitle>
-          <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          <div className="grid gap-4 grid-cols-2">
             {learned.map((p, i) => (
               <motion.button
                 key={p.id}

@@ -41,14 +41,14 @@ export function ObservatoryWorld({ highlight = null }: { highlight?: string | nu
   const highlightedIdx = highlight ? highlightMap[highlight] : undefined
 
   return (
-    <div className="mx-auto max-w-5xl px-4 pb-24 pt-8">
+    <div className="px-4 pb-24 pt-6">
       <div className="mb-8 text-center">
         <span className="text-5xl animate-float inline-block">🔭</span>
         <h1 className="mt-2 font-display text-3xl font-bold text-ink">Insight Observatory</h1>
         <p className="mt-1 text-sm text-ink-soft">Every insight here is computed from your real stored data.</p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 grid-cols-1">
         <GlassPanel className={"p-6 transition-all " + (highlightedIdx === 0 ? " ring-2 ring-lavender-400 shadow-glow" : "")}>
           <h3 className="font-display text-lg font-semibold text-ink">🧬 Your Shopping DNA snapshot</h3>
           {confirmed.length === 0 ? (

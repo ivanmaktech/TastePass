@@ -54,7 +54,7 @@ export function ProductCard({
   return (
     <GlassPanel hover className="flex flex-col p-5">
       <div className="flex items-start justify-between gap-3">
-        <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-lavender-100 to-pastel-blue text-4xl animate-float-slow">
+        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-lavender-100 to-pastel-blue text-4xl animate-float-slow">
           {product.image}
         </div>
         <div className="flex flex-col items-end gap-2">
@@ -62,7 +62,7 @@ export function ProductCard({
           <span className="text-[10px] font-medium text-ink-faint">{Math.round(result.coverage * 100)}% info</span>
         </div>
       </div>
-      <h3 className="mt-3 font-display text-lg font-semibold leading-snug text-ink">{product.name}</h3>
+      <h3 className="mt-2 break-words font-display text-base font-semibold leading-snug text-ink">{product.name}</h3>
       <p className="text-xs text-ink-faint">{product.brand}</p>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {product.attributes.style && <Badge tone="lavender">{product.attributes.style}</Badge>}
@@ -70,7 +70,7 @@ export function ProductCard({
         {product.attributes.weightKg != null && <Badge tone="turquoise">{product.attributes.weightKg} kg</Badge>}
         {product.attributes.capacityL != null && <Badge tone="gold">{product.attributes.capacityL} L</Badge>}
       </div>
-      <p className="mt-3 flex-1 text-sm text-ink-soft line-clamp-2">{product.description}</p>
+      <p className="mt-2 flex-1 text-sm text-ink-soft line-clamp-2">{product.description}</p>
       <div className="mt-4 flex items-center justify-between">
         <span className="font-display text-xl font-bold text-ink">${product.price}</span>
         <div className="flex gap-2">

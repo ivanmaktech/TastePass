@@ -57,7 +57,7 @@ export function MarketplaceWorld({ highlight = null }: { highlight?: string | nu
   ]
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-24 pt-8">
+    <div className="px-4 pb-24 pt-6">
       <div className="mb-6 text-center">
         <span className="text-5xl animate-float inline-block">🏬</span>
         <h1 className="mt-2 font-display text-3xl font-bold text-ink">Marketplace Realm</h1>
@@ -83,7 +83,7 @@ export function MarketplaceWorld({ highlight = null }: { highlight?: string | nu
       </div>
 
       {recs && confirmed.length > 0 && (
-        <div className="mb-8 grid gap-3 sm:grid-cols-2">
+        <div className="mb-8 grid gap-3 grid-cols-1">
           <GlassPanel className="flex items-center gap-4 p-4">
             <span className="text-3xl">🏆</span>
             <div className="flex-1">
@@ -110,8 +110,8 @@ export function MarketplaceWorld({ highlight = null }: { highlight?: string | nu
       )}
 
       {compare.length > 0 && (
-        <div className="mb-6 flex items-center justify-between rounded-2xl border border-lavender-200 bg-white/70 px-5 py-3">
-          <p className="text-sm text-ink-soft">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-lavender-200 bg-white/70 px-4 py-3">
+          <p className="min-w-0 flex-1 break-words text-xs text-ink-soft">
             Comparing: <strong className="text-ink">{compare.map((p) => p.name).join(' vs ')}</strong>
           </p>
           <div className="flex gap-2">
@@ -121,7 +121,7 @@ export function MarketplaceWorld({ highlight = null }: { highlight?: string | nu
         </div>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 grid-cols-1">
         {sorted.map((p) => (
           <ProductCard key={p.id} product={p} onSelect={setSelected} comparable onCompare={toggleCompare} />
         ))}

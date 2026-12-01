@@ -78,7 +78,7 @@ export function TasteBuddyWidget({ product }: { product?: Product }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.96 }}
             transition={{ type: 'spring', damping: 26, stiffness: 320 }}
-            className="fixed bottom-24 right-5 z-50 flex h-[520px] w-[min(92vw,380px)] flex-col overflow-hidden rounded-3xl border border-white/60 bg-white/75 shadow-glass-lg backdrop-blur-2xl"
+            className="fixed bottom-24 right-[26rem] z-50 hidden h-[520px] sm:flex max-[900px]:right-5 max-[900px]:flex w-[min(92vw,380px)] flex-col overflow-hidden rounded-3xl border border-white/60 bg-white/75 shadow-glass-lg backdrop-blur-2xl"
             role="dialog"
             aria-label="TasteBuddy chat"
           >
