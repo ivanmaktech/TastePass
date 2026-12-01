@@ -85,6 +85,7 @@ function UniverseApp() {
       landmark={landmark}
       onLandmark={setLandmark}
       onClearLandmark={() => setLandmark(null)}
+      onClosePanel={() => navigate('home')}
     >
       <AnimatePresence mode="wait">
         <motion.div

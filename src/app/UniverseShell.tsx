@@ -59,8 +59,10 @@ const worldTopics: Record<WorldId, { title: string; sub: string; count: number }
 }
 
 /**
- * Reference-style chrome: FUTURE SOON-style logo, top toolbar pills, and the
- * cream "index" sidebar with serif italic numerals.
+ * Reference-style chrome. The right sidebar has two modes:
+ *  - index mode (home): island list, quiz card, search, activity
+ *  - island mode (any other island): full functional panel for that island,
+ *    closable with ✕; clicking another island in the toolbar switches directly.
  */
 export function UniverseShell({
   active,
@@ -68,6 +70,7 @@ export function UniverseShell({
   landmark,
   onLandmark,
   onClearLandmark,
+  onClosePanel,
   children,
 }: {
   active: WorldId
@@ -75,6 +78,7 @@ export function UniverseShell({
   landmark: LandmarkSelection | null
   onLandmark: (l: LandmarkSelection) => void
   onClearLandmark: () => void
+  onClosePanel: () => void
   children: React.ReactNode
 }) {
   const { preferences } = useTastePass()
@@ -89,17 +93,11 @@ export function UniverseShell({
     return max
   })()
 
-  const [tab, setTab] = useState<'topics' | 'activity'>('topics')
-  const [query, setQuery] = useState('')
   const topic = worldTopics[active]
-
-  const filteredWorlds = worlds.filter(
-    (w) => query === '' || w.name.toLowerCase().includes(query.toLowerCase()),
-  )
+  const islandMode = active !== 'home'
 
   return (
     <div className="relative h-screen w-full overflow-hidden bg-[#a8d8e0]">
-      {/* 3D canvas */}
       <UniverseScene
         active={active}
         onNavigate={onNavigate}
@@ -170,127 +168,113 @@ export function UniverseShell({
         </div>
       )}
 
-      {/* ---------- cream index sidebar (right) ---------- */}
-      <aside className="absolute bottom-0 right-0 top-0 z-20 flex w-[380px] max-w-[92vw] flex-col overflow-hidden bg-[#faf6ec] shadow-[-8px_0_32px_rgba(58,52,64,0.12)]">
-        {/* header */}
-        <div className="border-b border-[#3a3440]/10 px-7 pb-5 pt-7">
-          <p className="text-[11px] font-bold tracking-[0.25em] text-[#e2604f]">
-            THE SHOPPING INDEX
-          </p>
-          <h2 className="mt-2 font-display text-[26px] font-bold leading-snug text-[#3a3440]">
-            {topic.title}。
-          </h2>
-          <p className="mt-2 text-sm text-[#3a3440]/70">
-            {confirmed.length + pendingCount} preferences / {eventsCount} activity
-            <br />
-            Pick a topic, walk its city district.
-          </p>
-        </div>
+      {/* ---------- right sidebar ---------- */}
+      <aside
+        className={`absolute bottom-0 right-0 top-0 z-20 flex w-[400px] max-w-[94vw] flex-col overflow-hidden bg-[#faf6ec] shadow-[-8px_0_32px_rgba(58,52,64,0.12)] transition-transform duration-300 ${
+          islandMode ? 'translate-x-0' : 'translate-x-full'
+        }`}
+      >
+        {islandMode && (
+          <>
+            {/* island header with close button */}
+            <div className="flex items-start justify-between border-b border-[#3a3440]/10 px-7 pb-5 pt-7">
+              <div>
+                <p className="text-[11px] font-bold tracking-[0.25em] text-[#e2604f]">
+                  {worldNum[active]} · {topic.sub.toUpperCase()}
+                </p>
+                <h2 className="mt-2 font-display text-[26px] font-bold leading-snug text-[#3a3440]">
+                  {topic.title}。
+                </h2>
+                <p className="mt-2 text-sm text-[#3a3440]/70">
+                  {landmark
+                    ? `✦ ${landmarkTitles[landmark.id] ?? landmark.id}`
+                    : `${confirmed.length + pendingCount} preferences · ${eventsCount} activity`}
+                </p>
+              </div>
+              <button
+                onClick={onClosePanel}
+                aria-label="Close island panel"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#3a3440]/15 bg-white text-lg text-[#3a3440] transition hover:bg-[#3a3440] hover:text-[#f7f2e8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e2604f]"
+              >
+                ✕
+              </button>
+            </div>
 
-        {/* quiz card */}
-        <div className="px-5 pt-4">
-          <Link to="/onboarding" className="block rounded-2xl border border-[#3a3440]/12 bg-white px-5 py-4 transition hover:border-[#e2604f]/40 hover:shadow-md">
-            <p className="font-semibold text-[#3a3440]">你是 Shopper 哪一種人？</p>
-            <p className="mt-1 flex items-center gap-2 text-xs text-[#3a3440]/60">
-              Seven questions — see how your Shopping DNA fits
-              <span className="text-[#e2604f]">›</span>
-            </p>
-          </Link>
-        </div>
-
-        {/* search */}
-        <div className="px-5 pt-3">
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search islands, landmarks..."
-            className="w-full rounded-xl border border-[#3a3440]/12 bg-white px-4 py-3 text-sm text-[#3a3440] placeholder:text-[#3a3440]/40 focus:border-[#e2604f]/50 focus:outline-none"
-          />
-        </div>
-
-        {/* tabs */}
-        <div className="flex gap-2 px-5 pt-3">
-          <button
-            onClick={() => setTab('topics')}
-            className={`flex-1 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
-              tab === 'topics' ? 'bg-[#2b2536] text-[#f7f2e8]' : 'border border-[#3a3440]/12 bg-white text-[#3a3440]'
-            }`}
-          >
-            Islands
-          </button>
-          <button
-            onClick={() => setTab('activity')}
-            className={`flex-1 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
-              tab === 'activity' ? 'bg-[#2b2536] text-[#f7f2e8]' : 'border border-[#3a3440]/12 bg-white text-[#3a3440]'
-            }`}
-          >
-            Activity {eventsCount > 0 ? eventsCount : ''}
-          </button>
-        </div>
-
-        {/* list */}
-        <div className="mt-2 flex-1 overflow-y-auto px-5 pb-8">
-          {tab === 'topics' ? (
-            <ul className="divide-y divide-[#3a3440]/8">
-              {filteredWorlds.map((w) => {
-                const t = worldTopics[w.id]
-                return (
-                  <li key={w.id}>
-                    <button
-                      onClick={() => onNavigate(w.id)}
-                      className={`group flex w-full items-center gap-4 py-4 text-left transition ${
-                        w.id === active ? 'opacity-100' : 'opacity-80 hover:opacity-100'
-                      }`}
-                    >
-                      <span className={`font-display text-xl font-bold italic ${w.id === active ? 'text-[#e2604f]' : 'text-[#3a3440]/35'}`}>
-                        {String(Number(worldNum[w.id])).padStart(2, '0')}
-                      </span>
-                      <span className={`flex-1 text-[15px] font-semibold ${w.id === active ? 'text-[#e2604f]' : 'text-[#3a3440]'}`}>
-                        {t.title}
-                      </span>
-                      <span className="flex items-center gap-1 text-xs text-[#3a3440]/50">
-                        {t.count}
-                        <span className="text-[#e2604f] opacity-0 transition group-hover:opacity-100">↗</span>
-                      </span>
-                    </button>
-                  </li>
-                )
-              })}
-            </ul>
-          ) : (
-            <ul className="divide-y divide-[#3a3440]/8">
-              {[...getEvents()].sort((a, b) => b.timestamp - a.timestamp).slice(0, 12).map((e) => (
-                <li key={e.id} className="flex items-center gap-3 py-3">
-                  <span className="h-2 w-2 shrink-0 rounded-full bg-[#e2604f]" />
-                  <span className="flex-1 text-sm text-[#3a3440]">{e.label}</span>
-                  <span className="text-[11px] text-[#3a3440]/45">
-                    {new Date(e.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                  </span>
-                </li>
-              ))}
-              {eventsCount === 0 && (
-                <li className="py-6 text-sm text-[#3a3440]/50">No activity yet — go shopping!</li>
-              )}
-            </ul>
-          )}
-        </div>
+            {/* functional island content */}
+            <div className="flex-1 overflow-y-auto">{children}</div>
+          </>
+        )}
       </aside>
 
-      {/* functional panel (world content) — left side card when landmark panel active */}
-      {active !== 'home' && (
-        <div className="absolute bottom-6 left-6 top-44 z-10 w-[min(88vw,420px)] overflow-hidden">
-          <div className="h-full overflow-y-auto rounded-3xl border border-white/70 bg-[#faf6ec]/92 shadow-[0_12px_40px_rgba(58,52,64,0.18)] backdrop-blur-xl">
-            {children}
-          </div>
-        </div>
-      )}
+      {/* ---------- floating index pill (visible on home, or when island sidebar closed) ---------- */}
+      <IndexFloat
+        active={active}
+        onNavigate={onNavigate}
+        confirmedCount={confirmed.length + pendingCount}
+        eventsCount={eventsCount}
+      />
 
-      {active === 'home' && !landmark && (
+      {active === 'home' && (
         <div className="pointer-events-none absolute bottom-7 left-1/2 z-10 -translate-x-1/2">
           <div className="rounded-full bg-[#3a3440]/85 px-5 py-2.5 text-sm text-[#f7f2e8] shadow-lg backdrop-blur">
             🤖 Click a gateway or numbered landmark. Drag to orbit · scroll to zoom.
           </div>
         </div>
+      )}
+    </div>
+  )
+}
+
+/** Small floating index button that re-opens the island list. */
+function IndexFloat({
+  active,
+  onNavigate,
+  confirmedCount,
+  eventsCount,
+}: {
+  active: WorldId
+  onNavigate: (w: WorldId) => void
+  confirmedCount: number
+  eventsCount: number
+}) {
+  const [open, setOpen] = useState(false)
+  // Only meaningful on home (island mode has its own panel); a compact quick-switcher.
+  return (
+    <div className={`absolute z-20 transition-all ${active === 'home' ? 'right-[26rem] bottom-8' : 'bottom-8 right-6'}`}>
+      {open ? (
+        <div className="w-64 rounded-2xl bg-[#faf6ec] p-4 shadow-[0_12px_40px_rgba(58,52,64,0.2)]">
+          <div className="mb-2 flex items-center justify-between">
+            <p className="text-[10px] font-bold tracking-[0.25em] text-[#e2604f]">QUICK SWITCH</p>
+            <button onClick={() => setOpen(false)} aria-label="Close quick switch" className="text-[#3a3440]/50 hover:text-[#3a3440]">✕</button>
+          </div>
+          <ul className="space-y-1">
+            {worlds.map((w) => (
+              <li key={w.id}>
+                <button
+                  onClick={() => {
+                    onNavigate(w.id)
+                    setOpen(false)
+                  }}
+                  className={`flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-semibold transition ${
+                    w.id === active ? 'bg-[#3a3440]/8 text-[#e2604f]' : 'text-[#3a3440] hover:bg-[#3a3440]/5'
+                  }`}
+                >
+                  <span className="font-display text-sm font-bold italic text-[#3a3440]/35">{String(Number(worldNum[w.id])).padStart(2, '0')}</span>
+                  <span>{w.icon} {worldTopics[w.id].title}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-[10px] text-[#3a3440]/45">{confirmedCount} preferences · {eventsCount} activity</p>
+        </div>
+      ) : (
+        <button
+          onClick={() => setOpen(true)}
+          aria-label="Open quick island switcher"
+          className="flex h-12 w-12 items-center justify-center rounded-full bg-[#faf6ec] text-lg shadow-[0_8px_24px_rgba(58,52,64,0.2)] transition hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e2604f]"
+        >
+          ☰
+        </button>
       )}
     </div>
   )

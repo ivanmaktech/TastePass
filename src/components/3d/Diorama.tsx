@@ -529,3 +529,115 @@ export function SatelliteIsland({ position, seed = 1 }: { position: [number, num
     </group>
   )
 }
+
+/** High-tech glass tunnel between two points: translucent tube, light rings, glowing floor strip. */
+export function TechTunnel({
+  from,
+  to,
+  lit = false,
+  litProgress = 1,
+  color = '#7fd8e8',
+  bend = 0.7,
+}: {
+  from: [number, number, number]
+  to: [number, number, number]
+  lit?: boolean
+  litProgress?: number
+  color?: string
+  bend?: number
+}) {
+  const { curve, ringPts } = useMemo(() => {
+    const a = new THREE.Vector3(...from)
+    const b = new THREE.Vector3(...to)
+    const m = a.clone().lerp(b, 0.5)
+    m.y -= bend
+    const c = new THREE.QuadraticBezierCurve3(a, m, b)
+    const n = 9
+    const pts = Array.from({ length: n }, (_, i) => c.getPoint(0.08 + (i / (n - 1)) * 0.84))
+    return { curve: c, ringPts: pts }
+  }, [from, to, bend])
+
+  const tube = useMemo(
+    () => new THREE.TubeGeometry(curve, 40, 0.75, 12, false),
+    [curve],
+  )
+  const floor = useMemo(
+    () => new THREE.TubeGeometry(curve, 40, 0.22, 8, false),
+    [curve],
+  )
+
+  const glow = useRef<THREE.Mesh>(null)
+  useFrame((state) => {
+    if (glow.current && lit) {
+      const mat = glow.current.material as THREE.MeshStandardMaterial
+      mat.emissiveIntensity = 0.9 + Math.sin(state.clock.elapsedTime * 3) * 0.4
+    }
+  })
+
+  return (
+    <group>
+      {/* glass shell */}
+      <mesh geometry={tube}>
+        <meshPhysicalMaterial
+          color={lit ? color : '#cfe4ea'}
+          transparent
+          opacity={lit ? 0.4 : 0.22}
+          roughness={0.08}
+          metalness={0.1}
+          transmission={0.6}
+          side={THREE.DoubleSide}
+        />
+      </mesh>
+      {/* glowing floor strip */}
+      <mesh geometry={floor}>
+        <meshStandardMaterial
+          color={lit ? color : '#9fb8cc'}
+          emissive={lit ? color : '#000000'}
+          emissiveIntensity={lit ? 1 : 0}
+        />
+      </mesh>
+      {/* support pylons + light rings */}
+      {ringPts.map((p, i) => {
+        const on = lit && litProgress >= (i + 1) / ringPts.length
+        return (
+          <group key={i} position={[p.x, p.y, p.z]}>
+            {/* ring around tube */}
+            <mesh rotation={[0, 0, 0]}>
+              <torusGeometry args={[0.82, 0.06, 8, 20]} />
+              <meshStandardMaterial
+                color={on ? color : '#8a95a5'}
+                emissive={on ? color : '#000000'}
+                emissiveIntensity={on ? 1.2 : 0}
+                metalness={0.5}
+                roughness={0.3}
+              />
+            </mesh>
+            {/* pylon down to sea */}
+            {i % 2 === 0 && (
+              <mesh castShadow position={[0, -p.y - 0.4, 0]}>
+                <cylinderGeometry args={[0.09, 0.13, p.y * 2 + 0.6, 6]} />
+                <meshStandardMaterial color="#cfd8e3" metalness={0.4} roughness={0.4} flatShading />
+              </mesh>
+            )}
+          </group>
+        )
+      })}
+      {/* portal mouths */}
+      {[curve.getPoint(0), curve.getPoint(1)].map((p, i) => (
+        <mesh key={i} position={[p.x, p.y, p.z]} rotation={[0, 0, 0]}>
+          <torusGeometry args={[0.9, 0.14, 10, 24]} />
+          <meshStandardMaterial
+            color={lit ? color : '#b8c4d4'}
+            emissive={lit ? color : '#000000'}
+            emissiveIntensity={lit ? 1.1 : 0}
+            metalness={0.5}
+            roughness={0.3}
+          />
+        </mesh>
+      ))}
+      <mesh ref={glow} geometry={floor} scale={1.02} visible={lit}>
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={1} transparent opacity={0.5} />
+      </mesh>
+    </group>
+  )
+}

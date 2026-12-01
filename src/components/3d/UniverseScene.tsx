@@ -153,7 +153,7 @@ function Bridge({
   const to: [number, number, number] = [x, y + 1.2, z]
   const lit = active === world.id && transition > 0
   const litProgress = active === world.id ? Math.min(1, transition * 1.4) : 0
-  return <WoodenBridge from={home} to={to} color={world.color} lit={lit} litProgress={litProgress} bend={0.7} />
+  return <TechTunnel from={home} to={to} color={world.color} lit={lit} litProgress={litProgress} bend={0.6} />
 }
 
 /** Floating label helper (billboard Html). */
@@ -249,7 +249,7 @@ import {
   WindTurbine,
   RefLighthouse,
   useScatter,
-  WoodenBridge,
+  TechTunnel,
   SatelliteIsland,
 } from './Diorama'
 import { PalmTree } from './MalaysiaLandmarks'
