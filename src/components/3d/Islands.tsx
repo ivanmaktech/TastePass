@@ -38,7 +38,7 @@ export function Sea() {
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]} receiveShadow>
       <circleGeometry args={[90, 64]} />
-      <meshStandardMaterial color="#7fd8e8" transparent opacity={0.92} />
+      <meshStandardMaterial color="#4fb3c9" />
     </mesh>
   )
 }
