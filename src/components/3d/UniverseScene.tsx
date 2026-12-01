@@ -12,7 +12,6 @@ import {
   Chunk,
   CrystalFountain,
   TasteBuddy3D,
-  MagicBridge,
   Coin,
   Gazebo,
   LearningTree,
@@ -36,10 +35,10 @@ export interface WorldDef {
 
 export const worlds: WorldDef[] = [
   { id: 'home', name: 'Home Island', icon: '🏝️', description: 'The Enchanted Capital', position: [0, 0, 0], color: '#a78bfa' },
-  { id: 'dna', name: 'DNA Sanctuary', icon: '💎', description: 'The Crystal Kingdom', position: [-30, 2, -14], color: '#b79bef' },
-  { id: 'marketplace', name: 'Marketplace Realm', icon: '🏬', description: 'The Golden Trade Kingdom', position: [30, 1, -14], color: '#f5c542' },
-  { id: 'garden', name: 'Discovery Garden', icon: '🌸', description: 'The Living Forest', position: [-20, -1, 16], color: '#5fd68f' },
-  { id: 'observatory', name: 'Insight Observatory', icon: '🔭', description: 'The Celestial Kingdom', position: [22, 2, 15], color: '#9fd8e8' },
+  { id: 'dna', name: 'DNA Sanctuary', icon: '💎', description: 'The Crystal Kingdom', position: [-17, 2, -8], color: '#b79bef' },
+  { id: 'marketplace', name: 'Marketplace Realm', icon: '🏬', description: 'The Golden Trade Kingdom', position: [17, 1, -8], color: '#f5c542' },
+  { id: 'garden', name: 'Discovery Garden', icon: '🌸', description: 'The Living Forest', position: [-13, -1, 10], color: '#5fd68f' },
+  { id: 'observatory', name: 'Insight Observatory', icon: '🔭', description: 'The Celestial Kingdom', position: [14, 2, 10], color: '#9fd8e8' },
 ]
 
 export interface LandmarkInfo {
@@ -154,7 +153,7 @@ function Bridge({
   const to: [number, number, number] = [x, y + 1.2, z]
   const lit = active === world.id && transition > 0
   const litProgress = active === world.id ? Math.min(1, transition * 1.4) : 0
-  return <MagicBridge from={home} to={to} color={world.color} lit={lit} litProgress={litProgress} bend={1.4} />
+  return <WoodenBridge from={home} to={to} color={world.color} lit={lit} litProgress={litProgress} bend={0.7} />
 }
 
 /** Floating label helper (billboard Html). */
@@ -250,6 +249,7 @@ import {
   WindTurbine,
   RefLighthouse,
   useScatter,
+  WoodenBridge,
 } from './Diorama'
 import { PalmTree } from './MalaysiaLandmarks'
 

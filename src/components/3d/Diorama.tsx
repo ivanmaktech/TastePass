@@ -401,3 +401,105 @@ export function useScatter(count: number, radius: number, seed = 1) {
     })
   }, [count, radius, seed])
 }
+
+/** Wooden plank footbridge between two points, with optional glowing lanterns. */
+export function WoodenBridge({
+  from,
+  to,
+  lit = false,
+  litProgress = 1,
+  color,
+  bend = 0.8,
+}: {
+  from: [number, number, number]
+  to: [number, number, number]
+  lit?: boolean
+  litProgress?: number
+  color?: string
+  bend?: number
+}) {
+  const { planks, posts, curve } = useMemo(() => {
+    const a = new THREE.Vector3(...from)
+    const b = new THREE.Vector3(...to)
+    const m = a.clone().lerp(b, 0.5)
+    m.y -= bend
+    const c = new THREE.QuadraticBezierCurve3(a, m, b)
+    const len = c.getLength()
+    const n = Math.max(10, Math.round(len / 0.55))
+    const plks: { pos: THREE.Vector3; tangent: THREE.Vector3 }[] = []
+    for (let i = 0; i <= n; i++) {
+      const t = i / n
+      const pos = c.getPoint(t)
+      const tangent = c.getTangent(t)
+      plks.push({ pos, tangent })
+    }
+    const pst = [0.12, 0.3, 0.5, 0.7, 0.88].map((t) => c.getPoint(t))
+    return { planks: plks, posts: pst, curve: c }
+  }, [from, to, bend])
+
+  const wood = '#a8683f'
+  const woodLight = '#c8955a'
+
+  return (
+    <group>
+      {/* planks */}
+      {planks.map((p, i) => (
+        <mesh
+          key={i}
+          castShadow
+          position={[p.pos.x, p.pos.y, p.pos.z]}
+          quaternion={(() => {
+            const up = new THREE.Vector3(0, 1, 0)
+            const q = new THREE.Quaternion().setFromUnitVectors(up, p.tangent.clone().normalize())
+            return q
+          })()}
+        >
+          <boxGeometry args={[0.7, 0.06, 0.42]} />
+          <meshStandardMaterial color={i % 2 ? wood : woodLight} flatShading />
+        </mesh>
+      ))}
+      {/* side rails: posts + handrail beams */}
+      {posts.map((pt, i) => {
+        const dir = curve.getTangent(Math.min(0.99, (i + 0.5) / posts.length))
+        const side = new THREE.Vector3(-dir.z, 0, dir.x).normalize()
+        return (
+          <group key={i}>
+            {[1, -1].map((s) => (
+              <group key={s}>
+                <mesh castShadow position={[pt.x + side.x * 0.34, pt.y + 0.18, pt.z + side.z * 0.34]}>
+                  <cylinderGeometry args={[0.035, 0.045, 0.42, 5]} />
+                  <meshStandardMaterial color={wood} flatShading />
+                </mesh>
+              </group>
+            ))}
+            {/* glowing lantern alternating */}
+            {lit && litProgress >= i / posts.length && color && (
+              <mesh position={[pt.x, pt.y + 0.45, pt.z]}>
+                <sphereGeometry args={[0.09, 6, 6]} />
+                <meshStandardMaterial color={color} emissive={color} emissiveIntensity={1.4} />
+              </mesh>
+            )}
+          </group>
+        )
+      })}
+      {/* handrail beams connecting posts (approx by straight segments) */}
+      {posts.slice(0, -1).map((pt, i) => {
+        const nxt = posts[i + 1]
+        const dir = curve.getTangent(Math.min(0.99, (i + 0.5) / posts.length))
+        const side = new THREE.Vector3(-dir.z, 0, dir.x).normalize()
+        const mid = pt.clone().lerp(nxt, 0.5)
+        const len = pt.distanceTo(nxt)
+        return [1, -1].map((s) => (
+          <mesh
+            key={`${i}-${s}`}
+            position={[mid.x + side.x * 0.34, mid.y + 0.36, mid.z + side.z * 0.34]}
+            rotation={[0, Math.atan2(dir.x, dir.z), 0]}
+          >
+            <boxGeometry args={[0.08, 0.06, len + 0.35]} />
+            <meshStandardMaterial color={woodLight} flatShading />
+          </mesh>
+        ))
+      })}
+    </group>
+  )
+}
