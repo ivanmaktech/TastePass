@@ -117,6 +117,14 @@ function featuresMatches(prefs: PreferenceRecord[], product: Product): boolean |
   return hits / checked >= 0.5;
 }
 
+/** Whether the user has expressed any weight-related preference at all. */
+function weightPrefExists(prefs: PreferenceRecord[]): boolean {
+  return prefs.some((p) =>
+    ['lightweight', 'no_bulky', 'not_bulky', 'bulky', 'compact'].includes(norm(p.preference_key)) ||
+    ['lightweight', 'bulky'].some((t) => norm(p.value).includes(t))
+  );
+}
+
 /**
  * Weight rules: lightweight/no-bulky preferences reward ≤600 g and flag ≥1000 g.
  * Returns { matched, mismatch } — nulls mean weight unknown (excluded from scoring).
@@ -232,6 +240,11 @@ export function evaluateProduct(
       // Apply a proportional penalty from the Features bucket weight (max 15 points off final score).
       weightedSum = Math.max(0, weightedSum - Math.min(15, weights.features * 0.6));
     }
+  } else if ((weight.matched === null && weight.mismatch === null) && weightRule(preferences, product).matched === null && weightRule(preferences, product).mismatch === null && weightPrefExists(preferences)) {
+    // User has a weight preference but this product's weight is unknown —
+    // report it honestly as excluded rather than silently ignored.
+    breakdown.push({ attribute: 'Weight', weight: 0, matched: null, contribution: 0, note: 'Unknown weight — excluded from score' });
+    unknownAttributes.push('Weight');
   }
 
   // If the user has NO preferences at all, applicableWeights is 0 → neutral 50 score, honest coverage 0.
