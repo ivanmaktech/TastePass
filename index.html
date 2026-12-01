@@ -4,6 +4,52 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>TastePass — Learn once. Shop anywhere.</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; font-family: system-ui, sans-serif; background: #f4f2fb; color: #3a3355; }
+      header { padding: 24px 32px 8px; }
+      header h1 { margin: 0; color: #5a4a9c; }
+      .muted { color: #8a80a8; font-weight: normal; font-size: 0.9em; }
+      main { max-width: 880px; margin: 0 auto; padding: 16px 32px 64px; display: flex; flex-direction: column; gap: 16px; }
+      .panel { background: #fff; border-radius: 14px; padding: 20px 24px; box-shadow: 0 2px 10px rgba(90,74,156,.08); }
+      .panel h2 { margin-top: 0; }
+      label { display: block; margin: 12px 0 4px; font-weight: 600; font-size: 0.9em; }
+      select, input { padding: 8px; border: 1px solid #d5cfe8; border-radius: 8px; font-size: 14px; min-width: 200px; }
+      button { background: #6a5acd; color: #fff; border: none; border-radius: 8px; padding: 8px 16px; cursor: pointer; font-size: 14px; margin-top: 8px; }
+      button:hover { background: #5949b8; }
+      .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+      .dna-meter { height: 10px; background: #ece8f7; border-radius: 5px; overflow: hidden; }
+      .dna-fill { height: 100%; background: linear-gradient(90deg,#8f7ae5,#6a5acd); transition: width .4s; }
+      .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+      .chip { font-size: 12px; padding: 4px 10px; border-radius: 12px; background: #ece8f7; }
+      .chip.inferred { background: #fff3d6; }
+      .product { display: flex; gap: 16px; padding: 14px; border: 1px solid #ece8f7; border-radius: 12px; margin-top: 10px; cursor: pointer; }
+      .product:hover { background: #faf9ff; }
+      .product.selected { border-color: #6a5acd; background: #f6f4ff; }
+      .score-ring { flex: none; width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+        font-weight: 700; font-size: 16px; color: #fff;
+        background: conic-gradient(#6a5acd calc(var(--score) * 1%), #d9d3ee 0); }
+      .score-ring::before { content: ''; position: absolute; }
+      .product-title { font-weight: 600; }
+      .badge { font-size: 11px; padding: 2px 8px; border-radius: 10px; margin-left: 8px; background: #ffe9a8; }
+      .badge.best-match { background: #c9f0cf; }
+      .badge.worth-exploring { background: #dce8ff; }
+      .explain { font-size: 13px; margin-top: 6px; display: flex; flex-direction: column; gap: 2px; }
+      .match { color: #1d7a3c; }
+      .mismatch { color: #b03030; }
+      .unknown { color: #9c7a10; }
+      .feedback-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+      .feedback-row button { margin-top: 0; font-size: 12px; padding: 5px 10px; background: #ece8f7; color: #4a3f6b; }
+      .feedback-row button:hover { background: #d9d3ee; }
+      .ask-buddy { background: #6a5acd !important; color: #fff !important; }
+      #chat-log { max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+      .msg { padding: 8px 12px; border-radius: 10px; font-size: 14px; max-width: 92%; }
+      .msg.user { align-self: flex-end; background: #6a5acd; color: #fff; }
+      .msg.assistant { background: #ece8f7; }
+      .proposal { margin-top: 6px; padding: 6px 8px; background: #fff3d6; border-radius: 8px; font-size: 12px; color: #6b5510; }
+      .stats { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; margin-bottom: 10px; }
+      .suggestion { border: 1px dashed #d5cfe8; border-radius: 10px; padding: 10px 14px; margin-top: 8px; font-size: 14px; }
+    </style>
   </head>
   <body>
     <div id="root"></div>
