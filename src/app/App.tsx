@@ -10,6 +10,7 @@ import { DiscoveryWorld } from '../worlds/DiscoveryWorld'
 import { ObservatoryWorld } from '../worlds/ObservatoryWorld'
 import { OnboardingPage } from './OnboardingPage'
 import { UniverseShell } from './UniverseShell'
+import type { LandmarkSelection } from './UniverseShell'
 import type { WorldId } from '../components/3d/UniverseScene'
 
 const WORLD_PATHS: Record<string, WorldId> = {
@@ -37,15 +38,21 @@ function detectWebGL(): boolean {
 /** Route-driven 3D universe: path determines the active island. */
 function UniverseApp() {
   const location = useLocation()
-  const { preferences } = useTastePass()
+  useTastePass()
   const [use3D, setUse3D] = useState(false)
   const [modeChecked, setModeChecked] = useState(false)
+  const [landmark, setLandmark] = useState<LandmarkSelection | null>(null)
   const active = WORLD_PATHS[location.pathname] ?? 'home'
 
   useEffect(() => {
     setUse3D(!prefersReducedMotion() && detectWebGL())
     setModeChecked(true)
   }, [])
+
+  // clear landmark when island changes
+  useEffect(() => {
+    setLandmark(null)
+  }, [active])
 
   const navigate = useCallback((w: WorldId) => {
     const path = w === 'home' ? '/' : `/${w}`
@@ -71,24 +78,26 @@ function UniverseApp() {
     )
   }
 
-  const panelContent =
-    active === 'dna' ? <DNAWorld /> :
-    active === 'marketplace' ? <MarketplaceWorld /> :
-    active === 'garden' ? <DiscoveryWorld /> :
-    active === 'observatory' ? <ObservatoryWorld /> :
-    null
-
   return (
-    <UniverseShell active={active} onNavigate={navigate} preferenceCount={preferences.filter((p) => p.status === 'confirmed').length}>
+    <UniverseShell
+      active={active}
+      onNavigate={navigate}
+      landmark={landmark}
+      onLandmark={setLandmark}
+      onClearLandmark={() => setLandmark(null)}
+    >
       <AnimatePresence mode="wait">
         <motion.div
-          key={active}
+          key={active + (landmark ? `-${landmark.id}` : '')}
           initial={{ opacity: 0, x: 24 }}
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: 24 }}
           transition={{ duration: 0.25 }}
         >
-          {panelContent}
+          {active === 'dna' && <DNAWorld highlight={landmark?.id ?? null} />}
+          {active === 'marketplace' && <MarketplaceWorld highlight={landmark?.id ?? null} />}
+          {active === 'garden' && <DiscoveryWorld highlight={landmark?.id ?? null} />}
+          {active === 'observatory' && <ObservatoryWorld highlight={landmark?.id ?? null} />}
         </motion.div>
       </AnimatePresence>
     </UniverseShell>

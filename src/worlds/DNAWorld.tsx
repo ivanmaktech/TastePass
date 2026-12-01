@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import type { Preference } from '../types'
 import { newPreference } from '../services/store'
@@ -28,11 +28,16 @@ const customOptions = [
   { category: 'colour' as const, key: 'colour.colour', label: 'Preferred colour', values: ['black', 'white', 'neutral', 'pastel', 'bright'] },
 ]
 
-export function DNAWorld() {
+export function DNAWorld({ highlight = null }: { highlight?: string | null }) {
   const { preferences, updatePreference, removePreference, confirmPreference, resetDNA, profile } = useTastePass()
   const [editing, setEditing] = useState<Preference | null>(null)
-  const [addOpen, setAddOpen] = useState(false)
+  const [addOpen, setAddOpen] = useState(highlight === 'dna-style' || highlight === 'dna-colour')
   const [confirmReset, setConfirmReset] = useState(false)
+  const scrollRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (highlight) scrollRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+  }, [highlight])
 
   const explicit = preferences.filter((p) => p.source !== 'feedback' || p.status === 'confirmed')
   const pending = preferences.filter((p) => p.status === 'pending')
@@ -40,7 +45,7 @@ export function DNAWorld() {
   const completeness = Math.min(100, Math.round((preferences.length / 8) * 100))
 
   return (
-    <div className="mx-auto max-w-5xl px-4 pb-24 pt-8">
+    <div ref={scrollRef} className="mx-auto max-w-5xl px-4 pb-24 pt-8">
       <div className="mb-8 text-center">
         <span className="text-5xl animate-float inline-block">💎</span>
         <h1 className="mt-2 font-display text-3xl font-bold text-ink">DNA Sanctuary</h1>

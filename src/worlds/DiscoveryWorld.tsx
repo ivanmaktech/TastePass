@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import type { Preference } from '../types'
 import { useTastePass } from '../store/TastePassContext'
@@ -9,14 +9,19 @@ import { Badge, GlassButton, GlassPanel, SectionTitle } from '../components/ui/G
 
 const visuals = ['🌸', '🌿', '🌳', '🪷', '🍃', '🦋', '🌷', '🌱', '✨', '🌺', '🌾', '🍀']
 
-export function DiscoveryWorld() {
+export function DiscoveryWorld({ highlight = null }: { highlight?: string | null }) {
   const { preferences, removePreference, confirmPreference } = useTastePass()
   const [selected, setSelected] = useState<Preference | null>(null)
+  const containerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (highlight) containerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [highlight])
 
   const learned = preferences.filter((p) => p.source === 'feedback')
 
   return (
-    <div className="mx-auto max-w-5xl px-4 pb-24 pt-8">
+    <div ref={containerRef} className="mx-auto max-w-5xl px-4 pb-24 pt-8">
       <div className="mb-8 text-center">
         <span className="text-5xl animate-float inline-block">🌸</span>
         <h1 className="mt-2 font-display text-3xl font-bold text-ink">Discovery Garden</h1>

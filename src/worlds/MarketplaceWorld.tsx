@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import type { MarketplaceId, Product } from '../types'
 import { matchProduct } from '../features/product-matching/engine'
@@ -10,12 +10,19 @@ import { Badge, GlassButton, GlassPanel } from '../components/ui/Glass'
 
 type Tab = MarketplaceId | 'all'
 
-export function MarketplaceWorld() {
+export function MarketplaceWorld({ highlight = null }: { highlight?: string | null }) {
   const { preferences } = useTastePass()
   const [tab, setTab] = useState<Tab>('aurora')
   const [selected, setSelected] = useState<Product | null>(null)
   const [compare, setCompare] = useState<Product[]>([])
   const [showCompare, setShowCompare] = useState(false)
+
+  // landmark-driven behaviour
+  useEffect(() => {
+    if (highlight === 'mkt-lazada') setTab('nova')
+    if (highlight === 'mkt-shopee') setTab('aurora')
+    if (highlight === 'mkt-all') setTab('all')
+  }, [highlight])
 
   const confirmed = useMemo(() => preferences.filter((p) => p.status === 'confirmed'), [preferences])
   const products = useMemo(() => getProducts(tab === 'all' ? undefined : (tab as MarketplaceId)), [tab])
