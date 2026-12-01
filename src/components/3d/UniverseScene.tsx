@@ -253,6 +253,24 @@ import {
   SatelliteIsland,
 } from './Diorama'
 import { PalmTree } from './MalaysiaLandmarks'
+import {
+  DepartmentStore,
+  Warehouse,
+  DeliveryTruck,
+  ShoppingCart,
+  Parcels,
+  ATM,
+  Billboard,
+  DeliveryDrone,
+  Containers,
+  Greenhouse,
+  FlowerStall,
+  DataCenter,
+  RadarTower,
+  BroadcastTower,
+  SaleSign,
+  ParkingLot,
+} from './ShoppingProps'
 
 /** Numbered pill label like the reference map. */
 function Pill({
@@ -431,6 +449,33 @@ function HomeIslandContent({
         )
       })}
 
+      {/* TastePass department store */}
+      <Clickable onClick={() => {}}>
+        <DepartmentStore position={[2.8, 0.93, -2.6]} scale={1.15} accent="#e2604f" />
+      </Clickable>
+      <Billboard position={[1.2, 0.93, -3.6]} rotationY={0.6} color="#5b9bd5" />
+
+      {/* bank + ATM plaza */}
+      <group position={[4.6, 0.93, 0.6]}>
+        <PublicBuilding position={[0, 0, 0]} scale={0.8} wall="#f2dc9e" roof="#5b6b8a" rotationY={-0.4} />
+        <ATM position={[-0.9, 0, 0.8]} rotationY={0.5} />
+        <ATM position={[-0.6, 0, 0.9]} rotationY={0.5} />
+      </group>
+
+      {/* shopping street: trucks + parcels + sale signs */}
+      <DeliveryTruck position={[-1.2, 0.95, 3.4]} rotationY={1.2} color="#f0975a" />
+      <DeliveryTruck position={[0.8, 0.95, 3.2]} rotationY={-0.5} color="#5b9bd5" />
+      <Parcels position={[2, 0.93, 3.6]} count={5} seed={2} />
+      <SaleSign position={[-2.6, 0.93, 1.8]} rotationY={0.3} />
+      <ParkingLot position={[-4.8, 0.93, -0.6]} rotationY={0.3} />
+
+      {/* giant shopping cart statue by the fountain */}
+      <ShoppingCart position={[3.4, 0.93, 1.4]} scale={0.9} />
+
+      {/* delivery drones circling above */}
+      <DeliveryDrone position={[-1.5, 4.5, 1.5]} scale={1.2} />
+      <DeliveryDrone position={[2.5, 5, -1]} scale={0.9} />
+
       {/* rim quarter: mixed houses + shops */}
       <group position={[5.4, 0.93, -4.4]}>
         <TinyHouse position={[0, 0, 0]} rotationY={0.5} roof={DIORAMA.roofOrange} />
@@ -562,6 +607,12 @@ function DNAIslandContent({
       </Clickable>
       <Pill position={[-30, 3.6, -10.6]} num="06" text="Functionality Workshop" onClick={() => onLandmark('dna-function')} />
 
+      {/* preference showroom: glass-front department store */}
+      <DepartmentStore position={[3.2, 0.83, -3.4]} scale={0.85} wall="#f2ecfa" accent="#b79bef" rotationY={-0.3} />
+      <ATM position={[-1.8, 0.83, -0.6]} rotationY={1} />
+      <Billboard position={[1.8, 0.83, 3]} rotationY={-0.6} color="#b79bef" />
+      <Parcels position={[-3.6, 0.83, 0.8]} count={3} seed={9} />
+
       {/* greenery + people */}
       {scatter.map((p, i) => (
         <group key={i} position={[p.x, 0.83, p.z]}>
@@ -638,6 +689,16 @@ function MarketplaceIslandContent({ onLandmark, savedCount }: { onLandmark: (id:
         </group>
       </Clickable>
       <Pill position={[33.4, 3.5, -16]} num="06" text={`Favourite Vault${savedCount ? ` · ${savedCount}` : ''}`} onClick={() => onLandmark('mkt-vault')} />
+
+      {/* logistics corner: warehouse + containers + parked trucks */}
+      <Warehouse position={[-3.4, 0.83, -3]} scale={0.95} wall="#dce2e8" rotationY={0.2} />
+      <Containers position={[-1.4, 0.83, -3.6]} scale={0.8} rotationY={0.4} />
+      <DeliveryTruck position={[1.8, 0.85, 2.2]} rotationY={-1.2} color="#e2604f" />
+      <Parcels position={[2.6, 0.83, 1]} count={4} seed={5} />
+      <DeliveryDrone position={[0, 3.8, 1]} scale={1.1} />
+      <SaleSign position={[-1.6, 0.83, 1]} rotationY={-0.4} color="#f5c542" />
+      <SaleSign position={[1.8, 0.83, -1.6]} rotationY={0.8} color="#77c97a" />
+      <ShoppingCart position={[4, 0.83, 2.8]} scale={0.75} />
 
       {/* Product Gallery: stalls along the road */}
       <Clickable onClick={() => onLandmark('mkt-gallery')}>
@@ -728,6 +789,12 @@ function GardenIslandContent({
         </group>
       </Clickable>
       <Pill position={[-17.4, 3.2, 13.8]} num="04" text="Functionality Forest" onClick={() => onLandmark('gdn-func')} />
+
+      {/* greenhouse nursery */}
+      <Greenhouse position={[2.6, 0.83, 3.6]} scale={0.9} rotationY={-0.3} />
+      {/* flower market stall */}
+      <FlowerStall position={[-1.2, 0.83, 3.4]} scale={0.8} rotationY={0.4} />
+      <DeliveryDrone position={[-2, 3.5, 1.5]} scale={0.9} />
 
       {/* Evidence Library */}
       <Clickable onClick={() => onLandmark('gdn-evidence')}>
@@ -839,6 +906,11 @@ function ObservatoryIslandContent({
         </group>
       </Clickable>
       <Pill position={[22, 3, 20]} num="08" text={`Saved Archive${savedCount ? ` · ${savedCount}` : ''}`} onClick={() => onLandmark('obs-saved')} />
+
+      {/* data center + radar + broadcast tower */}
+      <DataCenter position={[-3.6, 0.83, 3.4]} scale={0.9} rotationY={0.4} />
+      <RadarTower position={[3.8, 0.83, 3.4]} scale={0.85} />
+      <BroadcastTower position={[-4.6, 0.83, -2.6]} scale={0.9} />
 
       {/* lighthouse on the edge + planets */}
       <RefLighthouse position={[4.4, 0.3, 3]} scale={0.8} />
