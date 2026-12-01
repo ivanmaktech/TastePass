@@ -94,16 +94,19 @@ function CameraRig({ active, controlsRef }: { active: WorldId; controlsRef: Reac
   const target = new THREE.Vector3()
   const lookAt = new THREE.Vector3()
 
+  // fly only while far from target; stop overriding once arrived so user zoom/orbit works
   useFrame((_, delta) => {
     const world = worlds.find((w) => w.id === active)!
     if (active === 'home') {
-      target.set(0, 20, 34)
-      lookAt.set(0, 1, 0)
+      target.set(0, 13, 21)
+      lookAt.set(0, 0.5, 0)
     } else {
       const [x, y, z] = world.position
       target.set(x + 7, y + 8, z + 13)
       lookAt.set(x, y + 1.5, z)
     }
+    const dist = camera.position.distanceTo(target)
+    if (dist < 0.6) return // arrived — leave the camera to the user
     const speed = Math.min(1, delta * 2.2)
     camera.position.lerp(target, speed)
     const controls = controlsRef.current
@@ -289,7 +292,7 @@ function HomeIslandContent({
   confirmedCount: number
 }) {
   const dests = worlds.filter((w) => w.id !== 'home')
-  const scatter = useScatter(26, 6.4, 7)
+  const scatter = useScatter(70, 6.6, 7)
   return (
     <group>
       {/* main terrain */}
@@ -307,7 +310,7 @@ function HomeIslandContent({
       <Road position={[0, 0.93, 0]} length={13} width={0.7} rotationY={Math.PI / 2} />
 
       {/* downtown: tower blocks cluster */}
-      <group position={[-2.4, 0.93, -2.2]}>
+      <group position={[-2.4, 0.93, -2.2]} scale={1.35}>
         <TowerBlock position={[0, 0, 0]} height={2.1} wall="#eef0f4" roof={DIORAMA.roofRed} />
         <TowerBlock position={[0.9, 0, 0.4]} height={1.5} wall="#f2ede0" roof={DIORAMA.roofOrange} />
         <TowerBlock position={[-0.8, 0, 0.5]} height={1.3} wall="#f7f1e3" roof={DIORAMA.roofTerracotta} />
@@ -316,7 +319,7 @@ function HomeIslandContent({
       </group>
 
       {/* city hall: big public building with dome */}
-      <group position={[2.6, 0.93, -2.4]}>
+      <group position={[2.6, 0.93, -2.4]} scale={1.35}>
         <PublicBuilding position={[0, 0, 0]} scale={1.3} wall="#f7f1e3" roof={DIORAMA.roofTerracotta} />
         <mesh castShadow position={[0, 1.05, 0]}>
           <sphereGeometry args={[0.4, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
@@ -327,7 +330,7 @@ function HomeIslandContent({
       </group>
 
       {/* residential quarter: tiny houses */}
-      <group position={[-2.8, 0.93, 2.6]}>
+      <group position={[-2.8, 0.93, 2.6]} scale={1.3}>
         <TinyHouse position={[0, 0, 0]} rotationY={0.4} />
         <TinyHouse position={[0.9, 0, 0.5]} rotationY={-0.3} roof={DIORAMA.roofOrange} wall={DIORAMA.wallPink} />
         <TinyHouse position={[-0.9, 0, 0.6]} rotationY={1} roof={DIORAMA.roofTerracotta} wall={DIORAMA.wallBlue} />
@@ -338,7 +341,7 @@ function HomeIslandContent({
       </group>
 
       {/* market square: stalls + fountain */}
-      <group position={[2.8, 0.93, 2.4]}>
+      <group position={[2.8, 0.93, 2.4]} scale={1.3}>
         <TinyHouse position={[-0.6, 0, -0.4]} scale={0.7} roof={DIORAMA.roofOrange} wall={DIORAMA.wallYellow} />
         <TinyHouse position={[0.6, 0, -0.4]} scale={0.7} roof={DIORAMA.roofRed} wall={DIORAMA.wallPink} />
         <mesh castShadow position={[0, 0.25, 0.4]}>
@@ -355,7 +358,7 @@ function HomeIslandContent({
       </group>
 
       {/* park with trees & bench rows */}
-      <group position={[0, 0.93, 4.2]}>
+      <group position={[0, 0.93, 4.2]} scale={1.25}>
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]}>
           <circleGeometry args={[1.6, 16]} />
           <meshStandardMaterial color={DIORAMA.grassLight} />
@@ -372,9 +375,9 @@ function HomeIslandContent({
       {scatter.map((p, i) => (
         <group key={i} position={[p.x, 0.93, p.z]}>
           {p.c < 0.5 ? (
-            <Pine position={[0, 0, 0]} scale={0.55 + p.c * 0.5} />
+            <Pine position={[0, 0, 0]} scale={0.9 + p.c * 0.8} />
           ) : (
-            <RoundTree position={[0, 0, 0]} scale={0.5 + p.c * 0.4} />
+            <RoundTree position={[0, 0, 0]} scale={0.85 + p.c * 0.7} />
           )}
         </group>
       ))}
@@ -427,6 +430,30 @@ function HomeIslandContent({
         )
       })}
 
+      {/* rim quarter: mixed houses + shops */}
+      <group position={[5.4, 0.93, -4.4]}>
+        <TinyHouse position={[0, 0, 0]} rotationY={0.5} roof={DIORAMA.roofOrange} />
+        <TinyHouse position={[1, 0, 0.3]} rotationY={-0.2} roof={DIORAMA.roofRed} wall={DIORAMA.wallPink} />
+        <TowerBlock position={[-0.9, 0, 0.4]} height={1} wall="#f2ede0" roof={DIORAMA.roofTerracotta} />
+        <TinyPerson position={[0.3, 0, 0.9]} color={DIORAMA.people[1]} />
+        <Pine position={[1.6, 0, -0.4]} scale={0.7} />
+      </group>
+      <group position={[-5.6, 0.93, -4]}>
+        <TinyHouse position={[0, 0, 0]} rotationY={0.8} roof={DIORAMA.roofTerracotta} wall={DIORAMA.wallBlue} />
+        <TinyHouse position={[1, 0, 0.4]} rotationY={0.2} roof={DIORAMA.roofOrange} />
+        <RoundTree position={[-0.9, 0, 0.5]} scale={0.8} />
+        <TinyPerson position={[0.4, 0, 1]} color={DIORAMA.people[2]} />
+      </group>
+      <group position={[6, 0.93, 3.6]}>
+        <PublicBuilding position={[0, 0, 0]} scale={0.75} wall={DIORAMA.wallYellow} roof={DIORAMA.roofRed} rotationY={-0.5} />
+        <Pine position={[1, 0, 0.6]} scale={0.7} />
+        <Bench position={[-0.9, 0, 0.5]} rotationY={0.9} />
+      </group>
+      <group position={[-6.2, 0.93, 3]}>
+        <TinyHouse position={[0, 0, 0]} rotationY={-0.6} roof={DIORAMA.roofRed} wall={DIORAMA.wallCream} />
+        <TowerBlock position={[1, 0, 0.3]} height={0.9} wall="#f2ede0" roof={DIORAMA.roofOrange} />
+        <RoundTree position={[0.2, 0, 1]} scale={0.75} />
+      </group>
       <TasteBuddy3D position={[0.9, 1.1, 1.4]} scale={0.55} />
       <Label position={[0.9, 2, 1.4]} text="🤖 TasteBuddy" small />
     </group>
@@ -444,7 +471,7 @@ function DNAIslandContent({
 }) {
   const growth = Math.min(1, confirmedCount / totalCapacity)
   const coreColor = growth > 0.75 ? '#8b5cf6' : growth > 0.4 ? '#b79bef' : '#d8cffa'
-  const scatter = useScatter(20, 3.4, 11)
+  const scatter = useScatter(46, 3.4, 11)
   return (
     <group>
       <group scale={1.5}>
@@ -537,7 +564,7 @@ function DNAIslandContent({
       {/* greenery + people */}
       {scatter.map((p, i) => (
         <group key={i} position={[p.x, 0.83, p.z]}>
-          {p.c < 0.55 ? <Pine position={[0, 0, 0]} scale={0.5 + p.c * 0.4} /> : <RoundTree position={[0, 0, 0]} scale={0.45 + p.c * 0.35} />}
+          {p.c < 0.55 ? <Pine position={[0, 0, 0]} scale={0.85 + p.c * 0.7} /> : <RoundTree position={[0, 0, 0]} scale={0.8 + p.c * 0.6} />}
         </group>
       ))}
       <TinyPerson position={[1.6, 0.83, 0.6]} color={DIORAMA.people[2]} />
@@ -547,7 +574,7 @@ function DNAIslandContent({
 }
 
 function MarketplaceIslandContent({ onLandmark, savedCount }: { onLandmark: (id: string) => void; savedCount: number }) {
-  const scatter = useScatter(18, 3.2, 21)
+  const scatter = useScatter(44, 3.2, 21)
   return (
     <group>
       <group scale={1.5}>
@@ -623,7 +650,7 @@ function MarketplaceIslandContent({ onLandmark, savedCount }: { onLandmark: (id:
 
       {scatter.map((p, i) => (
         <group key={i} position={[p.x, 0.83, p.z]}>
-          {p.c < 0.6 ? <Pine position={[0, 0, 0]} scale={0.45 + p.c * 0.35} /> : <RoundTree position={[0, 0, 0]} scale={0.4 + p.c * 0.3} />}
+          {p.c < 0.6 ? <Pine position={[0, 0, 0]} scale={0.8 + p.c * 0.6} /> : <RoundTree position={[0, 0, 0]} scale={0.75 + p.c * 0.5} />}
         </group>
       ))}
       <TinyPerson position={[1.8, 0.83, -0.2]} color={DIORAMA.people[5]} />
@@ -641,7 +668,7 @@ function GardenIslandContent({
   preferences: { key: string; label: string; value: string }[]
 }) {
   const growth = Math.min(1, preferences.length / 8)
-  const scatter = useScatter(30, 3.6, 31)
+  const scatter = useScatter(60, 3.6, 31)
   return (
     <group>
       <group scale={1.5}>
@@ -716,7 +743,7 @@ function GardenIslandContent({
       {/* dense forest scatter */}
       {scatter.map((p, i) => (
         <group key={i} position={[p.x, 0.83, p.z]}>
-          {p.c < 0.65 ? <Pine position={[0, 0, 0]} scale={0.5 + p.c * 0.5} color={p.c < 0.3 ? DIORAMA.treeDark : DIORAMA.treePine} /> : <RoundTree position={[0, 0, 0]} scale={0.45 + p.c * 0.35} />}
+          {p.c < 0.65 ? <Pine position={[0, 0, 0]} scale={0.9 + p.c * 0.8} color={p.c < 0.3 ? DIORAMA.treeDark : DIORAMA.treePine} /> : <RoundTree position={[0, 0, 0]} scale={0.8 + p.c * 0.6} />}
         </group>
       ))}
       <TinyPerson position={[-1.5, 0.83, 1]} color={DIORAMA.people[3]} />
@@ -736,7 +763,7 @@ function ObservatoryIslandContent({
   eventsCount: number
   topScore: number
 }) {
-  const scatter = useScatter(16, 3.2, 41)
+  const scatter = useScatter(38, 3.2, 41)
   return (
     <group>
       <group scale={1.5}>
@@ -816,7 +843,7 @@ function ObservatoryIslandContent({
       <RefLighthouse position={[4.4, 0.3, 3]} scale={0.8} />
       {scatter.map((p, i) => (
         <group key={i} position={[p.x, 0.83, p.z]}>
-          {p.c < 0.5 ? <Pine position={[0, 0, 0]} scale={0.45 + p.c * 0.35} color="#6f9f7f" /> : <RoundTree position={[0, 0, 0]} scale={0.4 + p.c * 0.3} />}
+          {p.c < 0.5 ? <Pine position={[0, 0, 0]} scale={0.8 + p.c * 0.6} color="#6f9f7f" /> : <RoundTree position={[0, 0, 0]} scale={0.75 + p.c * 0.5} />}
         </group>
       ))}
       <Planet position={[-4.5, 4, -2]} color="#c4b5fd" scale={0.9} />
@@ -930,7 +957,7 @@ export function UniverseScene({
     <Canvas
       shadows
       dpr={[1, 1.5]}
-      camera={{ position: [0, 20, 34], fov: 50 }}
+      camera={{ position: [0, 13, 21], fov: 50 }}
       gl={{ antialias: true, alpha: true }}
       style={{ position: 'absolute', inset: 0 }}
     >
