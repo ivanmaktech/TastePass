@@ -115,10 +115,25 @@ function buildDemoResponse(req: TastebuddyRequest): TasteBuddyResponse {
 /**
  * Ask Gemini to produce a structured TasteBuddyResponse. The system prompt
  * forbids inventing specs and requires unknownAttributes to be surfaced.
+ *
+ * Supports two providers, selected by env vars (both server-side only):
+ *  - Gemini direct:  GEMINI_API_KEY (+ optional GEMINI_MODEL, default gemini-2.5-flash)
+ *  - ILMU console:   ILMU_API_KEY (Gemini-compatible endpoint at api.ilmu.ai,
+ *                     optional ILMU_MODEL, default ilmu-mini-v3.3)
  */
 async function callGemini(req: TastebuddyRequest): Promise<TasteBuddyResponse | null> {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const ilmuKey = process.env.ILMU_API_KEY;
+  const geminiKey = process.env.GEMINI_API_KEY;
+  const isIlmu = Boolean(ilmuKey);
+  const apiKey = isIlmu ? ilmuKey : geminiKey;
   if (!apiKey) return null;
+
+  const model = isIlmu
+    ? (process.env.ILMU_MODEL ?? 'ilmu-mini-v3.3')
+    : (process.env.GEMINI_MODEL ?? 'gemini-2.5-flash');
+  const baseUrl = isIlmu
+    ? 'https://api.ilmu.ai/gemini'
+    : 'https://generativelanguage.googleapis.com';
 
   const systemPrompt = `You are TasteBuddy, a friendly shopping companion for the TastePass app.
 Rules you MUST follow:
@@ -149,7 +164,7 @@ Return STRICT JSON with this shape: {"reply": string, "buddyState": "idle"|"gree
 
   try {
     const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+      `${baseUrl}/v1beta/models/${model}:generateContent?key=${apiKey}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
