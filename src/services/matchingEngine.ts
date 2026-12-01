@@ -14,7 +14,6 @@ import {
   PreferenceRecord,
   Product,
   ProductComparison,
-  RecommendationBadge,
   ScoredProduct,
 } from '../types/tastepass';
 
@@ -44,14 +43,14 @@ function findPreference(
 function styleMatches(prefs: PreferenceRecord[], product: Product): boolean | null {
   const pref = findPreference(prefs, 'Style', ['style', 'preferred_style', 'design']);
   if (!pref || isUnknown(product.style)) return null;
-  return norm(pref.value) === norm(product.style);
+  return norm(pref.value) === norm(product.style!);
 }
 
 function colourMatches(prefs: PreferenceRecord[], product: Product): boolean | null {
   const pref = findPreference(prefs, 'Colour', ['colour', 'color', 'preferred_colour']);
   if (!pref || isUnknown(product.colour)) return null;
   const want = norm(pref.value);
-  const got = norm(product.colour);
+  const got = norm(product.colour!);
   if (want === got) return true;
   // Group-level matching: 'neutral' covers cream/beige/grey, 'pastel' covers soft tones.
   const groups: Record<string, string[]> = {
@@ -83,7 +82,7 @@ function budgetMatches(prefs: PreferenceRecord[], product: Product): boolean | n
     const [min, max] = rangePref.value.split('-').map((n) => parseFloat(n));
     if (!isNaN(min) && !isNaN(max)) return price >= min && price <= max;
   }
-  if (maxPref) {
+  if (maxPref && maxPref.value !== null) {
     const max = parseFloat(maxPref.value);
     if (!isNaN(max)) return price <= max;
   }
@@ -110,7 +109,7 @@ function featuresMatches(prefs: PreferenceRecord[], product: Product): boolean |
   for (const pref of relevant) {
     // Weight-related preferences are scored by the dedicated weight rule below.
     if (['lightweight', 'bulky', 'compact', 'spacious'].includes(norm(pref.preference_key))) continue;
-    const terms = [norm(pref.preference_key), norm(pref.value)].filter(Boolean);
+    const terms = [norm(pref.preference_key), norm(pref.value ?? '')].filter(Boolean);
     checked++;
     if (terms.some((t) => normTags.some((tag) => tag.includes(t) || t.includes(tag)))) hits++;
   }
