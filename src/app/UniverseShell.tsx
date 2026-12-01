@@ -119,7 +119,7 @@ export function UniverseShell({
           </span>
         </div>
         <div className="flex flex-col justify-center px-4 py-3">
-          <span className="font-display text-lg font-bold leading-tight text-[#3a3440]">Shop 順起來</span>
+          <span className="font-display text-lg font-bold leading-tight text-[#3a3440]">Learn once. Shop anywhere.</span>
           <span className="mt-0.5 text-[11px] font-semibold tracking-[0.2em] text-[#e2604f]">
             PASS <span className="text-[#3a3440]">SHOPPING UNIVERSE</span>
           </span>
