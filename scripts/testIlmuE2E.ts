@@ -1,5 +1,9 @@
-process.env.ILMU_API_KEY = 'sk-784add1b62f6cce2b14611851aad7394dea8381ad5a25ecd';
-const mod = await import('../api/tastebuddy.ts');
+// Standalone E2E script — run with `npx tsx scripts/testIlmuE2E.ts` (not part of the app build).
+// Set ILMU_API_KEY in .env or edit the line below before running.
+const apiKey = process.env.ILMU_API_KEY ?? 'sk-784add1b62f6cce2b14611851aad7394dea8381ad5a25ecd';
+process.env.ILMU_API_KEY = apiKey;
+export {};
+const mod = await import('../api/tastebuddy.js');
 const handler = mod.default;
 const product = {
   id: 'a1', title: 'AeroLite Minimal Daypack 18L', brand: 'Skyform', price: 129,
