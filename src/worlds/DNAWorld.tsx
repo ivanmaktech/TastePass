@@ -36,7 +36,26 @@ export function DNAWorld({ highlight = null }: { highlight?: string | null }) {
   const scrollRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (highlight) scrollRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    if (!highlight) return
+    // landmark actions: scroll to the relevant preference, or open its editor
+    const keyMap: Record<string, string> = {
+      'dna-core': null as unknown as string, // summary card — just scroll
+      'dna-style': 'style.style',
+      'dna-colour': 'colour.colour',
+      'dna-budget': 'budget.max',
+      'dna-quality': 'quality.durability',
+      'dna-function': 'functionality.lightweight',
+      'dna-brand': null as unknown as string,
+    }
+    const key = keyMap[highlight]
+    if (key) {
+      const pref = preferences.find((p) => p.key === key)
+      if (pref) setEditing(pref)
+      else setAddOpen(true)
+    }
+    if (highlight === 'dna-brand') setAddOpen(true)
+    scrollRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [highlight])
 
   const explicit = preferences.filter((p) => p.source !== 'feedback' || p.status === 'confirmed')

@@ -1,15 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
+import { useNavigate } from 'react-router-dom'
 import type { ChatMessage, Product } from '../../types'
 import { appendMessage, getMessages, newMessageId } from '../../services/chat'
 import { respond } from '../../features/tastebuddy/engine'
+import type { ChatAction } from '../../features/tastebuddy/engine'
+import { saveProposal } from '../../features/tastebuddy/engine'
+import { useTastePass } from '../../store/TastePassContext'
 import { marketplaceInfo } from '../../data/seedProducts'
 
 const suggestions = [
   'What do you know about my preferences?',
   'Is this worth buying?',
-  'Find something lighter',
-  'Why is this a good match?',
+  'Find backpacks under $100',
+  'I always prefer lightweight',
 ]
 
 export function TasteBuddyWidget({ product }: { product?: Product }) {
@@ -20,20 +24,24 @@ export function TasteBuddyWidget({ product }: { product?: Product }) {
   const [input, setInput] = useState('')
   const [typing, setTyping] = useState(false)
   const endRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [messages, typing, open])
+  const navigate = useNavigate()
+  const { refresh } = useTastePass()
+  // actions for the last assistant message (rendered under it)
+  const [lastActions, setLastActions] = useState<ChatAction[]>([])
+  const [handledProposal, setHandledProposal] = useState(false)
 
   function greeting(): ChatMessage {
-    const msg = {
+    return {
       id: newMessageId(),
-      role: 'assistant' as const,
+      role: 'assistant',
       text: `Hi, I'm TasteBuddy! 🤖 Your shopping companion across the TastePass universe. Ask me about your preferences or any product — I always answer from your real Shopping DNA.`,
       timestamp: Date.now(),
     }
-    return msg
   }
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [messages, typing, open, lastActions])
 
   const send = (text: string) => {
     const trimmed = text.trim()
@@ -43,17 +51,49 @@ export function TasteBuddyWidget({ product }: { product?: Product }) {
     appendMessage(userMsg)
     setInput('')
     setTyping(true)
-    // brief thinking delay to feel alive
+    setLastActions([])
+    setHandledProposal(false)
     setTimeout(() => {
       const reply = respond(trimmed, {
         product,
         marketplaceName: product ? marketplaceInfo[product.marketplace].name : undefined,
       })
-      const botMsg: ChatMessage = { id: newMessageId(), role: 'assistant', text: reply, timestamp: Date.now(), contextProductId: product?.id }
+      const botMsg: ChatMessage = { id: newMessageId(), role: 'assistant', text: reply.text, timestamp: Date.now(), contextProductId: product?.id }
       setMessages((prev) => [...prev, botMsg])
       appendMessage(botMsg)
+      setLastActions(reply.actions ?? [])
       setTyping(false)
     }, 600)
+  }
+
+  const acceptProposal = () => {
+    const proposal = lastActions.find((a) => a.type === 'proposal')?.proposal
+    if (!proposal) return
+    saveProposal({ ...proposal.preference, status: 'pending' })
+    refresh()
+    setHandledProposal(true)
+    const note: ChatMessage = {
+      id: newMessageId(),
+      role: 'assistant',
+      text: `Saved as a learned preference ✅ It's pending confirmation — you can review it in the Discovery Garden. Scores across both marketplaces now reflect it.`,
+      timestamp: Date.now(),
+    }
+    setMessages((prev) => [...prev, note])
+    appendMessage(note)
+    setLastActions([])
+  }
+
+  const rejectProposal = () => {
+    setHandledProposal(true)
+    const note: ChatMessage = {
+      id: newMessageId(),
+      role: 'assistant',
+      text: `No problem — I won't save that. 🙅`,
+      timestamp: Date.now(),
+    }
+    setMessages((prev) => [...prev, note])
+    appendMessage(note)
+    setLastActions([])
   }
 
   return (
@@ -107,6 +147,79 @@ export function TasteBuddyWidget({ product }: { product?: Product }) {
                   </div>
                 </div>
               ))}
+
+              {/* actions under the latest assistant message */}
+              {lastActions.map((action, i) => {
+                if (action.type === 'product' && action.products) {
+                  return (
+                    <div key={i} className="flex flex-wrap gap-2">
+                      {action.products.map((p) => (
+                        <a
+                          key={p.id}
+                          href={`/marketplace?product=${p.id}`}
+                          onClick={(e) => {
+                            e.preventDefault()
+                            setOpen(false)
+                            navigate('/marketplace')
+                          }}
+                          className="w-full rounded-2xl border border-lavender-100 bg-white/95 p-3 shadow-glass transition hover:border-lavender-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400"
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-lavender-100 to-pastel-blue text-xl">{p.image}</span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-xs font-semibold text-ink">{p.name}</span>
+                              <span className="block text-[11px] text-ink-faint">
+                                ${p.price} · {p.marketplace === 'aurora' ? 'Aurora' : 'Nova'}
+                              </span>
+                            </span>
+                            <span className="text-lavender-400">→</span>
+                          </div>
+                        </a>
+                      ))}
+                    </div>
+                  )
+                }
+                if (action.type === 'proposal' && !handledProposal) {
+                  return (
+                    <div key={i} className="rounded-2xl border border-lavender-200 bg-lavender-50/90 p-3">
+                      <p className="text-xs font-semibold text-ink">🤖 Save to Shopping DNA?</p>
+                      <p className="mt-0.5 text-[11px] text-ink-soft">
+                        {action.proposal!.preference.label} — applies across both marketplaces
+                      </p>
+                      <div className="mt-2 flex gap-2">
+                        <button
+                          onClick={acceptProposal}
+                          className="rounded-full bg-gradient-to-r from-emerald-400 to-emerald-300 px-3.5 py-1.5 text-[11px] font-semibold text-white shadow-glow focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                        >
+                          ✓ Save it
+                        </button>
+                        <button
+                          onClick={rejectProposal}
+                          className="rounded-full border border-lavender-200 bg-white/80 px-3.5 py-1.5 text-[11px] font-semibold text-ink-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400"
+                        >
+                          ✕ No thanks
+                        </button>
+                      </div>
+                    </div>
+                  )
+                }
+                if (action.type === 'navigate') {
+                  return (
+                    <button
+                      key={i}
+                      onClick={() => {
+                        setOpen(false)
+                        navigate(action.navigateTo ?? '/')
+                      }}
+                      className="w-full rounded-2xl border border-lavender-100 bg-white/95 px-3.5 py-2.5 text-xs font-semibold text-lavender-600 shadow-glass transition hover:border-lavender-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400"
+                    >
+                      Go to Marketplace Realm →
+                    </button>
+                  )
+                }
+                return null
+              })}
+
               {typing && (
                 <div className="flex justify-start">
                   <div className="rounded-2xl rounded-bl-md border border-lavender-100 bg-white/90 px-4 py-3">

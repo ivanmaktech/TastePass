@@ -15,7 +15,15 @@ export function DiscoveryWorld({ highlight = null }: { highlight?: string | null
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (highlight) containerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    if (highlight) {
+      // gdn-tree / gdn-review → scroll to pending confirmations
+      const container = containerRef.current
+      if (highlight === 'gdn-tree' || highlight === 'gdn-review' || highlight === 'gdn-evidence') {
+        const pendingSection = document.querySelector('[data-pending-section]')
+        pendingSection?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      }
+      container?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
   }, [highlight])
 
   const learned = preferences.filter((p) => p.source === 'feedback')
@@ -34,7 +42,7 @@ export function DiscoveryWorld({ highlight = null }: { highlight?: string | null
         </GlassPanel>
       ) : (
         <>
-          <p className="mb-3 px-1 text-[11px] font-bold uppercase tracking-wider text-ink-faint">
+          <p data-pending-section className="mb-3 px-1 text-[11px] font-bold uppercase tracking-wider text-ink-faint">
             Your garden · {learned.length} discovered
           </p>
           <div className="grid gap-3 grid-cols-1">

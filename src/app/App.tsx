@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { TastePassProvider, useTastePass } from '../store/TastePassContext'
 import { AppLayout } from './AppLayout'
@@ -38,6 +38,7 @@ function detectWebGL(): boolean {
 /** Route-driven 3D universe: path determines the active island. */
 function UniverseApp() {
   const location = useLocation()
+  const routerNavigate = useNavigate()
   useTastePass()
   const [use3D, setUse3D] = useState(false)
   const [modeChecked, setModeChecked] = useState(false)
@@ -54,11 +55,12 @@ function UniverseApp() {
     setLandmark(null)
   }, [active])
 
-  const navigate = useCallback((w: WorldId) => {
-    const path = w === 'home' ? '/' : `/${w}`
-    window.history.pushState({}, '', path)
-    window.dispatchEvent(new PopStateEvent('popstate'))
-  }, [])
+  const navigate = useCallback(
+    (w: WorldId) => {
+      routerNavigate(w === 'home' ? '/' : `/${w}`)
+    },
+    [routerNavigate],
+  )
 
   if (!modeChecked) return <div className="min-h-screen bg-universe" />
 

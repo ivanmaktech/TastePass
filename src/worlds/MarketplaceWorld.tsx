@@ -49,11 +49,35 @@ export function MarketplaceWorld({ highlight = null }: { highlight?: string | nu
   ]
 
   const [query, setQuery] = useState('')
+  const [sortBy, setSortBy] = useState<'match' | 'price' | 'weight'>('match')
+  const [showSavedOnly, setShowSavedOnly] = useState(false)
+  const savedIds = useTastePass().savedIds
+
+  // landmark: Vault → saved products only; Match Tower → score sort; Gallery → clear filters
+  useEffect(() => {
+    if (highlight === 'mkt-vault') {
+      setTab('all')
+      setShowSavedOnly(true)
+      setQuery('')
+    }
+    if (highlight === 'mkt-match') {
+      setSortBy('match')
+      setShowSavedOnly(false)
+    }
+    if (highlight === 'mkt-gallery') setShowSavedOnly(false)
+  }, [highlight])
+
   const visible = useMemo(() => {
-    if (!query.trim()) return sorted
-    const q = query.toLowerCase()
-    return sorted.filter((p) => p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q))
-  }, [sorted, query])
+    let list = sorted
+    if (showSavedOnly) list = list.filter((p) => savedIds.includes(p.id))
+    if (query.trim()) {
+      const q = query.toLowerCase()
+      list = list.filter((p) => p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q))
+    }
+    if (sortBy === 'price') list = [...list].sort((a, b) => a.price - b.price)
+    if (sortBy === 'weight') list = [...list].sort((a, b) => (a.attributes.weightKg ?? 9) - (b.attributes.weightKg ?? 9))
+    return list
+  }, [sorted, query, sortBy, showSavedOnly, savedIds])
 
   return (
     <div>
@@ -74,8 +98,8 @@ export function MarketplaceWorld({ highlight = null }: { highlight?: string | nu
         ))}
       </div>
 
-      {/* search */}
-      <div className="relative mb-3">
+      {/* search + sort + saved filter */}
+      <div className="relative mb-2">
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -86,9 +110,46 @@ export function MarketplaceWorld({ highlight = null }: { highlight?: string | nu
         <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-ink-faint">🔍</span>
       </div>
 
+      {/* sort + saved filter row */}
+      <div className="mb-2 flex flex-wrap items-center gap-1.5">
+        {([
+          ['match', '🎯 Match'],
+          ['price', '💰 Price'],
+          ['weight', '🪶 Weight'],
+        ] as const).map(([id, label]) => (
+          <button
+            key={id}
+            onClick={() => setSortBy(id)}
+            className={`rounded-full px-3 py-1.5 text-[11px] font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400 ${
+              sortBy === id
+                ? 'bg-[#3a3440]/85 text-white'
+                : 'border border-white/60 bg-white/50 text-ink-soft hover:bg-white/80'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+        <button
+          onClick={() => setShowSavedOnly(!showSavedOnly)}
+          className={`rounded-full px-3 py-1.5 text-[11px] font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400 ${
+            showSavedOnly
+              ? 'bg-gradient-to-r from-pastel-pink to-lavender-400 text-white shadow-glow'
+              : 'border border-white/60 bg-white/50 text-ink-soft hover:bg-white/80'
+          }`}
+        >
+          💜 Saved {savedIds.length > 0 ? savedIds.length : ''}
+        </button>
+      </div>
+
       <p className="mb-3 px-1 text-[11px] font-semibold uppercase tracking-wider text-ink-faint">
-        {visible.length} product{visible.length === 1 ? '' : 's'} matching your taste
+        {visible.length} product{visible.length === 1 ? '' : 's'}{showSavedOnly ? ' saved' : ''} matching your taste
       </p>
+
+      {showSavedOnly && visible.length === 0 && (
+        <GlassPanel className="mb-3 p-4 text-center text-xs text-ink-soft">
+          💜 No saved products yet — tap the heart on any product to keep it here.
+        </GlassPanel>
+      )}
 
       {confirmed.length === 0 && (
         <GlassPanel className="mb-3 border-amber-200/60 bg-amber-50/50 p-3.5 text-xs text-ink-soft">

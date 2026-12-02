@@ -1198,7 +1198,7 @@ export function UniverseScene({
       dpr={[1, 1.5]}
       camera={{ position: [0, 13, 21], fov: 50 }}
       gl={{ antialias: true, alpha: true }}
-      style={{ position: 'absolute', inset: 0 }}
+      style={{ position: 'absolute', inset: 0, zIndex: 0 }}
     >
       <color attach="background" args={['#b8dfe0']} />
       <fog attach="fog" args={['#cfe8e4', 70, 160]} />

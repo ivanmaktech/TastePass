@@ -37,6 +37,7 @@ export function UniverseShell({
   children: React.ReactNode
 }) {
   const { preferences, profile } = useTastePass()
+  const pendingCount = preferences.filter((p) => p.status === 'pending').length
   const confirmed = preferences.filter((p) => p.status === 'confirmed')
   const completeness = Math.min(100, Math.round((confirmed.length / 8) * 100))
   const islandMode = active !== 'home'
@@ -100,16 +101,23 @@ export function UniverseShell({
         </div>
       </header>
 
-      {/* ---------- HOME: compact DNA ring (clean scene — nav lives in the top bar) ---------- */}
+      {/* ---------- HOME: DNA ring button (opens the DNA Sanctuary) ---------- */}
       {active === 'home' && (
-        <div className="pointer-events-none absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 md:bottom-8">
-          <div className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-white/50 bg-white/45 px-5 py-2.5 shadow-glass backdrop-blur-xl">
+        <div className="pointer-events-none absolute bottom-6 left-1/2 z-30 flex -translate-x-1/2 md:bottom-8">
+          <button
+            onClick={() => onNavigate('dna')}
+            className="pointer-events-auto group flex items-center gap-3 rounded-2xl border border-white/50 bg-white/45 px-5 py-2.5 shadow-glass backdrop-blur-xl transition hover:bg-white/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400"
+            aria-label={`Shopping DNA ${completeness}% complete — open DNA Sanctuary`}
+          >
             <DnaRing value={completeness} />
-            <div className="leading-tight">
+            <div className="leading-tight text-left">
               <p className="text-xs font-semibold text-ink">Shopping DNA</p>
-              <p className="text-[11px] text-ink-soft">{completeness}% complete</p>
+              <p className="text-[11px] text-ink-soft">
+                {completeness}% complete{pendingCount > 0 ? ` · ${pendingCount} to review` : ''}
+              </p>
             </div>
-          </div>
+            <span className="text-lavender-400 transition-transform group-hover:translate-x-0.5">→</span>
+          </button>
         </div>
       )}
 
