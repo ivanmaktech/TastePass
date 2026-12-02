@@ -211,7 +211,7 @@ function CompareModal({ products, onClose }: { products: Product[]; onClose: () 
       <div onClick={(e) => e.stopPropagation()} className="w-full max-w-2xl overflow-y-auto max-h-[88vh]">
         <GlassPanel className="p-6">
           <div className="mb-4 flex items-center justify-between">
-            <h3 className="font-display text-xl font-semibold text-ink">Product comparison</h3>
+            <h3 className="font-display text-base font-semibold text-ink">Product comparison</h3>
             <GlassButton variant="ghost" className="!py-1.5 !text-xs" onClick={onClose}>Close</GlassButton>
           </div>
           <div className="overflow-x-auto">

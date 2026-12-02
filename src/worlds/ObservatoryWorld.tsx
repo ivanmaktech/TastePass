@@ -46,11 +46,11 @@ export function ObservatoryWorld({ highlight = null }: { highlight?: string | nu
 
       <div className="grid gap-5 grid-cols-1">
         <GlassPanel className={"p-7 transition-all " + (highlightedIdx === 0 ? " ring-2 ring-lavender-400 shadow-glow" : "")}>
-          <h3 className="font-display text-3xl font-semibold text-ink">🧬 Your Shopping DNA snapshot</h3>
+          <h3 className="font-display text-base font-semibold text-ink">🧬 Your Shopping DNA snapshot</h3>
           {confirmed.length === 0 ? (
-            <p className="mt-4 text-2xl text-ink-soft">No confirmed preferences yet.</p>
+            <p className="mt-4 text-sm leading-relaxed text-ink-soft">No confirmed preferences yet.</p>
           ) : (
-            <div className="mt-4 space-y-4 text-2xl">
+            <div className="mt-4 space-y-4 text-sm leading-relaxed">
               {style && <p className="text-ink-soft">Preferred style: <strong className="text-ink">{style}</strong></p>}
               {colour && <p className="text-ink-soft">Preferred colours: <strong className="text-ink">{colour}</strong></p>}
               {maxBudget != null && <p className="text-ink-soft">Budget ceiling: <strong className="text-ink">${maxBudget}</strong></p>}
@@ -62,11 +62,11 @@ export function ObservatoryWorld({ highlight = null }: { highlight?: string | nu
         </GlassPanel>
 
         <GlassPanel className={"p-7 transition-all " + (highlightedIdx === 1 ? " ring-2 ring-lavender-400 shadow-glow" : "")}>
-          <h3 className="font-display text-3xl font-semibold text-ink">💜 Saved products</h3>
+          <h3 className="font-display text-base font-semibold text-ink">💜 Saved products</h3>
           {saved.length === 0 ? (
-            <p className="mt-4 text-2xl text-ink-soft">Nothing saved yet. Tap 🤍 on a product card to save it.</p>
+            <p className="mt-4 text-sm leading-relaxed text-ink-soft">Nothing saved yet. Tap 🤍 on a product card to save it.</p>
           ) : (
-            <ul className="mt-4 space-y-4 text-2xl">
+            <ul className="mt-4 space-y-4 text-sm leading-relaxed">
               {saved.map((p) => (
                 <li key={p.id} className="flex items-center justify-between">
                   <span className="text-ink">{p.name}</span>
@@ -78,8 +78,8 @@ export function ObservatoryWorld({ highlight = null }: { highlight?: string | nu
         </GlassPanel>
 
         <GlassPanel className={"p-7 transition-all " + (highlightedIdx === 2 ? " ring-2 ring-lavender-400 shadow-glow" : "")}>
-          <h3 className="font-display text-3xl font-semibold text-ink">🏆 Top matches right now</h3>
-          <ul className="mt-4 space-y-4 text-2xl">
+          <h3 className="font-display text-base font-semibold text-ink">🏆 Top matches right now</h3>
+          <ul className="mt-4 space-y-4 text-sm leading-relaxed">
             {topMatches.map(({ p, r }) => (
               <li key={p.id} className="flex items-center justify-between gap-2">
                 <span className="text-ink">{p.name}</span>
@@ -90,15 +90,15 @@ export function ObservatoryWorld({ highlight = null }: { highlight?: string | nu
         </GlassPanel>
 
         <GlassPanel className={"p-7 transition-all " + (highlightedIdx === 3 ? " ring-2 ring-lavender-400 shadow-glow" : "")}>
-          <h3 className="font-display text-3xl font-semibold text-ink">📊 Recent activity</h3>
+          <h3 className="font-display text-base font-semibold text-ink">📊 Recent activity</h3>
           {recent.length === 0 ? (
-            <p className="mt-4 text-2xl text-ink-soft">No activity recorded yet.</p>
+            <p className="mt-4 text-sm leading-relaxed text-ink-soft">No activity recorded yet.</p>
           ) : (
-            <ul className="mt-4 space-y-4 text-2xl">
+            <ul className="mt-4 space-y-4 text-sm leading-relaxed">
               {recent.map((e) => (
                 <li key={e.id} className="flex items-center justify-between gap-2">
                   <span className="text-ink-soft">{e.label}</span>
-                  <span className="text-2xl text-ink-faint">{new Date(e.timestamp).toLocaleTimeString()}</span>
+                  <span className="text-sm text-ink-faint">{new Date(e.timestamp).toLocaleTimeString()}</span>
                 </li>
               ))}
             </ul>

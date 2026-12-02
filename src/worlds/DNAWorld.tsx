@@ -71,7 +71,7 @@ export function DNAWorld({ highlight = null }: { highlight?: string | null }) {
           <DnaRingSmall value={completeness} />
           <div className="min-w-0 flex-1">
             <p className="font-display text-lg font-bold text-ink">{profile.personalityLabel ?? 'Your Shopping DNA'}</p>
-            <p className="text-lg font-medium text-ink-soft">Your shopping personality · {completeness}% complete</p>
+            <p className="text-base font-medium text-ink-soft">Your shopping personality · {completeness}% complete</p>
           </div>
         </div>
         <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/70">
@@ -96,7 +96,7 @@ export function DNAWorld({ highlight = null }: { highlight?: string | null }) {
                 <GlassPanel key={cat} className="p-3">
                   <p className="text-xs font-bold uppercase tracking-wider text-ink-faint">{icon} {cat}</p>
                   {items.slice(0, 2).map((p) => (
-                    <p key={p.id} className="mt-1 truncate text-lg font-semibold text-ink">
+                    <p key={p.id} className="mt-1 truncate text-base font-semibold text-ink">
                       {cat === 'colour' ? <ColourSwatch value={String(p.value)} /> : null}
                       {p.value === true ? 'Yes' : cat === 'budget' && p.key.includes('max') ? `up to $${p.value}` : String(p.value)}
                     </p>
@@ -207,14 +207,14 @@ function EditModal({ pref, onClose }: { pref: Preference; onClose: () => void })
 
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-lavender-600/20 p-4 backdrop-blur-sm" onClick={onClose} role="dialog" aria-modal="true">
-      <GlassPanel className="w-full max-w-sm p-6" >
+      <GlassPanel className="w-full max-w-none p-6" >
         <div onClick={(e) => e.stopPropagation()}>
-          <h3 className="font-display text-lg font-semibold text-ink">Edit preference</h3>
-          <label className="mt-4 block text-lg font-medium text-ink-soft">Label
+          <h3 className="font-display text-base font-semibold text-ink">Edit preference</h3>
+          <label className="mt-4 block text-base font-medium text-ink-soft">Label
             <input value={label} onChange={(e) => setLabel(e.target.value)}
               className="mt-1 w-full rounded-xl border border-lavender-200 bg-white/80 px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-lavender-400" />
           </label>
-          <label className="mt-3 block text-lg font-medium text-ink-soft">Value
+          <label className="mt-3 block text-base font-medium text-ink-soft">Value
             <input value={value} onChange={(e) => setValue(e.target.value)}
               className="mt-1 w-full rounded-xl border border-lavender-200 bg-white/80 px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-lavender-400" />
           </label>
@@ -236,7 +236,7 @@ function AddPreferenceForm({ onDone }: { onDone: () => void }) {
   return (
     <GlassPanel className="mb-8 p-5">
       <div className="flex flex-wrap items-end gap-3">
-        <label className="text-lg font-medium text-ink-soft">Attribute
+        <label className="text-base font-medium text-ink-soft">Attribute
           <select
             value={optIdx}
             onChange={(e) => { setOptIdx(Number(e.target.value)); setValue(customOptions[Number(e.target.value)].values[0]) }}
@@ -245,7 +245,7 @@ function AddPreferenceForm({ onDone }: { onDone: () => void }) {
             {customOptions.map((o, i) => <option key={o.key} value={i}>{o.label}</option>)}
           </select>
         </label>
-        <label className="text-lg font-medium text-ink-soft">Value
+        <label className="text-base font-medium text-ink-soft">Value
           <select value={value} onChange={(e) => setValue(e.target.value)} className="mt-1 block rounded-xl border border-lavender-200 bg-white/80 px-3 py-2 text-sm">
             {customOptions[optIdx].values.map((v) => <option key={v} value={v}>{v}</option>)}
           </select>

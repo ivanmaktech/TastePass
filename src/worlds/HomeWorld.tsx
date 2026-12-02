@@ -42,7 +42,7 @@ export function HomeWorld() {
         <GlassPanel className="p-7">
           <p className="text-sm font-semibold uppercase tracking-wide text-ink-faint">Shopping DNA</p>
           <p className="mt-1 font-display text-5xl font-bold text-lavender-600">{preferences.length}</p>
-          <p className="text-lg text-ink-soft">preferences stored</p>
+          <p className="text-sm leading-relaxed text-ink-soft">preferences stored</p>
           <div className="mt-3">
             <Link to="/dna"><GlassButton variant="ghost" className="!py-1.5 !text-xs">Manage 💎</GlassButton></Link>
           </div>
@@ -51,10 +51,10 @@ export function HomeWorld() {
           <p className="text-sm font-semibold uppercase tracking-wide text-ink-faint">Top pick for you</p>
           {topPick && confirmed.length > 0 ? (
             <>
-              <p className="mt-1 line-clamp-1 text-lg font-medium text-ink">{topPick.p.name}</p>
+              <p className="mt-1 line-clamp-1 text-base font-medium text-ink">{topPick.p.name}</p>
               <div className="mt-2 flex items-center gap-3">
                 <MatchScoreRing score={topPick.score} size={56} />
-                <span className="text-lg text-ink-soft">${topPick.p.price}</span>
+                <span className="text-sm leading-relaxed text-ink-soft">${topPick.p.price}</span>
               </div>
               <div className="mt-2">
                 <Link to="/marketplace"><GlassButton variant="ghost" className="!py-1.5 !text-xs">View 🏬</GlassButton></Link>
@@ -67,7 +67,7 @@ export function HomeWorld() {
         <GlassPanel className="p-7">
           <p className="text-sm font-semibold uppercase tracking-wide text-ink-faint">Profile</p>
           <p className="mt-1 font-display text-5xl font-bold text-lavender-600">{Math.min(100, Math.round((confirmed.length / 8) * 100))}%</p>
-          <p className="text-lg text-ink-soft">complete {onboarded ? '' : '· quiz pending'}</p>
+          <p className="text-sm leading-relaxed text-ink-soft">complete {onboarded ? '' : '· quiz pending'}</p>
           {!onboarded && (
             <div className="mt-3">
               <GlassButton className="!py-1.5 !text-xs" onClick={() => navigate('/onboarding')}>Take the quiz ✨</GlassButton>
@@ -76,7 +76,7 @@ export function HomeWorld() {
         </GlassPanel>
       </div>
 
-      <h2 className="mb-6 text-center font-display text-4xl font-semibold text-ink">Choose your destination</h2>
+      <h2 className="mb-6 text-center font-display text-2xl font-semibold text-ink">Choose your destination</h2>
       <div className="grid gap-5 sm:grid-cols-2">
         {portals.map((portal) => (
           <Link key={portal.to} to={portal.to} className="focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-500 rounded-3xl">
@@ -85,8 +85,8 @@ export function HomeWorld() {
                 {portal.icon}
               </div>
               <div>
-                <p className="font-display text-2xl font-semibold text-ink">{portal.name}</p>
-                <p className="mt-0.5 text-lg text-ink-soft">{portal.desc}</p>
+                <p className="font-display text-base font-semibold text-ink">{portal.name}</p>
+                <p className="mt-0.5 text-sm leading-relaxed text-ink-soft">{portal.desc}</p>
               </div>
               <span className="ml-auto text-2xl text-lavender-400">→</span>
             </GlassPanel>

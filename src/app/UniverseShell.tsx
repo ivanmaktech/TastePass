@@ -123,7 +123,7 @@ export function UniverseShell({
 
       {/* ---------- functional glass sidebar (layer 3) ---------- */}
       <aside
-        className={`absolute bottom-4 right-4 top-20 z-20 flex w-[720px] max-w-[52vw] min-w-[420px] flex-col overflow-hidden rounded-3xl border border-white/50 bg-white/55 shadow-glass-lg backdrop-blur-sm transition-all duration-300 ${
+        className={`absolute right-4 top-16 bottom-4 z-20 flex w-[39vw] min-w-[520px] max-w-[680px] max-sm:w-[95vw] max-sm:min-w-0 flex-col overflow-hidden rounded-3xl border border-white/50 bg-white/55 shadow-glass-lg backdrop-blur-sm transition-all duration-300 ${
           islandMode ? 'translate-x-0 opacity-100' : 'pointer-events-none translate-x-[110%] opacity-0'
         }`}
         aria-hidden={!islandMode}
@@ -133,19 +133,19 @@ export function UniverseShell({
             {/* island header */}
             <div className="flex items-start justify-between gap-3 border-b border-white/50 px-6 pb-4 pt-5">
               <div className="min-w-0">
-                <p className={`text-sm font-bold uppercase tracking-[0.25em] ${accent.text}`}>
+                <p className={`text-sm font-bold uppercase tracking-[0.22em] ${accent.text}`}>
                   {worlds.find((w) => w.id === active)?.description}
                 </p>
-                <h2 className="mt-1 truncate font-display text-4xl font-bold text-ink">
+                <h2 className="mt-1 truncate font-display text-2xl font-bold text-ink">
                   {worlds.find((w) => w.id === active)?.name}
                 </h2>
-                <p className="mt-1.5 flex items-center gap-2 text-base font-medium text-ink-soft">
+                <p className="mt-1.5 flex items-center gap-2 text-sm font-medium text-ink-soft">
                   {landmark ? (
-                    <span className="rounded-full bg-lavender-100/80 px-3 py-1.5 text-sm font-semibold text-lavender-600">
+                    <span className="rounded-full bg-lavender-100/80 px-3 py-1 text-sm font-semibold text-lavender-600">
                       ✦ {landmark.id.replace(/^(dna|mkt|gdn|obs)-/, '').replace(/-/g, ' ')}
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100/80 px-3 py-1.5 text-sm font-semibold text-emerald-600">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100/80 px-3 py-1 text-sm font-semibold text-emerald-600">
                       ● DNA connected
                     </span>
                   )}
@@ -161,7 +161,7 @@ export function UniverseShell({
               </button>
             </div>
             {/* island content */}
-            <div className="flex-1 overflow-y-auto px-6 pb-6 pt-5">{children}</div>
+            <div className="flex-1 overflow-y-auto px-7 pb-7 pt-6 leading-relaxed">{children}</div>
           </>
         )}
       </aside>

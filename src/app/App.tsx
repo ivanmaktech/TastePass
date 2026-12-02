@@ -55,6 +55,16 @@ function UniverseApp() {
     setLandmark(null)
   }, [active])
 
+  // Always start on the main page (Home Island) when (re-)entering the site,
+  // instead of restoring the last feature URL (e.g. /observatory).
+  useEffect(() => {
+    if (location.pathname !== '/') {
+      routerNavigate('/', { replace: true })
+    }
+    // Run once on mount only.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   const navigate = useCallback(
     (w: WorldId) => {
       routerNavigate(w === 'home' ? '/' : `/${w}`)
