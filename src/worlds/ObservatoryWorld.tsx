@@ -42,15 +42,15 @@ export function ObservatoryWorld({ highlight = null }: { highlight?: string | nu
 
   return (
     <div>
-      <p className="mb-3 px-1 text-xs font-bold uppercase tracking-wider text-ink-faint">Every insight is computed from your real stored data</p>
+      <p className="mb-4 px-1 text-sm font-bold uppercase tracking-wider text-ink-faint">Every insight is computed from your real stored data</p>
 
-      <div className="grid gap-4 grid-cols-1">
-        <GlassPanel className={"p-6 transition-all " + (highlightedIdx === 0 ? " ring-2 ring-lavender-400 shadow-glow" : "")}>
-          <h3 className="font-display text-lg font-semibold text-ink">🧬 Your Shopping DNA snapshot</h3>
+      <div className="grid gap-5 grid-cols-1">
+        <GlassPanel className={"p-7 transition-all " + (highlightedIdx === 0 ? " ring-2 ring-lavender-400 shadow-glow" : "")}>
+          <h3 className="font-display text-2xl font-semibold text-ink">🧬 Your Shopping DNA snapshot</h3>
           {confirmed.length === 0 ? (
-            <p className="mt-3 text-base text-ink-soft">No confirmed preferences yet.</p>
+            <p className="mt-4 text-lg text-ink-soft">No confirmed preferences yet.</p>
           ) : (
-            <div className="mt-3 space-y-2 text-sm">
+            <div className="mt-4 space-y-3 text-lg">
               {style && <p className="text-ink-soft">Preferred style: <strong className="text-ink">{style}</strong></p>}
               {colour && <p className="text-ink-soft">Preferred colours: <strong className="text-ink">{colour}</strong></p>}
               {maxBudget != null && <p className="text-ink-soft">Budget ceiling: <strong className="text-ink">${maxBudget}</strong></p>}
@@ -61,12 +61,12 @@ export function ObservatoryWorld({ highlight = null }: { highlight?: string | nu
           )}
         </GlassPanel>
 
-        <GlassPanel className={"p-6 transition-all " + (highlightedIdx === 1 ? " ring-2 ring-lavender-400 shadow-glow" : "")}>
-          <h3 className="font-display text-lg font-semibold text-ink">💜 Saved products</h3>
+        <GlassPanel className={"p-7 transition-all " + (highlightedIdx === 1 ? " ring-2 ring-lavender-400 shadow-glow" : "")}>
+          <h3 className="font-display text-2xl font-semibold text-ink">💜 Saved products</h3>
           {saved.length === 0 ? (
-            <p className="mt-3 text-base text-ink-soft">Nothing saved yet. Tap 🤍 on a product card to save it.</p>
+            <p className="mt-4 text-lg text-ink-soft">Nothing saved yet. Tap 🤍 on a product card to save it.</p>
           ) : (
-            <ul className="mt-3 space-y-2 text-sm">
+            <ul className="mt-4 space-y-3 text-lg">
               {saved.map((p) => (
                 <li key={p.id} className="flex items-center justify-between">
                   <span className="text-ink">{p.name}</span>
@@ -77,9 +77,9 @@ export function ObservatoryWorld({ highlight = null }: { highlight?: string | nu
           )}
         </GlassPanel>
 
-        <GlassPanel className={"p-6 transition-all " + (highlightedIdx === 2 ? " ring-2 ring-lavender-400 shadow-glow" : "")}>
-          <h3 className="font-display text-lg font-semibold text-ink">🏆 Top matches right now</h3>
-          <ul className="mt-3 space-y-2 text-sm">
+        <GlassPanel className={"p-7 transition-all " + (highlightedIdx === 2 ? " ring-2 ring-lavender-400 shadow-glow" : "")}>
+          <h3 className="font-display text-2xl font-semibold text-ink">🏆 Top matches right now</h3>
+          <ul className="mt-4 space-y-3 text-lg">
             {topMatches.map(({ p, r }) => (
               <li key={p.id} className="flex items-center justify-between gap-2">
                 <span className="text-ink">{p.name}</span>
@@ -89,16 +89,16 @@ export function ObservatoryWorld({ highlight = null }: { highlight?: string | nu
           </ul>
         </GlassPanel>
 
-        <GlassPanel className={"p-6 transition-all " + (highlightedIdx === 3 ? " ring-2 ring-lavender-400 shadow-glow" : "")}>
-          <h3 className="font-display text-lg font-semibold text-ink">📊 Recent activity</h3>
+        <GlassPanel className={"p-7 transition-all " + (highlightedIdx === 3 ? " ring-2 ring-lavender-400 shadow-glow" : "")}>
+          <h3 className="font-display text-2xl font-semibold text-ink">📊 Recent activity</h3>
           {recent.length === 0 ? (
-            <p className="mt-3 text-base text-ink-soft">No activity recorded yet.</p>
+            <p className="mt-4 text-lg text-ink-soft">No activity recorded yet.</p>
           ) : (
-            <ul className="mt-3 space-y-2 text-sm">
+            <ul className="mt-4 space-y-3 text-lg">
               {recent.map((e) => (
                 <li key={e.id} className="flex items-center justify-between gap-2">
                   <span className="text-ink-soft">{e.label}</span>
-                  <span className="text-base text-ink-faint">{new Date(e.timestamp).toLocaleTimeString()}</span>
+                  <span className="text-lg text-ink-faint">{new Date(e.timestamp).toLocaleTimeString()}</span>
                 </li>
               ))}
             </ul>
