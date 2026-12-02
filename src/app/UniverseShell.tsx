@@ -123,7 +123,7 @@ export function UniverseShell({
 
       {/* ---------- functional glass sidebar (layer 3) ---------- */}
       <aside
-        className={`absolute bottom-4 right-4 top-20 z-20 flex w-[480px] md:w-[540px] max-w-[94vw] flex-col overflow-hidden rounded-3xl border border-white/50 bg-white/55 shadow-glass-lg backdrop-blur-sm transition-all duration-300 ${
+        className={`absolute bottom-4 right-4 top-20 z-20 flex w-[720px] max-w-[52vw] min-w-[420px] flex-col overflow-hidden rounded-3xl border border-white/50 bg-white/55 shadow-glass-lg backdrop-blur-sm transition-all duration-300 ${
           islandMode ? 'translate-x-0 opacity-100' : 'pointer-events-none translate-x-[110%] opacity-0'
         }`}
         aria-hidden={!islandMode}
