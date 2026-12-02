@@ -100,38 +100,29 @@ export function UniverseShell({
         </div>
       </header>
 
-      {/* ---------- HOME: hero welcome + DNA ring + TasteBuddy greeting ---------- */}
+      {/* ---------- HOME: compact DNA ring + quick nav (clean scene, no hero text) ---------- */}
       {active === 'home' && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col items-center gap-5 px-6 pb-24">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-ink-soft">Welcome to your universe ✨</p>
-          <h1 className="text-center font-display text-4xl font-bold text-ink drop-shadow-[0_2px_8px_rgba(59,45,92,0.15)] sm:text-5xl">
-            Your World. Your Taste.
-            <span className="block bg-gradient-to-r from-lavender-500 via-pastel-pink to-pastel-turquoise bg-clip-text text-transparent">Your Universe.</span>
-          </h1>
-          <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-3">
-            {/* DNA completion indicator */}
-            <div className="flex items-center gap-3 rounded-2xl border border-white/50 bg-white/45 px-5 py-3 shadow-glass backdrop-blur-xl">
-              <DnaRing value={completeness} />
-              <div className="leading-tight">
-                <p className="text-xs font-semibold text-ink">Shopping DNA</p>
-                <p className="text-[11px] text-ink-soft">{completeness}% complete</p>
-              </div>
+        <div className="pointer-events-none absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 flex-wrap items-center justify-center gap-3 md:bottom-8">
+          <div className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-white/50 bg-white/45 px-5 py-2.5 shadow-glass backdrop-blur-xl">
+            <DnaRing value={completeness} />
+            <div className="leading-tight">
+              <p className="text-xs font-semibold text-ink">Shopping DNA</p>
+              <p className="text-[11px] text-ink-soft">{completeness}% complete</p>
             </div>
-            {/* quick nav */}
-            <div className="flex gap-1.5 rounded-2xl border border-white/50 bg-white/40 p-1.5 shadow-glass backdrop-blur-xl">
-              {worlds.filter((w) => w.id !== 'home').map((w) => {
-                const a = islandAccent[w.id]
-                return (
-                  <button
-                    key={w.id}
-                    onClick={() => onNavigate(w.id)}
-                    className={`rounded-xl bg-gradient-to-r ${a.ring} px-3 py-2 text-xs font-semibold text-white shadow-glow transition hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400`}
-                  >
-                    {w.icon} {a.label}
-                  </button>
-                )
-              })}
-            </div>
+          </div>
+          <div className="pointer-events-auto flex gap-1.5 rounded-2xl border border-white/50 bg-white/40 p-1.5 shadow-glass backdrop-blur-xl">
+            {worlds.filter((w) => w.id !== 'home').map((w) => {
+              const a = islandAccent[w.id]
+              return (
+                <button
+                  key={w.id}
+                  onClick={() => onNavigate(w.id)}
+                  className={`rounded-xl bg-gradient-to-r ${a.ring} px-3 py-2 text-xs font-semibold text-white shadow-glow transition hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400`}
+                >
+                  {w.icon} {a.label}
+                </button>
+              )
+            })}
           </div>
         </div>
       )}
