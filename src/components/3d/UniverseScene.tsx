@@ -211,7 +211,7 @@ import {
   TechTunnel,
   SatelliteIsland,
 } from './Diorama'
-import { PalmTree, PetronasTowers, Menara118, Exchange106, TinyCar, KLTower, DrivingCar, Roundabout, ShopStreet, TransitLine } from './MalaysiaLandmarks'
+import { PalmTree, PetronasTowers, Menara118, Exchange106, TinyCar, KLTower, DrivingCar, Roundabout, ShopStreet, TransitLine, HotelTower, MarketPavilion, StreetShop } from './MalaysiaLandmarks'
 import {
   DepartmentStore,
   Warehouse,
@@ -402,13 +402,19 @@ function HomeIslandContent({
         <TinyPerson position={[0.3, 0, 0.2]} color={DIORAMA.people[0]} />
       </group>
 
-      {/* scattered city greenery */}
+      {/* scattered ground-level shops, stalls and people — a busy city */}
       {scatter.map((p, i) => (
-        <group key={i} position={[p.x, 0.93, p.z]}>
-          {p.c < 0.5 ? (
-            <Pine position={[0, 0, 0]} scale={0.9 + p.c * 0.8} />
+        <group key={i} position={[p.x, 0.93, p.z]} rotation={[0, p.rot, 0]}>
+          {p.c < 0.3 ? (
+            <StreetShop position={[0, 0, 0]} color={['#f0975a', '#77c97a', '#8b6fc9', '#5b9bd5', '#f2b8c6'][i % 5]} />
+          ) : p.c < 0.45 ? (
+            <TinyPerson position={[0, 0, 0]} color={DIORAMA.people[i % 6]} />
+          ) : p.c < 0.6 ? (
+            <Bench position={[0, 0, 0]} rotationY={p.rot} />
+          ) : p.c < 0.75 ? (
+            <Pine position={[0, 0, 0]} scale={0.9 + p.c * 0.6} />
           ) : (
-            <RoundTree position={[0, 0, 0]} scale={0.85 + p.c * 0.7} />
+            <RoundTree position={[0, 0, 0]} scale={0.8 + p.c * 0.5} />
           )}
         </group>
       ))}
@@ -533,6 +539,21 @@ function HomeIslandContent({
         <TowerBlock position={[0, 0, 0]} height={1.5} wall="#f2ede0" roof={DIORAMA.roofTerracotta} />
         <PublicBuilding position={[-0.95, 0, 0.5]} scale={0.6} wall={DIORAMA.wallYellow} roof={DIORAMA.roofRed} rotationY={-0.4} />
       </group>
+
+      {/* hotels */}
+      <HotelTower position={[-3.2, 0.93, -5.2]} scale={0.9} wall="#f2ede0" roof="#e2604f" />
+      <HotelTower position={[3.4, 0.93, 5.2]} scale={0.85} wall={DIORAMA.wallBlue} roof="#f5c542" />
+      <HotelTower position={[-6.3, 0.93, -3.4]} scale={0.8} wall={DIORAMA.wallPink} roof="#8b6fc9" />
+
+      {/* central market pavilion near the roundabout */}
+      <MarketPavilion position={[1.9, 0.93, 2.1]} scale={0.9} rotationY={-0.4} stripeColor="#e2604f" />
+      <MarketPavilion position={[-1.9, 0.93, -2.3]} scale={0.8} rotationY={0.5} stripeColor="#5b9bd5" />
+
+      {/* street shops flanking the avenues */}
+      <StreetShop position={[1.1, 0.93, 1.3]} rotationY={-0.4} color="#f0975a" />
+      <StreetShop position={[-1.1, 0.93, -1.5]} rotationY={2.7} color="#77c97a" />
+      <StreetShop position={[-3.4, 0.93, -0.6]} rotationY={1.2} color="#8b6fc9" />
+      <StreetShop position={[3.5, 0.93, 0.7]} rotationY={-1.6} color="#f2b8c6" />
 
       {/* extra street life: billboards, signs, pedestrians */}
       <Billboard position={[-1.4, 0.93, -3.8]} rotationY={-0.5} color="#e2604f" />

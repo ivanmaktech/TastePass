@@ -772,3 +772,150 @@ export function TransitLine({
     </group>
   )
 }
+
+/** Hotel tower: pastel high-rise with H sign on top. */
+export function HotelTower({
+  position,
+  scale = 1,
+  wall = '#f2ede0',
+  roof = '#e2604f',
+}: {
+  position: [number, number, number]
+  scale?: number
+  wall?: string
+  roof?: string
+}) {
+  return (
+    <group position={position} scale={scale}>
+      <mesh castShadow receiveShadow position={[0, 1.35, 0]}>
+        <boxGeometry args={[0.7, 2.7, 0.7]} />
+        <meshStandardMaterial color={wall} flatShading />
+      </mesh>
+      {/* window grid */}
+      {[0.5, 1.0, 1.5, 2.0, 2.5].map((y) =>
+        [-0.22, 0, 0.22].map((x) => (
+          <mesh key={`${y}-${x}`} position={[x, y, 0.36]}>
+            <boxGeometry args={[0.12, 0.2, 0.02]} />
+            <meshStandardMaterial color="#9fc8dd" emissive="#ffe9c9" emissiveIntensity={0.25} />
+          </mesh>
+        )),
+      )}
+      {/* rooftop sign */}
+      <mesh castShadow position={[0, 2.95, 0.15]}>
+        <boxGeometry args={[0.45, 0.4, 0.06]} />
+        <meshStandardMaterial color={roof} flatShading />
+      </mesh>
+      <mesh position={[0, 2.95, 0.19]}>
+        <boxGeometry args={[0.24, 0.26, 0.01]} />
+        <meshStandardMaterial color="#fff7d9" emissive="#ffd97a" emissiveIntensity={0.7} />
+      </mesh>
+      {/* entrance canopy */}
+      <mesh castShadow position={[0, 0.45, 0.4]} rotation={[0.35, 0, 0]}>
+        <boxGeometry args={[0.6, 0.05, 0.3]} />
+        <meshStandardMaterial color={roof} flatShading />
+      </mesh>
+      <mesh position={[0, 0.3, 0.36]}>
+        <boxGeometry args={[0.36, 0.4, 0.02]} />
+        <meshStandardMaterial color="#cfe4ea" transparent opacity={0.8} />
+      </mesh>
+    </group>
+  )
+}
+
+/** Ground-level market pavilion: open-sided hall with striped roof. */
+export function MarketPavilion({
+  position,
+  scale = 1,
+  rotationY = 0,
+  stripeColor = '#e2604f',
+}: {
+  position: [number, number, number]
+  scale?: number
+  rotationY?: number
+  stripeColor?: string
+}) {
+  return (
+    <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
+      {/* floor */}
+      <mesh receiveShadow position={[0, 0.05, 0]}>
+        <boxGeometry args={[2, 0.1, 1.4]} />
+        <meshStandardMaterial color="#e8e2d5" flatShading />
+      </mesh>
+      {/* corner columns */}
+      {[
+        [-0.85, -0.55],
+        [0.85, -0.55],
+        [-0.85, 0.55],
+        [0.85, 0.55],
+      ].map(([x, z], i) => (
+        <mesh key={i} castShadow position={[x, 0.45, z]}>
+          <cylinderGeometry args={[0.05, 0.06, 0.8, 6]} />
+          <meshStandardMaterial color="#f7f1e3" flatShading />
+        </mesh>
+      ))}
+      {/* striped vaulted roof */}
+      <mesh castShadow position={[0, 0.95, 0]}>
+        <cylinderGeometry args={[1.05, 1.05, 2.1, 12, 1, false, 0, Math.PI / 2]} />
+        <meshStandardMaterial color={stripeColor} flatShading side={THREE.DoubleSide} />
+      </mesh>
+      {[-0.35, 0.35].map((x) => (
+        <mesh key={x} castShadow position={[x, 0.95, 0]}>
+          <cylinderGeometry args={[1.05, 1.05, 0.22, 12, 1, false, 0, Math.PI / 2]} />
+          <meshStandardMaterial color="#f7f1e3" flatShading side={THREE.DoubleSide} />
+        </mesh>
+      ))}
+      {/* market stalls inside */}
+      {[-0.5, 0.35].map((x) => (
+        <group key={x} position={[x, 0, -0.15]}>
+          <mesh castShadow position={[0, 0.25, 0]}>
+            <boxGeometry args={[0.55, 0.4, 0.5]} />
+            <meshStandardMaterial color="#c8955a" flatShading />
+          </mesh>
+          <mesh position={[0, 0.5, 0]}>
+            <boxGeometry args={[0.6, 0.08, 0.55]} />
+            <meshStandardMaterial color={['#f5c542', '#77c97a'][x < 0 ? 0 : 1]} flatShading />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  )
+}
+
+/** Ground shop: small storefront with awning + goods display. */
+export function StreetShop({
+  position,
+  rotationY = 0,
+  color = '#f0975a',
+}: {
+  position: [number, number, number]
+  rotationY?: number
+  color?: string
+}) {
+  return (
+    <group position={position} rotation={[0, rotationY, 0]}>
+      <mesh castShadow receiveShadow position={[0, 0.3, 0]}>
+        <boxGeometry args={[0.55, 0.6, 0.45]} />
+        <meshStandardMaterial color="#f7f1e3" flatShading />
+      </mesh>
+      {/* awning */}
+      <mesh castShadow position={[0, 0.62, 0.18]} rotation={[0.4, 0, 0]}>
+        <boxGeometry args={[0.6, 0.04, 0.3]} />
+        <meshStandardMaterial color={color} flatShading />
+      </mesh>
+      {/* glowing sign */}
+      <mesh position={[0, 0.45, 0.23]}>
+        <boxGeometry args={[0.4, 0.14, 0.03]} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.5} />
+      </mesh>
+      {/* goods crates out front */}
+      <mesh castShadow position={[0.25, 0.12, 0.32]}>
+        <boxGeometry args={[0.18, 0.16, 0.18]} />
+        <meshStandardMaterial color="#d9a86a" flatShading />
+      </mesh>
+      <mesh castShadow position={[0.45, 0.1, 0.28]}>
+        <boxGeometry args={[0.14, 0.12, 0.14]} />
+        <meshStandardMaterial color="#c8955a" flatShading />
+      </mesh>
+    </group>
+  )
+}
