@@ -52,7 +52,7 @@ export function ProductCard({
   const saved = savedIds.includes(product.id)
 
   return (
-    <GlassPanel hover className="flex flex-col p-5">
+    <GlassPanel hover className="flex flex-col p-4 transition-shadow duration-200 hover:shadow-glass-lg">
       <div className="flex items-start justify-between gap-3">
         <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-lavender-100 to-pastel-blue text-4xl animate-float-slow">
           {product.image}
@@ -82,7 +82,7 @@ export function ProductCard({
               ⚖️
             </GlassButton>
           )}
-          <GlassButton onClick={() => onSelect(product)}>View</GlassButton>
+          <GlassButton onClick={() => onSelect(product)} aria-label={'View ' + product.name}>View →</GlassButton>
         </div>
       </div>
     </GlassPanel>

@@ -181,6 +181,8 @@ export function UniverseShell({
         )}
       </aside>
 
+      <TasteBuddyWidget />
+
       {/* mobile island nav (bottom) */}
       {active === 'home' && (
         <nav aria-label="Island navigation mobile" className="pointer-events-auto absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 gap-1.5 rounded-2xl border border-white/50 bg-white/40 p-1.5 shadow-glass backdrop-blur-xl md:hidden">
@@ -275,3 +277,4 @@ function SceneBridge({
 }
 
 import { UniverseScene } from '../components/3d/UniverseScene'
+import { TasteBuddyWidget } from '../components/tastebuddy/TasteBuddyWidget'

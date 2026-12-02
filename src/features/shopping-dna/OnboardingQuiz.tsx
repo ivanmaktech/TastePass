@@ -162,7 +162,7 @@ export function OnboardingQuiz({ onComplete }: { onComplete: () => void }) {
           <div key={i} className={`h-1.5 flex-1 rounded-full transition-colors ${i <= step ? 'bg-lavender-400' : 'bg-lavender-100'}`} />
         ))}
       </div>
-      <p className="text-xs font-medium uppercase tracking-wider text-ink-faint">Question {step + 1} of {steps.length}</p>
+      <p className="text-xs font-medium uppercase tracking-wider text-ink-faint">Question {step + 1} of {steps.length} · about a minute</p>
       <motion.h2
         key={step}
         initial={{ opacity: 0, y: 8 }}

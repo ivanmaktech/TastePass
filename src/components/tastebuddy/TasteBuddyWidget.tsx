@@ -63,11 +63,12 @@ export function TasteBuddyWidget({ product }: { product?: Product }) {
         onClick={() => setOpen(!open)}
         whileHover={{ scale: 1.08 }}
         whileTap={{ scale: 0.95 }}
-        className="fixed bottom-5 right-5 z-50 flex h-16 w-16 items-center justify-center rounded-full border border-white/70 bg-gradient-to-br from-white/90 to-lavender-200/90 shadow-glass-lg backdrop-blur-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-500"
+        className="fixed bottom-5 right-5 z-[60] flex h-14 w-14 items-center justify-center rounded-full border border-white/70 bg-gradient-to-br from-white/90 to-lavender-200/90 shadow-glass-lg backdrop-blur-xl transition-transform duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-500 sm:right-[27rem] sm:max-[920px]:right-5"
         aria-label={open ? 'Close TasteBuddy chat' : 'Open TasteBuddy chat'}
         aria-expanded={open}
+        title="Chat with TasteBuddy"
       >
-        <span className="text-3xl animate-float-slow">{open ? '✕' : '🤖'}</span>
+        <span className="text-2xl animate-float-slow">{open ? '✕' : '🤖'}</span>
         {!open && <span className="absolute -top-1 -right-1 h-3.5 w-3.5 rounded-full bg-emerald-400 animate-pulse-soft" />}
       </motion.button>
 
@@ -78,7 +79,7 @@ export function TasteBuddyWidget({ product }: { product?: Product }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.96 }}
             transition={{ type: 'spring', damping: 26, stiffness: 320 }}
-            className="fixed bottom-24 right-[26rem] z-50 hidden h-[520px] sm:flex max-[900px]:right-5 max-[900px]:flex w-[min(92vw,380px)] flex-col overflow-hidden rounded-3xl border border-white/60 bg-white/75 shadow-glass-lg backdrop-blur-2xl"
+            className="fixed bottom-24 right-5 z-[60] flex h-[520px] w-[min(92vw,380px)] flex-col overflow-hidden rounded-3xl border border-white/60 bg-white/75 shadow-glass-lg backdrop-blur-2xl sm:right-[27rem] sm:max-[920px]:right-5"
             role="dialog"
             aria-label="TasteBuddy chat"
           >
