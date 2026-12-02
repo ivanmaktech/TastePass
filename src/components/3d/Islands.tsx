@@ -248,67 +248,65 @@ export function Waterfall({ position, color = '#bfe6f2' }: { position: [number, 
   )
 }
 
-/** TasteBuddy 3D mascot: rounded robot, white + lavender. */
+/** TasteBuddy on the island: circular robot-head badge (matches the chat button icon). */
 export function TasteBuddy3D({ position, scale = 1 }: { position: [number, number, number]; scale?: number }) {
   const group = useRef<THREE.Group>(null)
-  const leftEye = useRef<THREE.Mesh>(null)
-  const rightEye = useRef<THREE.Mesh>(null)
-  const blink = useRef(0)
+  const face = useRef<THREE.Group>(null)
   useFrame((state) => {
     const t = state.clock.elapsedTime
     if (group.current) {
-      group.current.position.y = position[1] + Math.abs(Math.sin(t * 1.4)) * 0.08
-      group.current.rotation.y = Math.sin(t * 0.5) * 0.5
+      group.current.position.y = position[1] + Math.sin(t * 1.4) * 0.06
+      group.current.rotation.y = Math.sin(t * 0.4) * 0.6
     }
-    blink.current += 1
-    const closed = blink.current % 180 < 6
-    const s = closed ? 0.15 : 1
-    if (leftEye.current) leftEye.current.scale.y = s
-    if (rightEye.current) rightEye.current.scale.y = s
   })
   return (
     <group ref={group} position={position} scale={scale}>
-      {/* body */}
+      {/* badge disc — white face with lavender rim */}
       <mesh castShadow>
-        <capsuleGeometry args={[0.42, 0.3, 6, 12]} />
-        <meshStandardMaterial color="#fbf8ff" flatShading />
-      </mesh>
-      {/* face screen */}
-      <mesh position={[0, 0.12, 0.38]}>
-        <sphereGeometry args={[0.3, 12, 12, 0, Math.PI * 2, 0, Math.PI / 2.4]} />
-        <meshStandardMaterial color="#8b7cc0" emissive="#6b5b95" emissiveIntensity={0.35} />
-      </mesh>
-      {/* eyes */}
-      <mesh ref={leftEye} position={[-0.11, 0.2, 0.42]}>
-        <sphereGeometry args={[0.06, 8, 8]} />
-        <meshStandardMaterial color="#2e2447" />
-      </mesh>
-      <mesh ref={rightEye} position={[0.11, 0.2, 0.42]}>
-        <sphereGeometry args={[0.06, 8, 8]} />
-        <meshStandardMaterial color="#2e2447" />
-      </mesh>
-      {/* smile */}
-      <mesh position={[0, 0.06, 0.44]} rotation={[0, 0, 0]}>
-        <torusGeometry args={[0.08, 0.02, 6, 12, Math.PI]} />
-        <meshStandardMaterial color="#2e2447" />
-      </mesh>
-      {/* lavender accents */}
-      <mesh castShadow position={[0, -0.42, 0]}>
-        <cylinderGeometry args={[0.3, 0.36, 0.18, 10]} />
+        <cylinderGeometry args={[0.55, 0.55, 0.12, 24]} />
         <meshStandardMaterial color="#c4b5fd" flatShading />
       </mesh>
-      <mesh castShadow position={[0, 0.55, 0]}>
-        <sphereGeometry args={[0.12, 8, 8]} />
-        <meshStandardMaterial color="#a78bfa" emissive="#a78bfa" emissiveIntensity={0.6} />
+      <mesh position={[0, 0.08, 0]}>
+        <cylinderGeometry args={[0.46, 0.46, 0.04, 24]} />
+        <meshStandardMaterial color="#fbf8ff" />
       </mesh>
-      {/* side glow dots */}
-      <mesh position={[-0.42, 0.05, 0]}>
-        <sphereGeometry args={[0.05, 6, 6]} />
-        <meshStandardMaterial color="#f9d5e5" emissive="#f9d5e5" emissiveIntensity={0.8} />
-      </mesh>
-      <mesh position={[0.42, 0.05, 0]}>
-        <sphereGeometry args={[0.05, 6, 6]} />
-        <meshStandardMaterial color="#a8e6e0" emissive="#a8e6e0" emissiveIntensity={0.8} />
+
+      {/* robot face (front of badge) */}
+      <group ref={face} position={[0, 0.115, 0]}>
+        {/* face plate */}
+        <mesh position={[0, 0, 0.02]}>
+          <circleGeometry args={[0.42, 24]} />
+          <meshStandardMaterial color="#fbf8ff" />
+        </mesh>
+        {/* eyes — vertical rounded bars like the 2D icon */}
+        <mesh position={[-0.13, 0.05, 0.06]}>
+          <capsuleGeometry args={[0.045, 0.12, 4, 8]} />
+          <meshStandardMaterial color="#3b2d5c" />
+        </mesh>
+        <mesh position={[0.13, 0.05, 0.06]}>
+          <capsuleGeometry args={[0.045, 0.12, 4, 8]} />
+          <meshStandardMaterial color="#3b2d5c" />
+        </mesh>
+        {/* smile */}
+        <mesh position={[0, -0.12, 0.06]} rotation={[0, 0, 0]}>
+          <torusGeometry args={[0.08, 0.018, 6, 12, Math.PI]} />
+          <meshStandardMaterial color="#3b2d5c" />
+        </mesh>
+        {/* antenna dot on top */}
+        <mesh position={[0, 0.42, 0]}>
+          <sphereGeometry args={[0.07, 8, 8]} />
+          <meshStandardMaterial color="#a78bfa" emissive="#a78bfa" emissiveIntensity={0.8} />
+        </mesh>
+        <mesh position={[0, 0.33, 0]}>
+          <cylinderGeometry args={[0.015, 0.015, 0.18, 5]} />
+          <meshStandardMaterial color="#8b7cc0" />
+        </mesh>
+      </group>
+
+      {/* glow ring beneath — soft presence */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.55, 0]}>
+        <ringGeometry args={[0.55, 0.8, 24]} />
+        <meshBasicMaterial color="#c4b5fd" transparent opacity={0.35} side={THREE.DoubleSide} />
       </mesh>
     </group>
   )
