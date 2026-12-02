@@ -211,7 +211,7 @@ import {
   TechTunnel,
   SatelliteIsland,
 } from './Diorama'
-import { PalmTree, PetronasTowers, Menara118, Exchange106, TinyCar, KLTower, DrivingCar, Roundabout, ShopStreet } from './MalaysiaLandmarks'
+import { PalmTree, PetronasTowers, Menara118, Exchange106, TinyCar, KLTower, DrivingCar, Roundabout, ShopStreet, TransitLine } from './MalaysiaLandmarks'
 import {
   DepartmentStore,
   Warehouse,
@@ -293,6 +293,43 @@ function HomeIslandContent({
         <TinyPerson position={[0.2, 0, 0.3]} color={DIORAMA.people[1]} />
         <TinyPerson position={[-0.5, 0, 0.4]} color={DIORAMA.people[5]} />
         <TinyPerson position={[0.7, 0, 0.6]} color={DIORAMA.people[3]} />
+      </group>
+
+      {/* elevated LRT/MRT ring line with 4 stations + running train */}
+      <TransitLine
+        center={[0, 0.93, 0]}
+        radius={6.6}
+        height={2.4}
+        trainColor="#5b9bd5"
+        stationPositions={[Math.PI / 4, (3 * Math.PI) / 4, (5 * Math.PI) / 4, (7 * Math.PI) / 4]}
+      />
+
+      {/* extra cross streets for a denser grid */}
+      <Road position={[-2.2, 0.93, -4.4]} length={9} width={0.4} />
+      <Road position={[2.2, 0.93, 4.4]} length={9} width={0.4} />
+      <Road position={[-6.2, 0.93, 2.2]} length={6} width={0.4} rotationY={Math.PI / 2} />
+      <Road position={[6.2, 0.93, -2.2]} length={6} width={0.4} rotationY={Math.PI / 2} />
+
+      {/* fill the remaining open blocks */}
+      <group position={[-5.4, 0.93, 1.4]}>
+        <TowerBlock position={[0, 0, 0]} height={1.3} wall="#f2ede0" roof={DIORAMA.roofOrange} />
+        <TinyHouse position={[0.9, 0, 0.4]} rotationY={-0.4} roof={DIORAMA.roofRed} wall={DIORAMA.wallPink} />
+        <RoundTree position={[-0.6, 0, 0.8]} scale={0.65} />
+      </group>
+      <group position={[5.4, 0.93, 0.2]}>
+        <TowerBlock position={[0, 0, 0]} height={1.15} wall="#eef0f4" roof={DIORAMA.roofTerracotta} />
+        <TinyHouse position={[0.8, 0, 0.5]} rotationY={0.5} roof={DIORAMA.roofOrange} wall={DIORAMA.wallYellow} />
+        <Pine position={[-0.7, 0, 0.7]} scale={0.6} />
+      </group>
+      <group position={[-1.4, 0.93, -5]}>
+        <PublicBuilding position={[0, 0, 0]} scale={0.7} wall={DIORAMA.wallBlue} roof={DIORAMA.roofRed} rotationY={0.2} />
+        <TowerBlock position={[1.1, 0, 0.3]} height={1} wall="#f7f1e3" roof={DIORAMA.roofOrange} />
+        <TinyPerson position={[-0.5, 0, 0.8]} color={DIORAMA.people[5]} />
+      </group>
+      <group position={[1.8, 0.93, 5.4]}>
+        <PublicBuilding position={[0, 0, 0]} scale={0.65} wall={DIORAMA.wallPink} roof={DIORAMA.roofTerracotta} rotationY={-0.2} />
+        <TinyHouse position={[1, 0, 0.4]} rotationY={0.4} roof={DIORAMA.roofOrange} />
+        <TinyPerson position={[-0.6, 0, 0.7]} color={DIORAMA.people[2]} />
       </group>
 
       {/* KLCC — Petronas Twin Towers, the island's centerpiece */}

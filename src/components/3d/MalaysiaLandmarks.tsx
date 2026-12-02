@@ -665,3 +665,110 @@ export function ShopStreet({
     </group>
   )
 }
+
+/** Elevated LRT/MRT line: track ring on pillars with stations and an animated train. */
+export function TransitLine({
+  center = [0, 0, 0],
+  radius = 6.8,
+  height = 2.2,
+  trainColor = '#5b9bd5',
+  stationPositions = [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2],
+}: {
+  center?: [number, number, number]
+  radius?: number
+  height?: number
+  trainColor?: string
+  stationPositions?: number[]
+}) {
+  const train = useRef<THREE.Group>(null)
+  const trackCurve = useMemo(() => {
+    const pts = Array.from({ length: 48 }, (_, i) => {
+      const a = (i / 48) * Math.PI * 2
+      return new THREE.Vector3(center[0] + Math.cos(a) * radius, center[1] + height, center[2] + Math.sin(a) * radius)
+    })
+    pts.push(pts[0].clone())
+    return new THREE.CatmullRomCurve3(pts, true)
+  }, [center, radius, height])
+
+  const trackGeo = useMemo(() => new THREE.TubeGeometry(trackCurve, 96, 0.09, 6, true), [trackCurve])
+
+  useFrame((state) => {
+    if (train.current) {
+      const t = (state.clock.elapsedTime * 0.018) % 1
+      const pos = trackCurve.getPointAt(t)
+      const ahead = trackCurve.getPointAt((t + 0.01) % 1)
+      train.current.position.copy(pos)
+      train.current.lookAt(ahead)
+    }
+  })
+
+  return (
+    <group>
+      {/* pillars every ~22° */}
+      {Array.from({ length: 16 }, (_, i) => {
+        const a = (i / 16) * Math.PI * 2
+        const x = center[0] + Math.cos(a) * radius
+        const z = center[2] + Math.sin(a) * radius
+        return (
+          <mesh key={i} castShadow position={[x, center[1] + height / 2, z]}>
+            <cylinderGeometry args={[0.09, 0.12, height, 6]} />
+            <meshStandardMaterial color="#d8dde5" flatShading />
+          </mesh>
+        )
+      })}
+      {/* twin track beams */}
+      <mesh geometry={trackGeo}>
+        <meshStandardMaterial color="#cfd8e3" flatShading />
+      </mesh>
+      <mesh geometry={trackGeo} scale={[1, 1, 1]}>
+        <meshStandardMaterial color="#8a95a5" wireframe transparent opacity={0.35} />
+      </mesh>
+
+      {/* stations: platforms with roofs */}
+      {stationPositions.map((a, i) => {
+        const x = center[0] + Math.cos(a) * radius
+        const z = center[2] + Math.sin(a) * radius
+        return (
+          <group key={i} position={[x, center[1] + height - 0.35, z]} rotation={[0, -a, 0]}>
+            <mesh castShadow receiveShadow>
+              <boxGeometry args={[1.4, 0.14, 0.6]} />
+              <meshStandardMaterial color="#eef0f4" flatShading />
+            </mesh>
+            {/* roof */}
+            <mesh castShadow position={[0, 0.9, 0]}>
+              <boxGeometry args={[1.5, 0.07, 0.8]} />
+              <meshStandardMaterial color={['#e2604f', '#5b9bd5', '#77c97a', '#f5c542'][i % 4]} flatShading />
+            </mesh>
+            {[-0.6, 0.6].map((sx) => (
+              <mesh key={sx} position={[sx, 0.45, 0]}>
+                <cylinderGeometry args={[0.04, 0.04, 0.9, 5]} />
+                <meshStandardMaterial color="#8a95a5" />
+              </mesh>
+            ))}
+          </group>
+        )
+      })}
+
+      {/* the train — 3 cars running the loop */}
+      <group ref={train}>
+        {[-0.5, 0, 0.5].map((dz, i) => (
+          <group key={i} position={[0, 0.22, dz]}>
+            <mesh castShadow>
+              <boxGeometry args={[0.34, 0.34, 0.42]} />
+              <meshStandardMaterial color={i === 1 ? '#f5eee0' : trainColor} flatShading />
+            </mesh>
+            {/* windows */}
+            <mesh position={[0.18, 0.05, 0]}>
+              <boxGeometry args={[0.02, 0.14, 0.34]} />
+              <meshStandardMaterial color="#cfe4ea" />
+            </mesh>
+            <mesh position={[-0.18, 0.05, 0]}>
+              <boxGeometry args={[0.02, 0.14, 0.34]} />
+              <meshStandardMaterial color="#cfe4ea" />
+            </mesh>
+          </group>
+        ))}
+      </group>
+    </group>
+  )
+}
