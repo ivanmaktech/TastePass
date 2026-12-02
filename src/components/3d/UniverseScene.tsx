@@ -211,7 +211,7 @@ import {
   TechTunnel,
   SatelliteIsland,
 } from './Diorama'
-import { PalmTree, PetronasTowers, Menara118, Exchange106, TinyCar, KLTower } from './MalaysiaLandmarks'
+import { PalmTree, PetronasTowers, Menara118, Exchange106, TinyCar, KLTower, DrivingCar, Roundabout, ShopStreet } from './MalaysiaLandmarks'
 import {
   DepartmentStore,
   Warehouse,
@@ -263,13 +263,37 @@ function HomeIslandContent({
       <Road position={[4.4, 0.93, 0]} length={13.5} width={0.5} />
       <Road position={[-2.2, 0.93, 2.2]} length={9} width={0.4} rotationY={Math.PI / 2} />
       <Road position={[2.2, 0.93, -2.2]} length={9} width={0.4} />
-      {/* traffic on the main avenues */}
-      <TinyCar position={[-2.5, 0.95, 0.1]} color="#e2604f" rotationY={Math.PI} />
-      <TinyCar position={[1.8, 0.95, -0.12]} color="#5b9bd5" />
-      <TinyCar position={[0.1, 0.95, 2.8]} color="#f5c542" rotationY={Math.PI / 2} />
-      <TinyCar position={[-0.12, 0.95, -3.4]} color="#77c97a" rotationY={-Math.PI / 2} />
-      <TinyCar position={[4.4, 0.95, 1.6]} color="#8b6fc9" rotationY={Math.PI / 2} />
-      <TinyCar position={[-4.4, 0.95, -1.8]} color="#f2b8c6" rotationY={-Math.PI / 2} />
+      {/* living traffic — cars driving along the avenues */}
+      <DrivingCar from={[-5.5, 0.95, 0.22]} to={[5.5, 0.95, 0.22]} color="#e2604f" speed={0.55} />
+      <DrivingCar from={[5.5, 0.95, -0.22]} to={[-5.5, 0.95, -0.22]} color="#5b9bd5" speed={0.45} loopOffset={1.7} />
+      <DrivingCar from={[0.22, 0.95, 5.5]} to={[0.22, 0.95, -5.5]} color="#f5c542" speed={0.6} loopOffset={0.8} />
+      <DrivingCar from={[-0.22, 0.95, -5.5]} to={[-0.22, 0.95, 5.5]} color="#77c97a" speed={0.5} loopOffset={2.4} />
+      <DrivingCar from={[4.62, 0.95, 4.8]} to={[4.62, 0.95, -4.8]} color="#8b6fc9" speed={0.4} loopOffset={1.1} />
+      <DrivingCar from={[-4.62, 0.95, -4.8]} to={[-4.62, 0.95, 4.8]} color="#f2b8c6" speed={0.48} loopOffset={3.1} />
+      <DrivingCar from={[-4.9, 0.95, 0.22]} to={[4.9, 0.95, 0.22]} color="#f0975a" speed={0.62} loopOffset={2.8} />
+      <DrivingCar from={[0.22, 0.95, -4.9]} to={[0.22, 0.95, 4.9]} color="#5b9bd5" speed={0.53} loopOffset={4.2} />
+
+      {/* roundabout with fountain at the main junction */}
+      <Roundabout position={[0, 0.93, 0]} radius={1.15} />
+
+      {/* shopping streets — colourful shophouses with glowing signs */}
+      <ShopStreet position={[-2.6, 0.93, 4.7]} length={3.6} rotationY={0} />
+      <ShopStreet position={[2.6, 0.93, 4.7]} length={3.6} rotationY={0} />
+      <ShopStreet position={[6.1, 0.93, -1.4]} length={3.2} rotationY={Math.PI / 2} />
+      <ShopStreet position={[-6.1, 0.93, -1.4]} length={3.2} rotationY={Math.PI / 2} />
+
+      {/* street market bustle */}
+      <group position={[0, 0.93, 2.6]}>
+        <TinyPerson position={[0.4, 0, 0.4]} color={DIORAMA.people[0]} />
+        <TinyPerson position={[-0.4, 0, 0.5]} color={DIORAMA.people[2]} />
+        <TinyPerson position={[0.9, 0, 0.2]} color={DIORAMA.people[4]} />
+        <Bench position={[-1, 0, 0.2]} rotationY={0.9} />
+      </group>
+      <group position={[1.8, 0.93, -3.4]}>
+        <TinyPerson position={[0.2, 0, 0.3]} color={DIORAMA.people[1]} />
+        <TinyPerson position={[-0.5, 0, 0.4]} color={DIORAMA.people[5]} />
+        <TinyPerson position={[0.7, 0, 0.6]} color={DIORAMA.people[3]} />
+      </group>
 
       {/* KLCC — Petronas Twin Towers, the island's centerpiece */}
       <group position={[-1.6, 0.93, -2.6]}>
@@ -471,6 +495,20 @@ function HomeIslandContent({
       <group position={[5, 0.93, -4.4]}>
         <TowerBlock position={[0, 0, 0]} height={1.5} wall="#f2ede0" roof={DIORAMA.roofTerracotta} />
         <PublicBuilding position={[-0.95, 0, 0.5]} scale={0.6} wall={DIORAMA.wallYellow} roof={DIORAMA.roofRed} rotationY={-0.4} />
+      </group>
+
+      {/* extra street life: billboards, signs, pedestrians */}
+      <Billboard position={[-1.4, 0.93, -3.8]} rotationY={-0.5} color="#e2604f" />
+      <Billboard position={[4.8, 0.93, 1.2]} rotationY={-0.9} color="#77c97a" />
+      <SaleSign position={[2.2, 0.93, 1.4]} rotationY={-0.5} color="#f5c542" />
+      <SaleSign position={[-5.2, 0.93, 0.8]} rotationY={0.7} color="#e2604f" />
+      <group position={[-2.8, 0.93, -0.8]}>
+        <TinyPerson position={[0, 0, 0]} color={DIORAMA.people[0]} />
+        <TinyPerson position={[0.4, 0, 0.3]} color={DIORAMA.people[2]} />
+      </group>
+      <group position={[3.2, 0.93, 0.2]}>
+        <TinyPerson position={[0, 0, 0]} color={DIORAMA.people[4]} />
+        <TinyPerson position={[-0.4, 0, 0.4]} color={DIORAMA.people[1]} />
       </group>
 
       {/* rim quarter: mixed houses + shops */}

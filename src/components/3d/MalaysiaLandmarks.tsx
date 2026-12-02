@@ -528,3 +528,140 @@ export function TinyCar({
     </group>
   )
 }
+
+/** Car that drives back and forth along a straight street. */
+export function DrivingCar({
+  from,
+  to,
+  color = '#e2604f',
+  speed = 1,
+  loopOffset = 0,
+}: {
+  from: [number, number, number]
+  to: [number, number, number]
+  color?: string
+  speed?: number
+  loopOffset?: number
+}) {
+  const group = useRef<THREE.Group>(null)
+  useFrame((state) => {
+    if (!group.current) return
+    const t = state.clock.elapsedTime * speed + loopOffset
+    // ping-pong along the path
+    const phase = Math.abs(Math.sin(t)) % 1
+    const pos = new THREE.Vector3(...from).lerp(new THREE.Vector3(...to), phase)
+    group.current.position.copy(pos)
+    const heading = new THREE.Vector3(...to).clone().sub(new THREE.Vector3(...from))
+    group.current.rotation.y = Math.atan2(heading.x, heading.z) + (Math.cos(t) > 0 ? 0 : Math.PI)
+  })
+  return (
+    <group ref={group} position={from}>
+      <mesh castShadow position={[0, 0.1, 0]}>
+        <boxGeometry args={[0.36, 0.12, 0.18]} />
+        <meshStandardMaterial color={color} flatShading />
+      </mesh>
+      <mesh castShadow position={[-0.03, 0.2, 0]}>
+        <boxGeometry args={[0.18, 0.11, 0.16]} />
+        <meshStandardMaterial color="#cfe4ea" flatShading />
+      </mesh>
+    </group>
+  )
+}
+
+/** Roundabout with a central fountain. */
+export function Roundabout({
+  position,
+  radius = 1.1,
+}: {
+  position: [number, number, number]
+  radius?: number
+}) {
+  return (
+    <group position={position}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
+        <ringGeometry args={[radius, radius + 0.55, 24]} />
+        <meshStandardMaterial color={DIORAMA_GRIS} />
+      </mesh>
+      {/* centre island */}
+      <mesh castShadow receiveShadow position={[0, 0.08, 0]}>
+        <cylinderGeometry args={[radius * 0.75, radius * 0.75, 0.12, 12]} />
+        <meshStandardMaterial color="#cfe3b0" flatShading />
+      </mesh>
+      <mesh castShadow position={[0, 0.32, 0]}>
+        <cylinderGeometry args={[0.18, 0.24, 0.5, 8]} />
+        <meshStandardMaterial color="#f5eee0" flatShading />
+      </mesh>
+      <mesh position={[0, 0.62, 0]}>
+        <cylinderGeometry args={[0.16, 0.16, 0.08, 10]} />
+        <meshStandardMaterial color="#7fd8e8" transparent opacity={0.85} />
+      </mesh>
+      <mesh position={[0, 0.72, 0]}>
+        <sphereGeometry args={[0.06, 6, 6]} />
+        <meshStandardMaterial color="#bfe6f2" emissive="#9fd8e8" emissiveIntensity={0.6} transparent opacity={0.9} />
+      </mesh>
+    </group>
+  )
+}
+
+const DIORAMA_GRIS = '#8a8f98'
+
+/** Shop street: rows of colourful shophouses with glowing signs. */
+export function ShopStreet({
+  position,
+  length = 4,
+  rotationY = 0,
+}: {
+  position: [number, number, number]
+  length?: number
+  rotationY?: number
+}) {
+  const n = Math.max(2, Math.round(length / 0.75))
+  const colors = ['#e2604f', '#f0975a', '#f5c542', '#77c97a', '#5b9bd5', '#8b6fc9', '#f2b8c6']
+  return (
+    <group position={position} rotation={[0, rotationY, 0]}>
+      {Array.from({ length: n }, (_, i) => {
+        const x = -length / 2 + 0.4 + i * 0.75
+        const c = colors[i % colors.length]
+        return (
+          <group key={i} position={[x, 0, 0]}>
+            {/* both sides of the street */}
+            {[0.65, -0.65].map((side) => (
+              <group key={side} position={[0, 0, side]}>
+                <mesh castShadow receiveShadow position={[0, 0.32, 0]}>
+                  <boxGeometry args={[0.62, 0.64, 0.5]} />
+                  <meshStandardMaterial color="#f7f1e3" flatShading />
+                </mesh>
+                {/* awning */}
+                <mesh castShadow position={[0, 0.62, side > 0 ? 0.22 : -0.22]} rotation={[side > 0 ? -0.35 : 0.35, 0, 0]}>
+                  <boxGeometry args={[0.66, 0.05, 0.28]} />
+                  <meshStandardMaterial color={c} flatShading />
+                </mesh>
+                {/* glowing shop sign */}
+                <mesh position={[0, 0.68, side > 0 ? 0.26 : -0.26]}>
+                  <boxGeometry args={[0.5, 0.16, 0.04]} />
+                  <meshStandardMaterial color={c} emissive={c} emissiveIntensity={0.55} />
+                </mesh>
+                {/* shop window */}
+                <mesh position={[0, 0.2, side > 0 ? 0.26 : -0.26]}>
+                  <boxGeometry args={[0.4, 0.26, 0.02]} />
+                  <meshStandardMaterial color="#ffe9c9" emissive="#ffd97a" emissiveIntensity={0.35} />
+                </mesh>
+              </group>
+            ))}
+          </group>
+        )
+      })}
+      {/* street surface */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, 0]}>
+        <planeGeometry args={[length, 1.1]} />
+        <meshStandardMaterial color="#8a8f98" />
+      </mesh>
+      {Array.from({ length: Math.floor(length / 0.5) }, (_, i) => (
+        <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[-length / 2 + 0.3 + i * 0.5, 0.025, 0]}>
+          <planeGeometry args={[0.06, 0.22]} />
+          <meshStandardMaterial color="#f2ede0" />
+        </mesh>
+      ))}
+    </group>
+  )
+}
