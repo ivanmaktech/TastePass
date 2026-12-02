@@ -409,3 +409,51 @@ export function Lamp({ position }: { position: [number, number, number] }) {
     </group>
   )
 }
+
+/** Menara 118 (Merdeka 118): tapered faceted tower with pointed crown. */
+export function Menara118({
+  position,
+  scale = 1,
+}: {
+  position: [number, number, number]
+  scale?: number
+}) {
+  const crown = useRef<THREE.Mesh>(null)
+  useFrame((state) => {
+    if (crown.current) {
+      const mat = crown.current.material as THREE.MeshStandardMaterial
+      mat.emissiveIntensity = 0.8 + Math.sin(state.clock.elapsedTime * 2.2) * 0.35
+    }
+  })
+  return (
+    <group position={position} scale={scale}>
+      {/* tapered faceted body — 8-sided, narrowing to the top */}
+      <mesh castShadow receiveShadow position={[0, 1.9, 0]}>
+        <cylinderGeometry args={[0.22, 0.62, 3.8, 8]} />
+        <meshStandardMaterial color="#cfe0f5" metalness={0.45} roughness={0.3} flatShading />
+      </mesh>
+      {/* glass band strips */}
+      {[0.6, 1.3, 2.0, 2.7, 3.4].map((y, i) => (
+        <mesh key={y} position={[0, y, 0]} rotation={[0, (i * Math.PI) / 8, 0]}>
+          <cylinderGeometry args={[0.24 + (0.62 - 0.24 - 0.05) * (1 - y / 3.8) * 0.9, 0.26 + (0.62 - 0.26) * (1 - y / 3.8) * 0.9, 0.1, 8]} />
+          <meshStandardMaterial color="#8fb8d8" transparent opacity={0.75} flatShading />
+        </mesh>
+      ))}
+      {/* pointed crown */}
+      <mesh ref={crown} castShadow position={[0, 4.25, 0]}>
+        <coneGeometry args={[0.24, 0.9, 8]} />
+        <meshStandardMaterial color="#eef0f4" emissive="#9fe8ff" emissiveIntensity={0.9} flatShading />
+      </mesh>
+      {/* tip beacon */}
+      <mesh position={[0, 4.85, 0]}>
+        <sphereGeometry args={[0.06, 6, 6]} />
+        <meshStandardMaterial color="#9fe8ff" emissive="#7fd8e8" emissiveIntensity={1.4} />
+      </mesh>
+      {/* base podium */}
+      <mesh castShadow receiveShadow position={[0, 0.15, 0]}>
+        <boxGeometry args={[1.1, 0.3, 1.1]} />
+        <meshStandardMaterial color="#e8eef5" flatShading />
+      </mesh>
+    </group>
+  )
+}

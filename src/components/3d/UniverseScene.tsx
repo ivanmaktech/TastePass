@@ -211,7 +211,7 @@ import {
   TechTunnel,
   SatelliteIsland,
 } from './Diorama'
-import { PalmTree } from './MalaysiaLandmarks'
+import { PalmTree, PetronasTowers, Menara118 } from './MalaysiaLandmarks'
 import {
   DepartmentStore,
   Warehouse,
@@ -258,13 +258,21 @@ function HomeIslandContent({
       <Road position={[0, 0.93, 0]} length={13} width={0.7} />
       <Road position={[0, 0.93, 0]} length={13} width={0.7} rotationY={Math.PI / 2} />
 
-      {/* downtown: tower blocks cluster */}
-      <group position={[-2.4, 0.93, -2.2]} scale={1.35}>
-        <TowerBlock position={[0, 0, 0]} height={2.1} wall="#eef0f4" roof={DIORAMA.roofRed} />
-        <TowerBlock position={[0.9, 0, 0.4]} height={1.5} wall="#f2ede0" roof={DIORAMA.roofOrange} />
-        <TowerBlock position={[-0.8, 0, 0.5]} height={1.3} wall="#f7f1e3" roof={DIORAMA.roofTerracotta} />
-        <TinyPerson position={[0.4, 0, 1]} color={DIORAMA.people[2]} />
-        <TinyPerson position={[1.1, 0, -0.3]} color={DIORAMA.people[0]} />
+      {/* KLCC — Petronas Twin Towers, the island's centerpiece */}
+      <group position={[-1.6, 0.93, -2.6]}>
+        <PetronasTowers position={[0, 0, 0]} scale={1.15} />
+        <TowerBlock position={[2.1, 0, 0.4]} height={1.2} wall="#eef0f4" roof={DIORAMA.roofOrange} />
+        <TowerBlock position={[-1.9, 0, 0.6]} height={1} wall="#f2ede0" roof={DIORAMA.roofTerracotta} />
+        <TinyPerson position={[1.2, 0, 1.2]} color={DIORAMA.people[2]} />
+        <TinyPerson position={[-0.6, 0, 1.5]} color={DIORAMA.people[0]} />
+        <RoundTree position={[1.8, 0, 1.4]} scale={0.7} />
+      </group>
+
+      {/* Menara 118 — tapered diamond tower */}
+      <group position={[3.6, 0.93, -3.2]}>
+        <Menara118 position={[0, 0, 0]} scale={0.9} />
+        <TinyPerson position={[1.2, 0, 0.8]} color={DIORAMA.people[4]} />
+        <Pine position={[-1.2, 0, 0.9]} scale={0.7} />
       </group>
 
       {/* city hall: big public building with dome */}
