@@ -11,7 +11,6 @@ import {
   House,
   Chunk,
   CrystalFountain,
-  TasteBuddy3D,
   Coin,
   Gazebo,
   LearningTree,
@@ -154,46 +153,6 @@ function Bridge({
   const lit = active === world.id && transition > 0
   const litProgress = active === world.id ? Math.min(1, transition * 1.4) : 0
   return <TechTunnel from={home} to={to} color={world.color} lit={lit} litProgress={litProgress} bend={0.6} />
-}
-
-/** Floating label helper (billboard Html). */
-function Label({
-  position,
-  text,
-  active,
-  onClick,
-  small = false,
-}: {
-  position: [number, number, number]
-  text: string
-  active?: boolean
-  onClick?: () => void
-  small?: boolean
-}) {
-  return (
-    <Html center distanceFactor={small ? 16 : 22} position={position} zIndexRange={[10, 0]}>
-      <div
-        onClick={
-          onClick
-            ? (e) => {
-                e.stopPropagation()
-                onClick()
-              }
-            : undefined
-        }
-        className={`whitespace-nowrap rounded-full px-2.5 py-1 font-semibold backdrop-blur-md transition-all ${
-          small ? 'text-[10px]' : 'text-xs'
-        } ${
-          active
-            ? 'bg-lavender-500 text-white shadow-glow'
-            : 'border border-white/60 bg-white/75 text-ink shadow-glass'
-        } ${onClick ? 'hover:bg-white' : ''}`}
-        style={{ cursor: onClick ? 'pointer' : 'default' }}
-      >
-        {text}
-      </div>
-    </Html>
-  )
 }
 
 function TravellingParticles({ world, active, transition }: { world: WorldDef; active: WorldId; transition: number }) {
@@ -471,9 +430,6 @@ function HomeIslandContent({
         <TowerBlock position={[1, 0, 0.3]} height={0.9} wall="#f2ede0" roof={DIORAMA.roofOrange} />
         <RoundTree position={[0.2, 0, 1]} scale={0.75} />
       </group>
-      {/* TasteBuddy stands at the island's heart, where the roads meet */}
-      <TasteBuddy3D position={[0, 0.95, 0]} scale={0.85} />
-      <Label position={[0, 2.1, 0]} text="🤖 TasteBuddy" small />
     </group>
   )
 }
