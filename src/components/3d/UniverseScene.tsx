@@ -527,18 +527,24 @@ function HomeIslandContent({
                 <meshStandardMaterial color={colors[w.id]} emissive={colors[w.id]} emissiveIntensity={0.8} transparent opacity={0.35} side={THREE.DoubleSide} />
               </mesh>
             </Clickable>
-            <Html center position={[0, 3.1, 0]} zIndexRange={[10, 0]} style={{ fontSize: "20px" }}>
+            <Html center position={[0, 3.1, 0]} zIndexRange={[10, 0]}>
               <div
                 onClick={(e) => {
                   e.stopPropagation()
                   onNavigate(w.id)
                 }}
-                className={`flex items-center gap-3 whitespace-nowrap rounded-full border-[3px] border-white px-6 py-3 text-xl font-extrabold shadow-xl ${
+                className={`flex items-center gap-3 whitespace-nowrap rounded-full border-2 border-white shadow-md ${
                   active === w.id
                     ? 'bg-[#3a3440] text-white'
-                    : 'border border-white/70 bg-white/95 text-[#3a3440] shadow-[0_4px_14px_rgba(58,52,64,0.18)]'
+                    : 'border border-white/70 bg-white/95 text-[#3a3440]'
                 }`}
-                style={{ cursor: 'pointer' }}
+                style={{
+                  cursor: 'pointer',
+                  fontSize: '15px',
+                  fontWeight: 700,
+                  padding: '8px 16px',
+                  whiteSpace: 'nowrap',
+                }}
               >
                 {w.icon} {w.name} Gateway
               </div>
@@ -1195,7 +1201,7 @@ function UniverseSceneImpl({
   return (
     <Canvas
       shadows
-      dpr={[1, 1.5]}
+      dpr={[1, 1.25]}
       camera={{ position: [0, 13, 21], fov: 50 }}
       gl={{ antialias: true, alpha: true, stencil: false, depth: true, powerPreference: 'high-performance' }}
       style={{ position: 'absolute', inset: 0, zIndex: 0 }}
@@ -1203,7 +1209,7 @@ function UniverseSceneImpl({
       <color attach="background" args={['#b8dfe0']} />
       <fog attach="fog" args={['#cfe8e4', 70, 160]} />
       <ambientLight intensity={0.75} />
-      <directionalLight position={[20, 30, 10]} intensity={1.4} castShadow shadow-mapSize={[1024, 1024]} />
+      <directionalLight position={[20, 30, 10]} intensity={1.4} castShadow shadow-mapSize={[512, 512]} />
       <Suspense fallback={null}>
         <SoftShadows />
         <Clouds material={THREE.MeshBasicMaterial}>

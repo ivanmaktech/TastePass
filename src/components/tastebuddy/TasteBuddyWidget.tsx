@@ -211,7 +211,7 @@ export function TasteBuddyWidget({ product }: { product?: Product }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.96 }}
             transition={{ type: 'spring', damping: 26, stiffness: 320 }}
-            className="fixed bottom-24 right-5 z-[60] flex h-[560px] w-[min(92vw,420px)] flex-col overflow-hidden rounded-3xl border border-white/60 bg-white/75 shadow-glass-lg backdrop-blur-sm sm:right-[27rem] sm:max-[920px]:right-5"
+            className="fixed bottom-24 right-5 z-[60] flex h-[560px] w-[min(92vw,540px)] min-w-[420px] flex-col overflow-hidden rounded-3xl border border-white/60 shadow-glass-lg sm:right-[27rem] sm:max-[920px]:right-5"
             role="dialog"
             aria-label="TasteBuddy chat"
           >
