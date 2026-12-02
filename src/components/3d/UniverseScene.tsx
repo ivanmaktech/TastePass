@@ -210,6 +210,12 @@ import {
   useScatter,
   TechTunnel,
   SatelliteIsland,
+  CrystalFlower,
+  SpiceStall,
+  GardenLantern,
+  Fireflies,
+  FloatingStars,
+  CoinFountain,
 } from './Diorama'
 import { PalmTree, PetronasTowers, Menara118, Exchange106, TinyCar, KLTower, DrivingCar, Roundabout, ShopStreet, TransitLine, HotelTower, MarketPavilion, StreetShop } from './MalaysiaLandmarks'
 import {
@@ -772,6 +778,12 @@ function DNAIslandContent({
       <Billboard position={[1.8, 0.83, 3]} rotationY={-0.6} color="#b79bef" />
       <Parcels position={[-3.6, 0.83, 0.8]} count={3} seed={9} />
 
+      {/* crystal flower gardens (unique flora) */}
+      <CrystalFlower position={[1.8, 0.83, 1.8]} color="#c4b5fd" scale={1.2} />
+      <CrystalFlower position={[-1.6, 0.83, 2.2]} color="#f9a8d4" scale={1} />
+      <CrystalFlower position={[2.4, 0.83, -1.2]} color="#a8e6e0" scale={0.9} />
+      <CrystalFlower position={[-2.4, 0.83, -1.8]} color="#f5c542" scale={0.8} />
+
       {/* greenery + people */}
       {scatter.map((p, i) => (
         <group key={i} position={[p.x, 0.83, p.z]}>
@@ -842,6 +854,12 @@ function MarketplaceIslandContent({ onLandmark }: { onLandmark: (id: string) => 
           <PublicBuilding position={[0, 0, 0]} wall="#f2dc9e" roof={DIORAMA.roofOrange} rotationY={-0.4} />
         </group>
       </Clickable>
+
+      {/* golden spice bazaar (unique market flavour) */}
+      <SpiceStall position={[-2, 0.83, 2.8]} rotationY={0.3} domeColor="#f5c542" />
+      <SpiceStall position={[0.2, 0.83, 3.2]} rotationY={-0.2} domeColor="#e8a04a" />
+      <SpiceStall position={[2.4, 0.83, 2.6]} rotationY={0.5} domeColor="#e2604f" />
+      <CoinFountain position={[0, 0.5, 0.4]} />
 
       {/* logistics corner: warehouse + containers + parked trucks */}
       <Warehouse position={[-3.4, 0.83, -3]} scale={0.95} wall="#dce2e8" rotationY={0.2} />
@@ -954,6 +972,13 @@ function GardenIslandContent({
         <Gazebo position={[0.4, 0.83, 2.6]} scale={0.55} />
       </Clickable>
 
+      {/* glowing garden lanterns + fireflies (unique magic) */}
+      <GardenLantern position={[1.6, 0.83, 1.8]} />
+      <GardenLantern position={[-1.8, 0.83, 2]} color="#f9d5e5" />
+      <GardenLantern position={[2, 0.83, -2]} color="#a8e6e0" />
+      <GardenLantern position={[-2.2, 0.83, -1.6]} color="#c4b5fd" />
+      <Fireflies center={[0, 0.83, 0.5]} radius={3} count={14} />
+
       {/* dense forest scatter */}
       {scatter.map((p, i) => (
         <group key={i} position={[p.x, 0.83, p.z]}>
@@ -1049,6 +1074,9 @@ function ObservatoryIslandContent({
       <DataCenter position={[-3.6, 0.83, 3.4]} scale={0.9} rotationY={0.4} />
       <RadarTower position={[3.8, 0.83, 3.4]} scale={0.85} />
       <BroadcastTower position={[-4.6, 0.83, -2.6]} scale={0.9} />
+
+      {/* floating star ring (unique celestial magic) */}
+      <FloatingStars center={[0, 1.2, 0]} radius={4.2} count={14} />
 
       {/* lighthouse on the edge + planets */}
       <RefLighthouse position={[4.4, 0.3, 3]} scale={0.8} />

@@ -641,3 +641,207 @@ export function TechTunnel({
     </group>
   )
 }
+
+/** Glowing crystal flower (DNA island special flora). */
+export function CrystalFlower({
+  position,
+  color = '#c4b5fd',
+  scale = 1,
+}: {
+  position: [number, number, number]
+  color?: string
+  scale?: number
+}) {
+  const petal = useRef<THREE.Group>(null)
+  useFrame((state) => {
+    if (petal.current) petal.current.rotation.y = state.clock.elapsedTime * 0.4
+  })
+  return (
+    <group position={position} scale={scale}>
+      <mesh castShadow position={[0, 0.3, 0]}>
+        <cylinderGeometry args={[0.02, 0.03, 0.6, 5]} />
+        <meshStandardMaterial color="#9a8ab0" />
+      </mesh>
+      <group ref={petal} position={[0, 0.65, 0]}>
+        {Array.from({ length: 5 }, (_, i) => {
+          const a = (i / 5) * Math.PI * 2
+          return (
+            <mesh key={i} castShadow position={[Math.cos(a) * 0.14, 0.05, Math.sin(a) * 0.14]} rotation={[0.4, -a, 0]}>
+              <octahedronGeometry args={[0.12, 0]} />
+              <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.7} transparent opacity={0.85} flatShading />
+            </mesh>
+          )
+        })}
+      </group>
+    </group>
+  )
+}
+
+/** Spice stall for the bazaar (Marketplace special). */
+export function SpiceStall({
+  position,
+  rotationY = 0,
+  domeColor = '#f5c542',
+}: {
+  position: [number, number, number]
+  rotationY?: number
+  domeColor?: string
+}) {
+  const spiceColors = ['#e2604f', '#f0975a', '#f5c542', '#77c97a', '#8a5a3b', '#c4b5fd']
+  return (
+    <group position={position} rotation={[0, rotationY, 0]}>
+      <mesh castShadow receiveShadow position={[0, 0.3, 0]}>
+        <boxGeometry args={[0.8, 0.6, 0.5]} />
+        <meshStandardMaterial color="#c8955a" flatShading />
+      </mesh>
+      {/* golden dome canopy */}
+      <mesh castShadow position={[0, 0.95, 0]}>
+        <sphereGeometry args={[0.55, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
+        <meshStandardMaterial color={domeColor} metalness={0.45} roughness={0.3} flatShading />
+      </mesh>
+      <mesh position={[0, 1.32, 0]}>
+        <coneGeometry args={[0.06, 0.2, 6]} />
+        <meshStandardMaterial color={domeColor} metalness={0.5} />
+      </mesh>
+      {/* spice pyramid display */}
+      {spiceColors.map((c, i) => (
+        <mesh key={i} castShadow position={[-0.25 + i * 0.1, 0.68, 0]}>
+          <coneGeometry args={[0.08, 0.16, 8]} />
+          <meshStandardMaterial color={c} flatShading />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
+/** Glowing lantern (Garden special, hanging or standing). */
+export function GardenLantern({ position, color = '#ffe9a8' }: { position: [number, number, number]; color?: string }) {
+  const glow = useRef<THREE.Mesh>(null)
+  useFrame((state) => {
+    if (glow.current) {
+      const mat = glow.current.material as THREE.MeshStandardMaterial
+      mat.emissiveIntensity = 0.6 + Math.sin(state.clock.elapsedTime * 1.5 + position[0] * 3) * 0.35
+    }
+  })
+  return (
+    <group position={position}>
+      <mesh castShadow position={[0, 0.4, 0]}>
+        <cylinderGeometry args={[0.03, 0.05, 0.8, 5]} />
+        <meshStandardMaterial color="#8a5a3b" />
+      </mesh>
+      <mesh ref={glow} position={[0, 0.9, 0]}>
+        <sphereGeometry args={[0.12, 8, 8]} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.8} transparent opacity={0.9} />
+      </mesh>
+      <mesh castShadow position={[0, 1.08, 0]}>
+        <coneGeometry args={[0.16, 0.1, 6]} />
+        <meshStandardMaterial color="#8a5a3b" flatShading />
+      </mesh>
+    </group>
+  )
+}
+
+/** Floating firefly particle (Garden special). */
+export function Fireflies({ center, radius = 2.5, count = 12 }: { center: [number, number, number]; radius?: number; count?: number }) {
+  const group = useRef<THREE.Group>(null)
+  const seeds = useMemo(
+    () =>
+      Array.from({ length: count }, (_, i) => ({
+        a: (i / count) * Math.PI * 2,
+        r: radius * (0.4 + (i % 3) * 0.25),
+        h: 0.8 + (i % 4) * 0.5,
+        speed: 0.3 + (i % 5) * 0.15,
+        phase: i * 1.7,
+      })),
+    [count, radius],
+  )
+  useFrame((state) => {
+    if (!group.current) return
+    const t = state.clock.elapsedTime
+    group.current.children.forEach((child, i) => {
+      const s = seeds[i]
+      const a = s.a + t * s.speed
+      child.position.set(
+        center[0] + Math.cos(a) * s.r,
+        center[1] + s.h + Math.sin(t * 0.8 + s.phase) * 0.25,
+        center[2] + Math.sin(a) * s.r,
+      )
+      const mat = (child as THREE.Mesh).material as THREE.MeshBasicMaterial
+      mat.opacity = 0.4 + Math.abs(Math.sin(t * 2 + s.phase)) * 0.6
+    })
+  })
+  return (
+    <group ref={group}>
+      {seeds.map((_, i) => (
+        <mesh key={i}>
+          <sphereGeometry args={[0.05, 6, 6]} />
+          <meshBasicMaterial color="#ffe98a" transparent opacity={0.8} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
+/** Floating star (Observatory special). */
+export function FloatingStars({ center, radius = 4, count = 14 }: { center: [number, number, number]; radius?: number; count?: number }) {
+  const group = useRef<THREE.Group>(null)
+  const seeds = useMemo(
+    () =>
+      Array.from({ length: count }, (_, i) => ({
+        a: (i / count) * Math.PI * 2,
+        r: radius * (0.55 + (i % 4) * 0.14),
+        h: 2 + (i % 5) * 0.9,
+        speed: 0.12 + (i % 3) * 0.08,
+        size: 0.05 + (i % 3) * 0.03,
+      })),
+    [count, radius],
+  )
+  useFrame((state) => {
+    if (!group.current) return
+    const t = state.clock.elapsedTime
+    group.current.rotation.y = t * 0.1
+    group.current.children.forEach((child, i) => {
+      const s = seeds[i]
+      child.position.set(Math.cos(s.a) * s.r, s.h + Math.sin(t + i) * 0.15, Math.sin(s.a) * s.r)
+    })
+  })
+  return (
+    <group ref={group} position={center}>
+      {seeds.map((s, i) => (
+        <mesh key={i}>
+          <octahedronGeometry args={[s.size, 0]} />
+          <meshStandardMaterial color="#fff7d9" emissive="#ffe9a8" emissiveIntensity={1.2} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
+/** Golden coin fountain jet particles (Marketplace special). */
+export function CoinFountain({ position, color = '#f5c542' }: { position: [number, number, number]; color?: string }) {
+  const group = useRef<THREE.Group>(null)
+  useFrame((state) => {
+    if (!group.current) return
+    const t = state.clock.elapsedTime
+    group.current.children.forEach((child, i) => {
+      const phase = (t * 0.6 + i / 6) % 1
+      child.position.set(
+        position[0] + Math.sin(i * 2.1) * phase * 0.5,
+        position[1] + Math.sin(phase * Math.PI) * 1.2,
+        position[2] + Math.cos(i * 1.7) * phase * 0.5,
+      )
+      child.rotation.y = t * 3 + i
+      ;(child as THREE.Mesh).scale.setScalar(1 - phase * 0.5)
+    })
+  })
+  return (
+    <group ref={group}>
+      {Array.from({ length: 6 }, (_, i) => (
+        <mesh key={i}>
+          <cylinderGeometry args={[0.08, 0.08, 0.025, 10]} />
+          <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.4} metalness={0.5} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
