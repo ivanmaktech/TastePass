@@ -527,13 +527,13 @@ function HomeIslandContent({
                 <meshStandardMaterial color={colors[w.id]} emissive={colors[w.id]} emissiveIntensity={0.8} transparent opacity={0.35} side={THREE.DoubleSide} />
               </mesh>
             </Clickable>
-            <Html center position={[0, 3.1, 0]} zIndexRange={[10, 0]} style={{ fontSize: "14px" }}>
+            <Html center position={[0, 3.1, 0]} zIndexRange={[10, 0]} style={{ fontSize: "15px" }}>
               <div
                 onClick={(e) => {
                   e.stopPropagation()
                   onNavigate(w.id)
                 }}
-                className={`flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold ${
+                className={`flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-xs font-semibold shadow-md sm:text-sm ${
                   active === w.id
                     ? 'bg-[#3a3440] text-white'
                     : 'border border-white/70 bg-white/95 text-[#3a3440] shadow-[0_4px_14px_rgba(58,52,64,0.18)]'
@@ -1197,7 +1197,7 @@ function UniverseSceneImpl({
       shadows
       dpr={[1, 1.5]}
       camera={{ position: [0, 13, 21], fov: 50 }}
-      gl={{ antialias: true, alpha: true, stencil: false, powerPreference: 'high-performance' }}
+      gl={{ antialias: true, alpha: true, stencil: false, depth: true, powerPreference: 'high-performance' }}
       style={{ position: 'absolute', inset: 0, zIndex: 0 }}
     >
       <color attach="background" args={['#b8dfe0']} />
