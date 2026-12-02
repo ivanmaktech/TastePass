@@ -105,7 +105,7 @@ export function MarketplaceWorld({ highlight = null }: { highlight?: string | nu
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search products…"
           aria-label="Search products"
-          className="w-full rounded-2xl border border-white/60 bg-white/60 px-4 py-2.5 pl-9 text-sm text-ink placeholder:text-ink-faint shadow-glass backdrop-blur-md focus:border-lavender-300 focus:outline-none focus:ring-2 focus:ring-lavender-300/60"
+          className="w-full rounded-2xl border border-white/60 bg-white/60 px-4 py-2.5 pl-9 text-sm text-ink placeholder:text-ink-faint shadow-glass backdrop-blur-sm focus:border-lavender-300 focus:outline-none focus:ring-2 focus:ring-lavender-300/60"
         />
         <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-ink-faint">🔍</span>
       </div>
@@ -146,20 +146,20 @@ export function MarketplaceWorld({ highlight = null }: { highlight?: string | nu
       </p>
 
       {showSavedOnly && visible.length === 0 && (
-        <GlassPanel className="mb-3 p-4 text-center text-xs text-ink-soft">
+        <GlassPanel className="mb-3 p-4 text-center text-sm text-ink-soft">
           💜 No saved products yet — tap the heart on any product to keep it here.
         </GlassPanel>
       )}
 
       {confirmed.length === 0 && (
-        <GlassPanel className="mb-3 border-amber-200/60 bg-amber-50/50 p-3.5 text-xs text-ink-soft">
+        <GlassPanel className="mb-3 border-amber-200/60 bg-amber-50/50 p-3.5 text-sm text-ink-soft">
           ⚡ Your Shopping DNA is empty, so scores are 0%. Take the quiz or visit the DNA Sanctuary to personalise matches.
         </GlassPanel>
       )}
 
       {compare.length > 0 && (
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/60 bg-white/50 px-3.5 py-2.5 shadow-glass backdrop-blur-md">
-          <p className="min-w-0 flex-1 break-words text-xs text-ink-soft">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/60 bg-white/50 px-3.5 py-2.5 shadow-glass backdrop-blur-sm">
+          <p className="min-w-0 flex-1 break-words text-sm text-ink-soft">
             Comparing: <strong className="text-ink">{compare.map((p) => p.name).join(' vs ')}</strong>
           </p>
           <div className="flex gap-1.5">

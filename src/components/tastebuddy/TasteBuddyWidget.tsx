@@ -195,7 +195,7 @@ export function TasteBuddyWidget({ product }: { product?: Product }) {
         onClick={() => setOpen(!open)}
         whileHover={{ scale: 1.08 }}
         whileTap={{ scale: 0.95 }}
-        className="fixed bottom-5 right-5 z-[60] flex h-16 w-16 items-center justify-center rounded-full border border-white/70 bg-gradient-to-br from-white/90 to-lavender-200/90 shadow-glass-lg backdrop-blur-md transition-transform duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-500 sm:right-[27rem] sm:max-[920px]:right-5"
+        className="fixed bottom-5 right-5 z-[60] flex h-16 w-16 items-center justify-center rounded-full border border-white/70 bg-gradient-to-br from-white/90 to-lavender-200/90 shadow-glass-lg backdrop-blur-sm transition-transform duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-500 sm:right-[27rem] sm:max-[920px]:right-5"
         aria-label={open ? 'Close TasteBuddy chat' : 'Open TasteBuddy chat'}
         aria-expanded={open}
         title="Chat with TasteBuddy"
@@ -211,7 +211,7 @@ export function TasteBuddyWidget({ product }: { product?: Product }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.96 }}
             transition={{ type: 'spring', damping: 26, stiffness: 320 }}
-            className="fixed bottom-24 right-5 z-[60] flex h-[560px] w-[min(92vw,420px)] flex-col overflow-hidden rounded-3xl border border-white/60 bg-white/75 shadow-glass-lg backdrop-blur-md sm:right-[27rem] sm:max-[920px]:right-5"
+            className="fixed bottom-24 right-5 z-[60] flex h-[560px] w-[min(92vw,420px)] flex-col overflow-hidden rounded-3xl border border-white/60 bg-white/75 shadow-glass-lg backdrop-blur-sm sm:right-[27rem] sm:max-[920px]:right-5"
             role="dialog"
             aria-label="TasteBuddy chat"
           >

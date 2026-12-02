@@ -98,7 +98,7 @@ export function ObservatoryWorld({ highlight = null }: { highlight?: string | nu
               {recent.map((e) => (
                 <li key={e.id} className="flex items-center justify-between gap-2">
                   <span className="text-ink-soft">{e.label}</span>
-                  <span className="text-xs text-ink-faint">{new Date(e.timestamp).toLocaleTimeString()}</span>
+                  <span className="text-sm text-ink-faint">{new Date(e.timestamp).toLocaleTimeString()}</span>
                 </li>
               ))}
             </ul>
