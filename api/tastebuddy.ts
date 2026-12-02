@@ -1,7 +1,8 @@
 /**
  * TastePass — TasteBuddy AI serverless function (Vercel /api/tastebuddy).
  *
- * Calls Gemini (gemini-2.5-flash) server-side only via process.env.GEMINI_API_KEY.
+ * Calls the Ilmu API (ilmu-mini-v3.3, OpenAI-compatible endpoint) server-side
+ * only via process.env.ILMU_API_KEY.
  * Follows PRD Section 5.6 behaviour rules:
  *  - Explain recommendations using ACTUAL product attributes only.
  *  - Explicitly highlight unknownAttributes (never invent specs).
@@ -10,7 +11,7 @@
  *    and require explicit user confirmation.
  *  - No sales pressure; respectful of corrections.
  *
- * If GEMINI_API_KEY is not configured, returns a graceful rule-based demo
+ * If ILMU_API_KEY is not configured, returns a graceful rule-based demo
  * response computed from real product data instead of crashing.
  */
 import type { ShoppingDNA, TasteBuddyResponse, TasteBuddyState } from '../src/types/tastepass';
@@ -69,7 +70,7 @@ function detectBuddyState(message: string): TasteBuddyState {
 
 /**
  * Rule-based fallback response using ONLY real product attributes and the
- * user's Shopping DNA. Used when GEMINI_API_KEY is not configured, so the
+ * user's Shopping DNA. Used when ILMU_API_KEY is not configured, so the
  * demo never crashes and never fabricates data.
  */
 function buildDemoResponse(req: TastebuddyRequest): TasteBuddyResponse {
@@ -113,27 +114,13 @@ function buildDemoResponse(req: TastebuddyRequest): TasteBuddyResponse {
 }
 
 /**
- * Ask Gemini to produce a structured TasteBuddyResponse. The system prompt
- * forbids inventing specs and requires unknownAttributes to be surfaced.
- *
- * Supports two providers, selected by env vars (both server-side only):
- *  - Gemini direct:  GEMINI_API_KEY (+ optional GEMINI_MODEL, default gemini-2.5-flash)
- *  - ILMU console:   ILMU_API_KEY (Gemini-compatible endpoint at api.ilmu.ai,
- *                     optional ILMU_MODEL, default ilmu-mini-v3.3)
+ * Ask Ilmu (ilmu-mini-v3.3, OpenAI-compatible chat completions) to produce a
+ * structured TasteBuddyResponse. The system prompt forbids inventing specs
+ * and requires unknownAttributes to be surfaced.
  */
-async function callGemini(req: TastebuddyRequest): Promise<TasteBuddyResponse | null> {
-  const ilmuKey = process.env.ILMU_API_KEY;
-  const geminiKey = process.env.GEMINI_API_KEY;
-  const isIlmu = Boolean(ilmuKey);
-  const apiKey = isIlmu ? ilmuKey : geminiKey;
+async function callIlmu(req: TastebuddyRequest): Promise<TasteBuddyResponse | null> {
+  const apiKey = process.env.ILMU_API_KEY;
   if (!apiKey) return null;
-
-  const model = isIlmu
-    ? (process.env.ILMU_MODEL ?? 'ilmu-mini-v3.3')
-    : (process.env.GEMINI_MODEL ?? 'gemini-2.5-flash');
-  const baseUrl = isIlmu
-    ? 'https://api.ilmu.ai/gemini'
-    : 'https://generativelanguage.googleapis.com';
 
   const systemPrompt = `You are TasteBuddy, a friendly shopping companion for the TastePass app.
 Rules you MUST follow:
@@ -163,30 +150,35 @@ Return STRICT JSON with this shape: {"reply": string, "buddyState": "idle"|"gree
   };
 
   try {
-    const res = await fetch(
-      `${baseUrl}/v1beta/models/${model}:generateContent?key=${apiKey}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemPrompt }] },
-          contents: [
-            {
-              role: 'user',
-              parts: [{ text: `Context:\n${JSON.stringify(context)}\n\nUser message: ${req.message}` }],
-            },
-          ],
-          generationConfig: { temperature: 0.4, responseMimeType: 'application/json' },
-        }),
-      }
-    );
+    const res = await fetch('https://api.ilmu.ai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: 'ilmu-mini-v3.3',
+        messages: [
+          { role: 'system', content: systemPrompt },
+          {
+            role: 'user',
+            content: `Context:\n${JSON.stringify(context)}\n\nUser message: ${req.message}\n\nRespond with STRICT JSON only.`,
+          },
+        ],
+        temperature: 0.4,
+      }),
+    });
     if (!res.ok) return null;
     const data = (await res.json()) as {
-      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+      choices?: Array<{ message?: { content?: string } }>;
     };
-    const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+    const text = data.choices?.[0]?.message?.content;
     if (!text) return null;
-    const parsed = JSON.parse(text) as Partial<TasteBuddyResponse>;
+    // Tolerate models that wrap JSON in code fences.
+    const jsonStart = text.indexOf('{');
+    const jsonEnd = text.lastIndexOf('}');
+    if (jsonStart === -1 || jsonEnd === -1) return null;
+    const parsed = JSON.parse(text.slice(jsonStart, jsonEnd + 1)) as Partial<TasteBuddyResponse>;
     if (typeof parsed.reply !== 'string') return null;
     return {
       reply: parsed.reply,
@@ -227,7 +219,7 @@ export default async function handler(req: Request): Promise<Response> {
   }
 
   try {
-    const result = (await callGemini(body)) ?? buildDemoResponse(body);
+    const result = (await callIlmu(body)) ?? buildDemoResponse(body);
     return new Response(JSON.stringify(result), {
       status: 200,
       headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
