@@ -613,6 +613,9 @@ function DNAIslandContent({
       <Billboard position={[1.8, 0.83, 3]} rotationY={-0.6} color="#b79bef" />
       <Parcels position={[-3.6, 0.83, 0.8]} count={3} seed={9} />
 
+      {/* TasteBuddy greeting visitors by the showroom */}
+      <TasteBuddy3D position={[-1.2, 0.85, 0.8]} scale={0.5} />
+
       {/* greenery + people */}
       {scatter.map((p, i) => (
         <group key={i} position={[p.x, 0.83, p.z]}>
@@ -689,6 +692,9 @@ function MarketplaceIslandContent({ onLandmark, savedCount }: { onLandmark: (id:
         </group>
       </Clickable>
       <Pill position={[33.4, 3.5, -16]} num="06" text={`Favourite Vault${savedCount ? ` · ${savedCount}` : ''}`} onClick={() => onLandmark('mkt-vault')} />
+
+      {/* TasteBuddy shopping */}
+      <TasteBuddy3D position={[1.2, 0.85, 0.8]} scale={0.5} />
 
       {/* logistics corner: warehouse + containers + parked trucks */}
       <Warehouse position={[-3.4, 0.83, -3]} scale={0.95} wall="#dce2e8" rotationY={0.2} />
@@ -808,6 +814,9 @@ function GardenIslandContent({
       </Clickable>
       <Pill position={[-19.6, 3.2, 12.6]} num="06" text="Preference Review" onClick={() => onLandmark('gdn-review')} />
 
+      {/* TasteBuddy tending the garden */}
+      <TasteBuddy3D position={[1.4, 0.85, 0.6]} scale={0.5} />
+
       {/* dense forest scatter */}
       {scatter.map((p, i) => (
         <group key={i} position={[p.x, 0.83, p.z]}>
@@ -911,6 +920,9 @@ function ObservatoryIslandContent({
       <DataCenter position={[-3.6, 0.83, 3.4]} scale={0.9} rotationY={0.4} />
       <RadarTower position={[3.8, 0.83, 3.4]} scale={0.85} />
       <BroadcastTower position={[-4.6, 0.83, -2.6]} scale={0.9} />
+
+      {/* TasteBuddy stargazing */}
+      <TasteBuddy3D position={[1.2, 0.85, -1.4]} scale={0.5} />
 
       {/* lighthouse on the edge + planets */}
       <RefLighthouse position={[4.4, 0.3, 3]} scale={0.8} />

@@ -45,42 +45,63 @@ export function DNAWorld({ highlight = null }: { highlight?: string | null }) {
   const completeness = Math.min(100, Math.round((preferences.length / 8) * 100))
 
   return (
-    <div ref={scrollRef} className="px-4 pb-24 pt-6">
-      <div className="mb-8 text-center">
-        <span className="text-5xl animate-float inline-block">💎</span>
-        <h1 className="mt-2 font-display text-3xl font-bold text-ink">DNA Sanctuary</h1>
-        <p className="mt-1 text-sm text-ink-soft">Every crystal here is a real preference that powers your matching scores.</p>
-      </div>
-
-      <GlassPanel className="mb-6 p-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+    <div ref={scrollRef}>
+      {/* DNA summary card */}
+      <GlassPanel className="mb-4 p-5">
+        <div className="flex items-center gap-4">
+          <DnaRingSmall value={completeness} />
           <div className="min-w-0 flex-1">
-            <h3 className="font-display text-lg font-semibold text-ink">
-              {profile.personalityLabel ?? 'Your Shopping DNA'}
-            </h3>
-            <p className="text-sm text-ink-soft">{preferences.length} preference{preferences.length === 1 ? '' : 's'} · {completeness}% complete</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <GlassButton variant="ghost" className="!px-3 !py-1.5 !text-xs" onClick={() => setAddOpen(!addOpen)}>+ Add</GlassButton>
-            {confirmReset ? (
-              <>
-                <GlassButton variant="danger" className="!px-3 !py-1.5 !text-xs" onClick={() => { resetDNA(); setConfirmReset(false) }}>Confirm reset</GlassButton>
-                <GlassButton variant="ghost" className="!px-3 !py-1.5 !text-xs" onClick={() => setConfirmReset(false)}>Cancel</GlassButton>
-              </>
-            ) : (
-              <GlassButton variant="ghost" className="!px-3 !py-1.5 !text-xs" onClick={() => setConfirmReset(true)}>Reset DNA</GlassButton>
-            )}
+            <p className="font-display text-lg font-bold text-ink">{profile.personalityLabel ?? 'Your Shopping DNA'}</p>
+            <p className="text-[11px] font-medium text-ink-soft">Your shopping personality · {completeness}% complete</p>
           </div>
         </div>
-        <div className="mt-4 h-2 overflow-hidden rounded-full bg-lavender-100">
+        <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/70">
           <motion.div
-            className="h-full rounded-full bg-gradient-to-r from-lavender-400 to-pastel-pink"
+            className="h-full rounded-full bg-gradient-to-r from-violet-400 to-pastel-pink"
             initial={{ width: 0 }}
             animate={{ width: `${completeness}%` }}
             transition={{ duration: 0.8 }}
           />
         </div>
       </GlassPanel>
+
+      {/* category crystal summary */}
+      {explicit.length > 0 && (
+        <div className="mb-4 grid grid-cols-2 gap-2">
+          {(['style', 'colour', 'budget', 'quality', 'functionality'] as const)
+            .filter((cat) => explicit.some((p) => p.category === cat))
+            .map((cat) => {
+              const items = explicit.filter((p) => p.category === cat)
+              const icon = { style: '💎', colour: '🎨', budget: '💰', quality: '🛡️', functionality: '⚙️', behaviour: '🧭' }[cat]
+              return (
+                <GlassPanel key={cat} className="p-3">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-ink-faint">{icon} {cat}</p>
+                  {items.slice(0, 2).map((p) => (
+                    <p key={p.id} className="mt-1 truncate text-xs font-semibold text-ink">
+                      {cat === 'colour' ? <ColourSwatch value={String(p.value)} /> : null}
+                      {p.value === true ? 'Yes' : cat === 'budget' && p.key.includes('max') ? `up to $${p.value}` : String(p.value)}
+                    </p>
+                  ))}
+                </GlassPanel>
+              )
+            })}
+        </div>
+      )}
+
+      <div className="mb-3 flex items-center justify-between">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-ink-faint">All preferences</p>
+        <div className="flex gap-1.5">
+          <GlassButton variant="ghost" className="!px-2.5 !py-1 !text-[11px]" onClick={() => setAddOpen(!addOpen)}>+ Add</GlassButton>
+          {confirmReset ? (
+            <>
+              <GlassButton variant="danger" className="!px-2.5 !py-1 !text-[11px]" onClick={() => { resetDNA(); setConfirmReset(false) }}>Confirm</GlassButton>
+              <GlassButton variant="ghost" className="!px-2.5 !py-1 !text-[11px]" onClick={() => setConfirmReset(false)}>✕</GlassButton>
+            </>
+          ) : (
+            <GlassButton variant="ghost" className="!px-2.5 !py-1 !text-[11px]" onClick={() => setConfirmReset(true)}>Reset</GlassButton>
+          )}
+        </div>
+      </div>
 
       {addOpen && <AddPreferenceForm onDone={() => setAddOpen(false)} />}
 
@@ -225,4 +246,30 @@ function AddPreferenceForm({ onDone }: { onDone: () => void }) {
       </div>
     </GlassPanel>
   )
+}
+
+function DnaRingSmall({ value, size = 52 }: { value: number; size?: number }) {
+  const r = (size - 6) / 2
+  const circ = 2 * Math.PI * r
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`DNA ${value}% complete`} className="shrink-0">
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,0.85)" strokeWidth="5" />
+      <circle
+        cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#8b5cf6" strokeWidth="5" strokeLinecap="round"
+        strokeDasharray={circ} strokeDashoffset={circ * (1 - value / 100)} transform={`rotate(-90 ${size / 2} ${size / 2})`}
+        style={{ transition: 'stroke-dashoffset 0.8s ease' }}
+      />
+      <text x="50%" y="54%" textAnchor="middle" dominantBaseline="middle" fontSize={size * 0.28} fontWeight="700" fill="#3b2d5c">
+        {value}%
+      </text>
+    </svg>
+  )
+}
+
+function ColourSwatch({ value }: { value: string }) {
+  const map: Record<string, string> = {
+    black: '#3a3440', white: '#f5f5f5', neutral: '#d9c9a8', pastel: '#f9cfe8', bright: '#ff9a6a',
+  }
+  const bg = map[value] ?? '#c4b5fd'
+  return <span className="mr-1.5 inline-block h-3 w-3 rounded-full border border-white/80 align-[-1px]" style={{ background: bg }} aria-label={value} />
 }

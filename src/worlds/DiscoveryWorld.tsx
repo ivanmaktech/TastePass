@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import type { Preference } from '../types'
 import { useTastePass } from '../store/TastePassContext'
-import { Badge, GlassButton, GlassPanel, SectionTitle } from '../components/ui/Glass'
+import { Badge, GlassButton, GlassPanel } from '../components/ui/Glass'
 
 // Every visual object maps 1:1 to a stored learned preference.
 // Nothing decorative is shown as a preference (PRD 4.2 World D).
@@ -21,42 +21,63 @@ export function DiscoveryWorld({ highlight = null }: { highlight?: string | null
   const learned = preferences.filter((p) => p.source === 'feedback')
 
   return (
-    <div ref={containerRef} className="px-4 pb-24 pt-6">
-      <div className="mb-8 text-center">
-        <span className="text-5xl animate-float inline-block">🌸</span>
-        <h1 className="mt-2 font-display text-3xl font-bold text-ink">Discovery Garden</h1>
-        <p className="mt-1 text-sm text-ink-soft">
-          Each bloom is a preference TasteBuddy learned from your feedback. Nothing grows here without real data.
-        </p>
-      </div>
-
+    <div ref={containerRef}>
       {learned.length === 0 ? (
-        <GlassPanel className="mx-auto max-w-lg p-10 text-center">
-          <span className="text-5xl">🌱</span>
-          <p className="mt-4 text-sm text-ink-soft">
-            Your garden is still a seedling. Give TasteBuddy feedback on products in the Marketplace Realm —
-            like "too bulky" or "wrong colour" — and flowers will grow for each learned preference.
+        <GlassPanel className="p-8 text-center">
+          <span className="text-4xl">🌱</span>
+          <p className="mt-3 text-sm font-medium text-ink">Your preferences are growing</p>
+          <p className="mt-2 text-xs text-ink-soft">
+            Give TasteBuddy feedback on products — "too bulky", "wrong colour", "I like this" —
+            and flowers will bloom for each learned preference.
           </p>
-          <div className="mt-4 text-4xl opacity-30 animate-pulse-soft">🌱 🌱 🌱</div>
+          <div className="mt-4 text-3xl opacity-30 animate-pulse-soft">🌱 🌱 🌱</div>
         </GlassPanel>
       ) : (
         <>
-          <SectionTitle subtitle={`${learned.length} discovered preference${learned.length === 1 ? '' : 's'}`}>Your garden</SectionTitle>
-          <div className="grid gap-4 grid-cols-2">
+          <p className="mb-3 px-1 text-[11px] font-bold uppercase tracking-wider text-ink-faint">
+            Your garden · {learned.length} discovered
+          </p>
+          <div className="grid gap-3 grid-cols-1">
             {learned.map((p, i) => (
-              <motion.button
+              <motion.div
                 key={p.id}
                 layout
-                whileHover={{ y: -4, scale: 1.03 }}
-                onClick={() => setSelected(p)}
-                className="rounded-3xl border border-white/60 bg-gradient-to-b from-white/60 to-lavender-100/60 p-6 text-center shadow-glass backdrop-blur-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-500"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="rounded-3xl border border-white/60 bg-gradient-to-br from-white/70 to-emerald-50/60 p-4 shadow-glass backdrop-blur-xl"
               >
-                <span className="block text-4xl animate-float-slow" style={{ animationDelay: `${i * 0.5}s` }}>
-                  {visuals[i % visuals.length]}
-                </span>
-                <span className="mt-3 block text-sm font-medium text-ink">{p.label}</span>
-                <span className="mt-1 block text-xs text-ink-faint">{p.status === 'pending' ? '⏳ pending' : `💎 ${Math.round(p.confidence * 100)}% confidence`}</span>
-              </motion.button>
+                <button
+                  onClick={() => setSelected(p)}
+                  className="flex w-full items-center gap-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 rounded-2xl"
+                >
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-100 to-white/80 text-2xl animate-float-slow" style={{ animationDelay: `${i * 0.5}s` }}>
+                    {visuals[i % visuals.length]}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold text-ink">{p.label}</span>
+                    <span className="mt-0.5 block text-[11px] text-ink-soft">
+                      {p.status === 'pending' ? '⏳ Awaiting confirmation' : `💎 Confirmed · ${Math.round(p.confidence * 100)}% confidence`}
+                    </span>
+                  </span>
+                  <span className="text-ink-faint">›</span>
+                </button>
+
+                {/* evidence + confirm/reject inline for pending */}
+                {p.status === 'pending' && (
+                  <div className="mt-3 rounded-2xl bg-white/60 p-3">
+                    <p className="text-[11px] font-semibold text-ink">Why did we suggest this?</p>
+                    {p.reason && <p className="mt-1 text-[11px] leading-relaxed text-ink-soft">• {p.reason}</p>}
+                    <div className="mt-2.5 flex gap-2">
+                      <GlassButton className="!py-1.5 !text-[11px] !bg-gradient-to-r !from-emerald-400 !to-emerald-300 !text-white !shadow-glow" onClick={() => confirmPreference(p.id)}>
+                        ✓ Confirm preference
+                      </GlassButton>
+                      <GlassButton variant="ghost" className="!py-1.5 !text-[11px]" onClick={() => removePreference(p.id)}>
+                        ✕ Not my preference
+                      </GlassButton>
+                    </div>
+                  </div>
+                )}
+              </motion.div>
             ))}
           </div>
         </>

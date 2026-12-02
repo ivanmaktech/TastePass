@@ -4,7 +4,7 @@ import type { MarketplaceId, Product } from '../types'
 import { matchProduct } from '../features/product-matching/engine'
 import { getProducts } from '../services/store'
 import { useTastePass } from '../store/TastePassContext'
-import { ProductCard, MatchScoreRing } from '../components/shopping/ProductCard'
+import { ProductCard } from '../components/shopping/ProductCard'
 import { ProductDetailModal } from '../components/shopping/ProductDetailModal'
 import { Badge, GlassButton, GlassPanel } from '../components/ui/Glass'
 
@@ -42,39 +42,31 @@ export function MarketplaceWorld({ highlight = null }: { highlight?: string | nu
     })
   }
 
-  const recs = useMemo(() => {
-    if (sorted.length === 0) return null
-    const scored = sorted.map((p) => ({ p, r: matchProduct(p, confirmed) }))
-    const bestMatch = scored[0]
-    const bestValue = [...scored].sort((a, b) => b.r.score / Math.max(b.p.price, 1) - a.r.score / Math.max(a.p.price, 1))[0]
-    return { bestMatch, bestValue }
-  }, [sorted, confirmed])
-
   const tabs: { id: Tab; label: string }[] = [
     { id: 'aurora', label: '✨ Aurora Market' },
     { id: 'nova', label: '🛰️ Nova Bazaar' },
     { id: 'all', label: 'All products' },
   ]
 
-  return (
-    <div className="px-4 pb-24 pt-6">
-      <div className="mb-6 text-center">
-        <span className="text-5xl animate-float inline-block">🏬</span>
-        <h1 className="mt-2 font-display text-3xl font-bold text-ink">Marketplace Realm</h1>
-        <p className="mt-1 text-sm text-ink-soft">
-          Two storefronts, one Shopping DNA — scores update everywhere when your preferences change.
-        </p>
-      </div>
+  const [query, setQuery] = useState('')
+  const visible = useMemo(() => {
+    if (!query.trim()) return sorted
+    const q = query.toLowerCase()
+    return sorted.filter((p) => p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q))
+  }, [sorted, query])
 
-      <div className="mb-6 flex flex-wrap justify-center gap-2">
+  return (
+    <div>
+      {/* storefront tabs */}
+      <div className="mb-3 flex flex-wrap gap-1.5">
         {tabs.map((t) => (
           <button
             key={t.id}
             onClick={() => setTab(t.id)}
-            className={`rounded-full px-5 py-2 text-sm font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-500 ${
+            className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400 ${
               tab === t.id
-                ? 'bg-gradient-to-r from-lavender-500 to-lavender-400 text-white shadow-glow'
-                : 'border border-lavender-200 bg-white/60 text-ink-soft hover:bg-white/90'
+                ? 'bg-gradient-to-r from-amber-300 to-pastel-pink text-white shadow-glow'
+                : 'border border-white/60 bg-white/50 text-ink-soft hover:bg-white/80'
             }`}
           >
             {t.label}
@@ -82,48 +74,50 @@ export function MarketplaceWorld({ highlight = null }: { highlight?: string | nu
         ))}
       </div>
 
-      {recs && confirmed.length > 0 && (
-        <div className="mb-8 grid gap-3 grid-cols-1">
-          <GlassPanel className="flex items-center gap-4 p-4">
-            <span className="text-3xl">🏆</span>
-            <div className="flex-1">
-              <p className="text-xs font-semibold uppercase tracking-wide text-lavender-500">Best Match</p>
-              <p className="font-medium text-ink">{recs.bestMatch.p.name}</p>
-            </div>
-            <MatchScoreRing score={recs.bestMatch.r.score} size={44} />
-          </GlassPanel>
-          <GlassPanel className="flex items-center gap-4 p-4">
-            <span className="text-3xl">💡</span>
-            <div className="flex-1">
-              <p className="text-xs font-semibold uppercase tracking-wide text-lavender-500">Best Value</p>
-              <p className="font-medium text-ink">{recs.bestValue.p.name} · ${recs.bestValue.p.price}</p>
-            </div>
-            <MatchScoreRing score={recs.bestValue.r.score} size={44} />
-          </GlassPanel>
-        </div>
-      )}
+      {/* search */}
+      <div className="relative mb-3">
+        <input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search products…"
+          aria-label="Search products"
+          className="w-full rounded-2xl border border-white/60 bg-white/60 px-4 py-2.5 pl-9 text-sm text-ink placeholder:text-ink-faint shadow-glass backdrop-blur-xl focus:border-lavender-300 focus:outline-none focus:ring-2 focus:ring-lavender-300/60"
+        />
+        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-ink-faint">🔍</span>
+      </div>
+
+      <p className="mb-3 px-1 text-[11px] font-semibold uppercase tracking-wider text-ink-faint">
+        {visible.length} product{visible.length === 1 ? '' : 's'} matching your taste
+      </p>
 
       {confirmed.length === 0 && (
-        <GlassPanel className="mb-6 border-amber-200 bg-amber-50/60 p-4 text-sm text-ink-soft">
-          ⚡ Your Shopping DNA is empty, so match scores are 0%. Visit the <strong>DNA Sanctuary</strong> or the onboarding quiz to personalise your scores.
+        <GlassPanel className="mb-3 border-amber-200/60 bg-amber-50/50 p-3.5 text-xs text-ink-soft">
+          ⚡ Your Shopping DNA is empty, so scores are 0%. Take the quiz or visit the DNA Sanctuary to personalise matches.
         </GlassPanel>
       )}
 
       {compare.length > 0 && (
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-lavender-200 bg-white/70 px-4 py-3">
-          <p className="min-w-0 flex-1 break-words text-xs text-ink-soft">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/60 bg-white/50 px-3.5 py-2.5 shadow-glass backdrop-blur-xl">
+          <p className="min-w-0 flex-1 break-words text-[11px] text-ink-soft">
             Comparing: <strong className="text-ink">{compare.map((p) => p.name).join(' vs ')}</strong>
           </p>
-          <div className="flex gap-2">
-            <GlassButton className="!py-1.5 !text-xs" onClick={() => setShowCompare(true)}>Compare ⚖️</GlassButton>
-            <GlassButton variant="ghost" className="!py-1.5 !text-xs" onClick={() => setCompare([])}>Clear</GlassButton>
+          <div className="flex gap-1.5">
+            <GlassButton className="!py-1 !text-[11px]" onClick={() => setShowCompare(true)}>Compare ⚖️</GlassButton>
+            <GlassButton variant="ghost" className="!py-1 !text-[11px]" onClick={() => setCompare([])}>Clear</GlassButton>
           </div>
         </div>
       )}
 
-      <div className="grid gap-4 grid-cols-1">
-        {sorted.map((p) => (
-          <ProductCard key={p.id} product={p} onSelect={setSelected} comparable onCompare={toggleCompare} />
+      <div className="grid gap-3 grid-cols-1">
+        {visible.map((p, i) => (
+          <div key={p.id} className="relative">
+            {confirmed.length > 0 && i === 0 && query === '' && tab !== 'all' && (
+              <span className="absolute -top-2 left-3 z-10 rounded-full bg-gradient-to-r from-amber-300 to-pastel-pink px-2.5 py-0.5 text-[10px] font-bold text-white shadow-glow">
+                BEST MATCH
+              </span>
+            )}
+            <ProductCard product={p} onSelect={setSelected} comparable onCompare={toggleCompare} />
+          </div>
         ))}
       </div>
 
