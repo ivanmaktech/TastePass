@@ -67,13 +67,13 @@ export function UniverseShell({
               <button
                 key={w.id}
                 onClick={() => onNavigate(w.id)}
-                className={`flex items-center gap-2.5 rounded-xl px-5 py-3 text-base font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400 ${
+                className={`flex items-center gap-3 rounded-xl px-6 py-3.5 text-lg font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400 ${
                   w.id === active
                     ? `bg-gradient-to-r ${a.ring} text-white shadow-glow`
                     : 'text-ink-soft hover:bg-white/60'
                 }`}
               >
-                <span aria-hidden className="text-lg">{w.icon}</span>
+                <span aria-hidden className="text-xl">{w.icon}</span>
                 <span>{a.label}</span>
               </button>
             )
@@ -111,7 +111,7 @@ export function UniverseShell({
           >
             <DnaRing value={completeness} />
             <div className="leading-tight text-left">
-              <p className="text-base font-semibold text-ink">Shopping DNA</p>
+              <p className="text-lg font-semibold text-ink">Shopping DNA</p>
               <p className="text-sm text-ink-soft">
                 {completeness}% complete{pendingCount > 0 ? ` · ${pendingCount} to review` : ''}
               </p>
@@ -123,7 +123,7 @@ export function UniverseShell({
 
       {/* ---------- functional glass sidebar (layer 3) ---------- */}
       <aside
-        className={`absolute bottom-4 right-4 top-20 z-20 flex w-[420px] md:w-[460px] max-w-[92vw] flex-col overflow-hidden rounded-3xl border border-white/50 bg-white/55 shadow-glass-lg backdrop-blur-sm transition-all duration-300 ${
+        className={`absolute bottom-4 right-4 top-20 z-20 flex w-[480px] md:w-[540px] max-w-[94vw] flex-col overflow-hidden rounded-3xl border border-white/50 bg-white/55 shadow-glass-lg backdrop-blur-sm transition-all duration-300 ${
           islandMode ? 'translate-x-0 opacity-100' : 'pointer-events-none translate-x-[110%] opacity-0'
         }`}
         aria-hidden={!islandMode}
