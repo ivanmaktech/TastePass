@@ -158,7 +158,8 @@ export function UniverseShell({
         )}
       </aside>
 
-      <TasteBuddyWidget />
+      {/* TasteBuddy chat widget — mounted only on Home Island */}
+      {active === 'home' && <TasteBuddyWidget />}
 
       {/* mobile island nav (bottom) */}
       {active === 'home' && (
