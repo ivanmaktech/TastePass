@@ -52,9 +52,9 @@ export function UniverseShell({
       <header className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-between px-6 py-5">
         {/* logo */}
         <div className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-white/50 bg-white/45 px-5 py-3 shadow-glass backdrop-blur-sm">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-lavender-400 to-pastel-pink text-2xl shadow-glow">🧬</span>
+          <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-lavender-400 to-pastel-pink text-3xl shadow-glow">🧬</span>
           <div className="leading-tight">
-            <p className="font-display text-lg font-bold text-ink">TastePass</p>
+            <p className="font-display text-xl font-bold text-ink">TastePass</p>
             <p className="text-sm font-medium tracking-wide text-ink-soft">Your World. Your Taste.</p>
           </div>
         </div>
@@ -67,13 +67,13 @@ export function UniverseShell({
               <button
                 key={w.id}
                 onClick={() => onNavigate(w.id)}
-                className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400 ${
+                className={`flex items-center gap-2.5 rounded-xl px-5 py-3 text-base font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400 ${
                   w.id === active
                     ? `bg-gradient-to-r ${a.ring} text-white shadow-glow`
                     : 'text-ink-soft hover:bg-white/60'
                 }`}
               >
-                <span aria-hidden>{w.icon}</span>
+                <span aria-hidden className="text-lg">{w.icon}</span>
                 <span>{a.label}</span>
               </button>
             )
@@ -91,7 +91,7 @@ export function UniverseShell({
           </button>
           <button
             aria-label="Profile"
-            className="flex h-12 items-center gap-2.5 rounded-2xl border border-white/50 bg-white/45 px-4 shadow-glass backdrop-blur-sm transition hover:bg-white/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400"
+            className="flex h-13 items-center gap-3 rounded-2xl border border-white/50 bg-white/45 px-5 shadow-glass backdrop-blur-sm transition hover:bg-white/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400"
           >
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-pastel-turquoise to-sky-300 text-sm font-bold text-white">
               {(profile.name?.[0] ?? 'E').toUpperCase()}
@@ -111,8 +111,8 @@ export function UniverseShell({
           >
             <DnaRing value={completeness} />
             <div className="leading-tight text-left">
-              <p className="text-sm font-semibold text-ink">Shopping DNA</p>
-              <p className="text-xs text-ink-soft">
+              <p className="text-base font-semibold text-ink">Shopping DNA</p>
+              <p className="text-sm text-ink-soft">
                 {completeness}% complete{pendingCount > 0 ? ` · ${pendingCount} to review` : ''}
               </p>
             </div>
@@ -133,19 +133,19 @@ export function UniverseShell({
             {/* island header */}
             <div className="flex items-start justify-between gap-3 border-b border-white/50 px-6 pb-4 pt-5">
               <div className="min-w-0">
-                <p className={`text-xs font-bold uppercase tracking-[0.25em] ${accent.text}`}>
+                <p className={`text-sm font-bold uppercase tracking-[0.25em] ${accent.text}`}>
                   {worlds.find((w) => w.id === active)?.description}
                 </p>
-                <h2 className="mt-1 truncate font-display text-3xl font-bold text-ink">
+                <h2 className="mt-1 truncate font-display text-4xl font-bold text-ink">
                   {worlds.find((w) => w.id === active)?.name}
                 </h2>
-                <p className="mt-1 flex items-center gap-2 text-sm font-medium text-ink-soft">
+                <p className="mt-1.5 flex items-center gap-2 text-base font-medium text-ink-soft">
                   {landmark ? (
-                    <span className="rounded-full bg-lavender-100/80 px-2.5 py-1 text-xs font-semibold text-lavender-600">
+                    <span className="rounded-full bg-lavender-100/80 px-3 py-1.5 text-sm font-semibold text-lavender-600">
                       ✦ {landmark.id.replace(/^(dna|mkt|gdn|obs)-/, '').replace(/-/g, ' ')}
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100/80 px-2.5 py-1 text-xs font-semibold text-emerald-600">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100/80 px-3 py-1.5 text-sm font-semibold text-emerald-600">
                       ● DNA connected
                     </span>
                   )}
@@ -155,7 +155,7 @@ export function UniverseShell({
               <button
                 onClick={onClosePanel}
                 aria-label="Close island panel"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/60 bg-white/60 text-xl text-ink-soft transition hover:bg-white hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400"
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/60 bg-white/60 text-2xl text-ink-soft transition hover:bg-white hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400"
               >
                 ✕
               </button>
@@ -194,7 +194,7 @@ export function UniverseShell({
 }
 
 /** Circular DNA completion ring. */
-function DnaRing({ value, size = 56 }: { value: number; size?: number }) {
+function DnaRing({ value, size = 64 }: { value: number; size?: number }) {
   const r = (size - 6) / 2
   const circ = 2 * Math.PI * r
   return (

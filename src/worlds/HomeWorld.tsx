@@ -31,7 +31,7 @@ export function HomeWorld() {
         <h1 className="mt-3 font-display text-4xl font-bold text-ink">
           Welcome back{profile.personalityLabel ? `, ${profile.personalityLabel}` : ''}!
         </h1>
-        <p className="mx-auto mt-2 max-w-md text-sm text-ink-soft">
+        <p className="mx-auto mt-2 max-w-md text-[15px] text-ink-soft">
           🤖 TasteBuddy here! {confirmed.length > 0
             ? `I'm keeping your ${confirmed.length} preference${confirmed.length === 1 ? '' : 's'} in sync across both marketplaces.`
             : 'Let\'s build your Shopping DNA so I can personalise everything for you.'}
@@ -42,7 +42,7 @@ export function HomeWorld() {
         <GlassPanel className="p-5">
           <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">Shopping DNA</p>
           <p className="mt-1 font-display text-3xl font-bold text-lavender-600">{preferences.length}</p>
-          <p className="text-sm text-ink-soft">preferences stored</p>
+          <p className="text-[15px] text-ink-soft">preferences stored</p>
           <div className="mt-3">
             <Link to="/dna"><GlassButton variant="ghost" className="!py-1.5 !text-xs">Manage 💎</GlassButton></Link>
           </div>
@@ -54,20 +54,20 @@ export function HomeWorld() {
               <p className="mt-1 line-clamp-1 font-medium text-ink">{topPick.p.name}</p>
               <div className="mt-2 flex items-center gap-3">
                 <MatchScoreRing score={topPick.score} size={44} />
-                <span className="text-sm text-ink-soft">${topPick.p.price}</span>
+                <span className="text-[15px] text-ink-soft">${topPick.p.price}</span>
               </div>
               <div className="mt-2">
                 <Link to="/marketplace"><GlassButton variant="ghost" className="!py-1.5 !text-xs">View 🏬</GlassButton></Link>
               </div>
             </>
           ) : (
-            <p className="mt-2 text-sm text-ink-soft">Complete your DNA quiz to unlock personalised picks.</p>
+            <p className="mt-2 text-[15px] text-ink-soft">Complete your DNA quiz to unlock personalised picks.</p>
           )}
         </GlassPanel>
         <GlassPanel className="p-5">
           <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">Profile</p>
           <p className="mt-1 font-display text-3xl font-bold text-lavender-600">{Math.min(100, Math.round((confirmed.length / 8) * 100))}%</p>
-          <p className="text-sm text-ink-soft">complete {onboarded ? '' : '· quiz pending'}</p>
+          <p className="text-[15px] text-ink-soft">complete {onboarded ? '' : '· quiz pending'}</p>
           {!onboarded && (
             <div className="mt-3">
               <GlassButton className="!py-1.5 !text-xs" onClick={() => navigate('/onboarding')}>Take the quiz ✨</GlassButton>
@@ -86,7 +86,7 @@ export function HomeWorld() {
               </div>
               <div>
                 <p className="font-display font-semibold text-ink">{portal.name}</p>
-                <p className="text-sm text-ink-soft">{portal.desc}</p>
+                <p className="text-[15px] text-ink-soft">{portal.desc}</p>
               </div>
               <span className="ml-auto text-lavender-400">→</span>
             </GlassPanel>

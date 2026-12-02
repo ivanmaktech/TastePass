@@ -33,8 +33,8 @@ export function DiscoveryWorld({ highlight = null }: { highlight?: string | null
       {learned.length === 0 ? (
         <GlassPanel className="p-8 text-center">
           <span className="text-4xl">🌱</span>
-          <p className="mt-3 text-sm font-medium text-ink">Your preferences are growing</p>
-          <p className="mt-2 text-sm text-ink-soft">
+          <p className="mt-3 text-base font-medium text-ink">Your preferences are growing</p>
+          <p className="mt-2 text-[15px] text-ink-soft">
             Give TasteBuddy feedback on products — "too bulky", "wrong colour", "I like this" —
             and flowers will bloom for each learned preference.
           </p>
@@ -52,7 +52,7 @@ export function DiscoveryWorld({ highlight = null }: { highlight?: string | null
                 layout
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="rounded-3xl border border-white/60 bg-gradient-to-br from-white/70 to-emerald-50/60 p-4 shadow-glass backdrop-blur-sm"
+                className="rounded-3xl border border-white/60 bg-gradient-to-br from-white/70 to-emerald-50/60 p-5 shadow-glass backdrop-blur-sm"
               >
                 <button
                   onClick={() => setSelected(p)}
@@ -62,8 +62,8 @@ export function DiscoveryWorld({ highlight = null }: { highlight?: string | null
                     {visuals[i % visuals.length]}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold text-ink">{p.label}</span>
-                    <span className="mt-0.5 block text-sm text-ink-soft">
+                    <span className="block truncate text-base font-semibold text-ink">{p.label}</span>
+                    <span className="mt-0.5 block text-[15px] text-ink-soft">
                       {p.status === 'pending' ? '⏳ Awaiting confirmation' : `💎 Confirmed · ${Math.round(p.confidence * 100)}% confidence`}
                     </span>
                   </span>
@@ -73,7 +73,7 @@ export function DiscoveryWorld({ highlight = null }: { highlight?: string | null
                 {/* evidence + confirm/reject inline for pending */}
                 {p.status === 'pending' && (
                   <div className="mt-3 rounded-2xl bg-white/60 p-3">
-                    <p className="text-sm font-semibold text-ink">Why did we suggest this?</p>
+                    <p className="text-base font-semibold text-ink">Why did we suggest this?</p>
                     {p.reason && <p className="mt-1 text-xs leading-relaxed text-ink-soft">• {p.reason}</p>}
                     <div className="mt-2.5 flex gap-2">
                       <GlassButton className="!py-1.5 !text-xs !bg-gradient-to-r !from-emerald-400 !to-emerald-300 !text-white !shadow-glow" onClick={() => confirmPreference(p.id)}>

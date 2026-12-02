@@ -48,7 +48,7 @@ export function ObservatoryWorld({ highlight = null }: { highlight?: string | nu
         <GlassPanel className={"p-6 transition-all " + (highlightedIdx === 0 ? " ring-2 ring-lavender-400 shadow-glow" : "")}>
           <h3 className="font-display text-lg font-semibold text-ink">🧬 Your Shopping DNA snapshot</h3>
           {confirmed.length === 0 ? (
-            <p className="mt-3 text-sm text-ink-soft">No confirmed preferences yet.</p>
+            <p className="mt-3 text-[15px] text-ink-soft">No confirmed preferences yet.</p>
           ) : (
             <div className="mt-3 space-y-2 text-sm">
               {style && <p className="text-ink-soft">Preferred style: <strong className="text-ink">{style}</strong></p>}
@@ -64,7 +64,7 @@ export function ObservatoryWorld({ highlight = null }: { highlight?: string | nu
         <GlassPanel className={"p-6 transition-all " + (highlightedIdx === 1 ? " ring-2 ring-lavender-400 shadow-glow" : "")}>
           <h3 className="font-display text-lg font-semibold text-ink">💜 Saved products</h3>
           {saved.length === 0 ? (
-            <p className="mt-3 text-sm text-ink-soft">Nothing saved yet. Tap 🤍 on a product card to save it.</p>
+            <p className="mt-3 text-[15px] text-ink-soft">Nothing saved yet. Tap 🤍 on a product card to save it.</p>
           ) : (
             <ul className="mt-3 space-y-2 text-sm">
               {saved.map((p) => (
@@ -92,13 +92,13 @@ export function ObservatoryWorld({ highlight = null }: { highlight?: string | nu
         <GlassPanel className={"p-6 transition-all " + (highlightedIdx === 3 ? " ring-2 ring-lavender-400 shadow-glow" : "")}>
           <h3 className="font-display text-lg font-semibold text-ink">📊 Recent activity</h3>
           {recent.length === 0 ? (
-            <p className="mt-3 text-sm text-ink-soft">No activity recorded yet.</p>
+            <p className="mt-3 text-[15px] text-ink-soft">No activity recorded yet.</p>
           ) : (
             <ul className="mt-3 space-y-2 text-sm">
               {recent.map((e) => (
                 <li key={e.id} className="flex items-center justify-between gap-2">
                   <span className="text-ink-soft">{e.label}</span>
-                  <span className="text-sm text-ink-faint">{new Date(e.timestamp).toLocaleTimeString()}</span>
+                  <span className="text-[15px] text-ink-faint">{new Date(e.timestamp).toLocaleTimeString()}</span>
                 </li>
               ))}
             </ul>
