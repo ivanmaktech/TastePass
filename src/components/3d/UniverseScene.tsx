@@ -471,8 +471,9 @@ function HomeIslandContent({
         <TowerBlock position={[1, 0, 0.3]} height={0.9} wall="#f2ede0" roof={DIORAMA.roofOrange} />
         <RoundTree position={[0.2, 0, 1]} scale={0.75} />
       </group>
-      <TasteBuddy3D position={[0.9, 1.1, 1.4]} scale={0.55} />
-      <Label position={[0.9, 2, 1.4]} text="🤖 TasteBuddy" small />
+      {/* TasteBuddy stands at the island's heart, where the roads meet */}
+      <TasteBuddy3D position={[0, 0.95, 0]} scale={0.85} />
+      <Label position={[0, 2.1, 0]} text="🤖 TasteBuddy" small />
     </group>
   )
 }
@@ -578,9 +579,6 @@ function DNAIslandContent({
       <Billboard position={[1.8, 0.83, 3]} rotationY={-0.6} color="#b79bef" />
       <Parcels position={[-3.6, 0.83, 0.8]} count={3} seed={9} />
 
-      {/* TasteBuddy greeting visitors by the showroom */}
-      <TasteBuddy3D position={[-1.2, 0.85, 0.8]} scale={0.5} />
-
       {/* greenery + people */}
       {scatter.map((p, i) => (
         <group key={i} position={[p.x, 0.83, p.z]}>
@@ -651,9 +649,6 @@ function MarketplaceIslandContent({ onLandmark }: { onLandmark: (id: string) => 
           <PublicBuilding position={[0, 0, 0]} wall="#f2dc9e" roof={DIORAMA.roofOrange} rotationY={-0.4} />
         </group>
       </Clickable>
-
-      {/* TasteBuddy shopping */}
-      <TasteBuddy3D position={[1.2, 0.85, 0.8]} scale={0.5} />
 
       {/* logistics corner: warehouse + containers + parked trucks */}
       <Warehouse position={[-3.4, 0.83, -3]} scale={0.95} wall="#dce2e8" rotationY={0.2} />
@@ -766,9 +761,6 @@ function GardenIslandContent({
         <Gazebo position={[0.4, 0.83, 2.6]} scale={0.55} />
       </Clickable>
 
-      {/* TasteBuddy tending the garden */}
-      <TasteBuddy3D position={[1.4, 0.85, 0.6]} scale={0.5} />
-
       {/* dense forest scatter */}
       {scatter.map((p, i) => (
         <group key={i} position={[p.x, 0.83, p.z]}>
@@ -864,9 +856,6 @@ function ObservatoryIslandContent({
       <DataCenter position={[-3.6, 0.83, 3.4]} scale={0.9} rotationY={0.4} />
       <RadarTower position={[3.8, 0.83, 3.4]} scale={0.85} />
       <BroadcastTower position={[-4.6, 0.83, -2.6]} scale={0.9} />
-
-      {/* TasteBuddy stargazing */}
-      <TasteBuddy3D position={[1.2, 0.85, -1.4]} scale={0.5} />
 
       {/* lighthouse on the edge + planets */}
       <RefLighthouse position={[4.4, 0.3, 3]} scale={0.8} />
