@@ -241,12 +241,12 @@ function HomeIslandContent({
   confirmedCount: number
 }) {
   const dests = worlds.filter((w) => w.id !== 'home')
-  const scatter = useScatter(150, 8.2, 7)
+  const scatter = useScatter(190, 8.4, 7)
   return (
     <group>
       {/* main terrain — enlarged city footprint */}
       <group scale={2.4}>
-        <HexSlab position={[0, 0, 0]} radius={5} height={0.9} />
+        <HexSlab position={[0, 0, 0]} radius={5} height={0.9} color='#cdd4c2' cliff='#b8bfa8' />
       </group>
       {/* beaches ring */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.12, 0]}>
@@ -456,19 +456,39 @@ function HomeIslandContent({
         <TinyPerson position={[0.3, 0, 0.2]} color={DIORAMA.people[0]} />
       </group>
 
-      {/* scattered ground-level shops, stalls and people — a busy city */}
+      {/* wall-to-wall city — buildings everywhere, no bare grass */}
       {scatter.map((p, i) => (
         <group key={i} position={[p.x, 0.93, p.z]} rotation={[0, p.rot, 0]}>
-          {p.c < 0.3 ? (
-            <StreetShop position={[0, 0, 0]} color={['#f0975a', '#77c97a', '#8b6fc9', '#5b9bd5', '#f2b8c6'][i % 5]} />
-          ) : p.c < 0.45 ? (
+          {p.c < 0.32 ? (
+            <TowerBlock
+              position={[0, 0, 0]}
+              height={0.7 + p.c * 3.5}
+              wall={['#eef0f4', '#f2ede0', '#f7f1e3'][i % 3]}
+              roof={[DIORAMA.roofRed, DIORAMA.roofOrange, DIORAMA.roofTerracotta][i % 3]}
+            />
+          ) : p.c < 0.52 ? (
+            <StreetShop position={[0, 0, 0]} color={['#f0975a', '#77c97a', '#8b6fc9', '#5b9bd5', '#f2b8c6', '#f5c542'][i % 6]} />
+          ) : p.c < 0.62 ? (
+            <TinyHouse
+              position={[0, 0, 0]}
+              rotationY={p.rot}
+              roof={[DIORAMA.roofRed, DIORAMA.roofOrange, DIORAMA.roofTerracotta][i % 3]}
+              wall={[DIORAMA.wallCream, DIORAMA.wallPink, DIORAMA.wallBlue, DIORAMA.wallYellow][i % 4]}
+            />
+          ) : p.c < 0.72 ? (
+            <PublicBuilding
+              position={[0, 0, 0]}
+              scale={0.6 + p.c * 0.5}
+              wall={[DIORAMA.wallCream, DIORAMA.wallPink, DIORAMA.wallBlue, DIORAMA.wallYellow][i % 4]}
+              roof={[DIORAMA.roofRed, DIORAMA.roofOrange, '#5b6b8a', '#77c97a'][i % 4]}
+              rotationY={p.rot}
+            />
+          ) : p.c < 0.78 ? (
             <TinyPerson position={[0, 0, 0]} color={DIORAMA.people[i % 6]} />
-          ) : p.c < 0.6 ? (
+          ) : p.c < 0.84 ? (
             <Bench position={[0, 0, 0]} rotationY={p.rot} />
-          ) : p.c < 0.75 ? (
-            <Pine position={[0, 0, 0]} scale={0.9 + p.c * 0.6} />
           ) : (
-            <RoundTree position={[0, 0, 0]} scale={0.8 + p.c * 0.5} />
+            <RoundTree position={[0, 0, 0]} scale={0.7 + p.c * 0.4} />
           )}
         </group>
       ))}
