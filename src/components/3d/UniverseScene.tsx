@@ -211,7 +211,7 @@ import {
   TechTunnel,
   SatelliteIsland,
 } from './Diorama'
-import { PalmTree, PetronasTowers, Menara118 } from './MalaysiaLandmarks'
+import { PalmTree, PetronasTowers, Menara118, Exchange106, TinyCar, KLTower } from './MalaysiaLandmarks'
 import {
   DepartmentStore,
   Warehouse,
@@ -241,7 +241,7 @@ function HomeIslandContent({
   confirmedCount: number
 }) {
   const dests = worlds.filter((w) => w.id !== 'home')
-  const scatter = useScatter(70, 6.6, 7)
+  const scatter = useScatter(110, 6.6, 7)
   return (
     <group>
       {/* main terrain */}
@@ -254,9 +254,22 @@ function HomeIslandContent({
         <meshStandardMaterial color={DIORAMA.sand} />
       </mesh>
 
-      {/* road cross through the city */}
-      <Road position={[0, 0.93, 0]} length={13} width={0.7} />
-      <Road position={[0, 0.93, 0]} length={13} width={0.7} rotationY={Math.PI / 2} />
+      {/* KL road grid — many criss-crossing streets */}
+      <Road position={[0, 0.93, 0]} length={13.5} width={0.7} />
+      <Road position={[0, 0.93, 0]} length={13.5} width={0.7} rotationY={Math.PI / 2} />
+      <Road position={[0, 0.93, -4.4]} length={13.5} width={0.5} rotationY={Math.PI / 2} />
+      <Road position={[0, 0.93, 4.4]} length={13.5} width={0.5} rotationY={Math.PI / 2} />
+      <Road position={[-4.4, 0.93, 0]} length={13.5} width={0.5} />
+      <Road position={[4.4, 0.93, 0]} length={13.5} width={0.5} />
+      <Road position={[-2.2, 0.93, 2.2]} length={9} width={0.4} rotationY={Math.PI / 2} />
+      <Road position={[2.2, 0.93, -2.2]} length={9} width={0.4} />
+      {/* traffic on the main avenues */}
+      <TinyCar position={[-2.5, 0.95, 0.1]} color="#e2604f" rotationY={Math.PI} />
+      <TinyCar position={[1.8, 0.95, -0.12]} color="#5b9bd5" />
+      <TinyCar position={[0.1, 0.95, 2.8]} color="#f5c542" rotationY={Math.PI / 2} />
+      <TinyCar position={[-0.12, 0.95, -3.4]} color="#77c97a" rotationY={-Math.PI / 2} />
+      <TinyCar position={[4.4, 0.95, 1.6]} color="#8b6fc9" rotationY={Math.PI / 2} />
+      <TinyCar position={[-4.4, 0.95, -1.8]} color="#f2b8c6" rotationY={-Math.PI / 2} />
 
       {/* KLCC — Petronas Twin Towers, the island's centerpiece */}
       <group position={[-1.6, 0.93, -2.6]}>
@@ -413,6 +426,52 @@ function HomeIslandContent({
       {/* delivery drones circling above */}
       <DeliveryDrone position={[-1.5, 4.5, 1.5]} scale={1.2} />
       <DeliveryDrone position={[2.5, 5, -1]} scale={0.9} />
+
+      {/* TRX — Exchange 106 with golden crown */}
+      <group position={[-5.2, 0.93, 3.4]}>
+        <Exchange106 position={[0, 0, 0]} scale={0.85} />
+        <TinyCar position={[1.4, 0, 0.5]} color="#f5c542" rotationY={Math.PI / 2} />
+      </group>
+
+      {/* KL Tower on its forested hill */}
+      <group position={[5.6, 0.93, 3.2]}>
+        <mesh castShadow receiveShadow position={[0, 0.15, 0]}>
+          <sphereGeometry args={[0.95, 9, 7]} />
+          <meshStandardMaterial color={DIORAMA.grass} flatShading />
+        </mesh>
+        <KLTower position={[0, 0.4, 0]} scale={0.7} />
+        <Pine position={[0.8, 0.35, 0.7]} scale={0.6} />
+        <Pine position={[-0.85, 0.35, 0.6]} scale={0.55} />
+      </group>
+
+      {/* dense mid-rise city blocks filling the grid */}
+      <group position={[-3.4, 0.93, 1.2]}>
+        <TowerBlock position={[0, 0, 0]} height={1.4} wall="#eef0f4" roof={DIORAMA.roofOrange} />
+        <TowerBlock position={[0.75, 0, 0.35]} height={1.1} wall="#f2ede0" roof={DIORAMA.roofTerracotta} />
+        <TowerBlock position={[-0.75, 0, 0.4]} height={0.9} wall="#f7f1e3" roof={DIORAMA.roofRed} />
+        <TinyPerson position={[0.2, 0, 0.9]} color={DIORAMA.people[5]} />
+      </group>
+      <group position={[3.4, 0.93, 1.4]}>
+        <TowerBlock position={[0, 0, 0]} height={1.2} wall="#f2ede0" roof={DIORAMA.roofRed} />
+        <PublicBuilding position={[0.9, 0, 0.5]} scale={0.65} wall={DIORAMA.wallBlue} roof={DIORAMA.roofOrange} rotationY={0.4} />
+        <TowerBlock position={[-0.9, 0, 0.4]} height={0.85} wall="#eef0f4" roof={DIORAMA.roofTerracotta} />
+        <TinyPerson position={[0.1, 0, 1]} color={DIORAMA.people[1]} />
+      </group>
+      <group position={[1.2, 0.93, 3.6]}>
+        <PublicBuilding position={[0, 0, 0]} scale={0.7} wall={DIORAMA.wallPink} roof={DIORAMA.roofTerracotta} rotationY={-0.3} />
+        <TowerBlock position={[1, 0, 0.4]} height={1} wall="#f7f1e3" roof={DIORAMA.roofOrange} />
+        <Bench position={[-0.9, 0, 0.5]} rotationY={1} />
+        <TinyPerson position={[0.4, 0, 0.7]} color={DIORAMA.people[3]} />
+      </group>
+      <group position={[-5, 0.93, -4.2]}>
+        <TowerBlock position={[0, 0, 0]} height={1.6} wall="#eef0f4" roof={DIORAMA.roofRed} />
+        <TowerBlock position={[0.85, 0, 0.4]} height={1.2} wall="#f2ede0" roof={DIORAMA.roofOrange} />
+        <TinyCar position={[-0.9, 0, 0.9]} color="#5b9bd5" rotationY={0.8} />
+      </group>
+      <group position={[5, 0.93, -4.4]}>
+        <TowerBlock position={[0, 0, 0]} height={1.5} wall="#f2ede0" roof={DIORAMA.roofTerracotta} />
+        <PublicBuilding position={[-0.95, 0, 0.5]} scale={0.6} wall={DIORAMA.wallYellow} roof={DIORAMA.roofRed} rotationY={-0.4} />
+      </group>
 
       {/* rim quarter: mixed houses + shops */}
       <group position={[5.4, 0.93, -4.4]}>

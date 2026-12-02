@@ -457,3 +457,74 @@ export function Menara118({
     </group>
   )
 }
+
+/** TRX / Exchange 106: very tall tapered tower with wide distinctive crown. */
+export function Exchange106({
+  position,
+  scale = 1,
+}: {
+  position: [number, number, number]
+  scale?: number
+}) {
+  const crown = useRef<THREE.Mesh>(null)
+  useFrame((state) => {
+    if (crown.current) {
+      const mat = crown.current.material as THREE.MeshStandardMaterial
+      mat.emissiveIntensity = 0.6 + Math.sin(state.clock.elapsedTime * 1.8) * 0.3
+    }
+  })
+  return (
+    <group position={position} scale={scale}>
+      {/* slender tapered shaft */}
+      <mesh castShadow receiveShadow position={[0, 2.3, 0]}>
+        <cylinderGeometry args={[0.2, 0.5, 4.6, 6]} />
+        <meshStandardMaterial color="#d5e2f0" metalness={0.4} roughness={0.3} flatShading />
+      </mesh>
+      {/* window strips */}
+      {[0.8, 1.6, 2.4, 3.2].map((y) => (
+        <mesh key={y} position={[0, y, 0]}>
+          <cylinderGeometry args={[0.22 + (0.5 - 0.22) * (1 - y / 4.6), 0.24 + (0.5 - 0.24) * (1 - y / 4.6), 0.09, 6]} />
+          <meshStandardMaterial color="#8fb8d8" transparent opacity={0.7} />
+        </mesh>
+      ))}
+      {/* wide TRX crown — the distinctive top */}
+      <mesh ref={crown} castShadow position={[0, 5.0, 0]}>
+        <cylinderGeometry args={[0.55, 0.22, 0.65, 6]} />
+        <meshStandardMaterial color="#cfe0f5" emissive="#f5c542" emissiveIntensity={0.6} metalness={0.4} roughness={0.3} flatShading />
+      </mesh>
+      <mesh position={[0, 5.45, 0]}>
+        <coneGeometry args={[0.12, 0.35, 6]} />
+        <meshStandardMaterial color="#eef0f4" flatShading />
+      </mesh>
+      {/* podium */}
+      <mesh castShadow receiveShadow position={[0, 0.18, 0]}>
+        <boxGeometry args={[1.3, 0.36, 1.3]} />
+        <meshStandardMaterial color="#e8eef5" flatShading />
+      </mesh>
+    </group>
+  )
+}
+
+/** Tiny car for roads. */
+export function TinyCar({
+  position,
+  color = '#e2604f',
+  rotationY = 0,
+}: {
+  position: [number, number, number]
+  color?: string
+  rotationY?: number
+}) {
+  return (
+    <group position={position} rotation={[0, rotationY, 0]}>
+      <mesh castShadow position={[0, 0.1, 0]}>
+        <boxGeometry args={[0.36, 0.12, 0.18]} />
+        <meshStandardMaterial color={color} flatShading />
+      </mesh>
+      <mesh castShadow position={[-0.03, 0.2, 0]}>
+        <boxGeometry args={[0.18, 0.11, 0.16]} />
+        <meshStandardMaterial color="#cfe4ea" flatShading />
+      </mesh>
+    </group>
+  )
+}
