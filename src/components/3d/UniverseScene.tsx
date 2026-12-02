@@ -543,7 +543,7 @@ function DNAIslandContent({
           </Bobber>
         </group>
       </Clickable>
-      <Pill position={[-30, 5.6, -14.4]} num="01" text="Shopping DNA Core" onClick={() => onLandmark('dna-core')} />
+      <Pill position={[-1, 2.8, -3.2]} num="01" text="Shopping DNA Core" onClick={() => onLandmark('dna-core')} />
 
       {/* Style Pavilion */}
       <Clickable onClick={() => onLandmark('dna-style')}>
@@ -552,7 +552,7 @@ function DNAIslandContent({
           <Pine position={[0.9, 0, 0.7]} scale={0.7} />
         </group>
       </Clickable>
-      <Pill position={[-32.8, 3.4, -12.4]} num="02" text="Style Pavilion" onClick={() => onLandmark('dna-style')} />
+      <Pill position={[-3.2, 0.6, -1.2]} num="02" text="Style Pavilion" onClick={() => onLandmark('dna-style')} />
 
       {/* Colour Garden: flower beds */}
       <Clickable onClick={() => onLandmark('dna-colour')}>
@@ -575,7 +575,7 @@ function DNAIslandContent({
           ))}
         </group>
       </Clickable>
-      <Pill position={[-27.2, 3.4, -12.2]} num="03" text="Colour Garden" onClick={() => onLandmark('dna-colour')} />
+      <Pill position={[1.4, 0.6, -1]} num="03" text="Colour Garden" onClick={() => onLandmark('dna-colour')} />
 
       {/* Budget Tower: tall cream tower with coins */}
       <Clickable onClick={() => onLandmark('dna-budget')}>
@@ -585,7 +585,7 @@ function DNAIslandContent({
           <Coin position={[-0.7, 2, 0.2]} scale={0.5} />
         </group>
       </Clickable>
-      <Pill position={[-32.4, 5, -17.6]} num="04" text="Budget Tower" onClick={() => onLandmark('dna-budget')} />
+      <Pill position={[-2.8, 2.2, -6.4]} num="04" text="Budget Tower" onClick={() => onLandmark('dna-budget')} />
 
       {/* Quality Forge: workshop with chimney */}
       <Clickable onClick={() => onLandmark('dna-quality')}>
@@ -597,7 +597,7 @@ function DNAIslandContent({
           </mesh>
         </group>
       </Clickable>
-      <Pill position={[-27.4, 4.2, -16.4]} num="05" text="Quality Forge" onClick={() => onLandmark('dna-quality')} />
+      <Pill position={[1.4, 1.4, -5.2]} num="05" text="Quality Forge" onClick={() => onLandmark('dna-quality')} />
 
       {/* Functionality Workshop */}
       <Clickable onClick={() => onLandmark('dna-function')}>
@@ -605,7 +605,7 @@ function DNAIslandContent({
           <PublicBuilding position={[0, 0, 0]} scale={0.9} wall={DIORAMA.wallBlue} roof="#5b9bd5" />
         </group>
       </Clickable>
-      <Pill position={[-30, 3.6, -10.6]} num="06" text="Functionality Workshop" onClick={() => onLandmark('dna-function')} />
+      <Pill position={[-1, 0.8, 0.6]} num="06" text="Functionality Workshop" onClick={() => onLandmark('dna-function')} />
 
       {/* preference showroom: glass-front department store */}
       <DepartmentStore position={[3.2, 0.83, -3.4]} scale={0.85} wall="#f2ecfa" accent="#b79bef" rotationY={-0.3} />
@@ -649,7 +649,7 @@ function MarketplaceIslandContent({ onLandmark, savedCount }: { onLandmark: (id:
           <TinyPerson position={[-1, 0, 0.7]} color={DIORAMA.people[0]} />
         </group>
       </Clickable>
-      <Pill position={[30, 4.6, -15.2]} num="01" text="Grand Marketplace" onClick={() => onLandmark('mkt-plaza')} />
+      <Pill position={[2.4, 1.8, -3.6]} num="01" text="Grand Marketplace" onClick={() => onLandmark('mkt-plaza')} />
 
       {/* Shopee Trading Hall: red-roofed bazaar row */}
       <Clickable onClick={() => onLandmark('mkt-shopee')}>
@@ -659,7 +659,7 @@ function MarketplaceIslandContent({ onLandmark, savedCount }: { onLandmark: (id:
           <TinyPerson position={[0, 0, 0.6]} color={DIORAMA.people[4]} />
         </group>
       </Clickable>
-      <Pill position={[27.4, 3.4, -12.4]} num="02" text="Shopee Trading Hall" onClick={() => onLandmark('mkt-shopee')} />
+      <Pill position={[0.6, 0.6, -0.6]} num="02" text="Shopee Trading Hall" onClick={() => onLandmark('mkt-shopee')} />
 
       {/* Lazada Shopping Palace */}
       <Clickable onClick={() => onLandmark('mkt-lazada')}>
@@ -671,19 +671,19 @@ function MarketplaceIslandContent({ onLandmark, savedCount }: { onLandmark: (id:
           </mesh>
         </group>
       </Clickable>
-      <Pill position={[32.7, 4.1, -12.4]} num="03" text="Lazada Shopping Palace" onClick={() => onLandmark('mkt-lazada')} />
+      <Pill position={[4.7, 1.3, -0.6]} num="03" text="Lazada Shopping Palace" onClick={() => onLandmark('mkt-lazada')} />
 
       {/* Match Tower */}
       <Clickable onClick={() => onLandmark('mkt-match')}>
         <TowerBlock position={[0, 0.83, 2.4]} height={2.4} wall="#eef0f4" roof={DIORAMA.roofRed} />
       </Clickable>
-      <Pill position={[30, 5.6, -11.4]} num="04" text="Match Tower" onClick={() => onLandmark('mkt-match')} />
+      <Pill position={[2.4, 2.8, 0.4]} num="04" text="Match Tower" onClick={() => onLandmark('mkt-match')} />
 
       {/* Comparison Hall */}
       <Clickable onClick={() => onLandmark('mkt-compare')}>
         <PublicBuilding position={[-3.2, 0.83, -1.6]} scale={0.85} wall="#f2ede0" roof="#5b9bd5" rotationY={0.4} />
       </Clickable>
-      <Pill position={[26.6, 3.5, -16]} num="05" text="Comparison Hall" onClick={() => onLandmark('mkt-compare')} />
+      <Pill position={[-0.2, 0.7, -4.4]} num="05" text="Comparison Hall" onClick={() => onLandmark('mkt-compare')} />
 
       {/* Favourite Vault */}
       <Clickable onClick={() => onLandmark('mkt-vault')}>
@@ -691,7 +691,7 @@ function MarketplaceIslandContent({ onLandmark, savedCount }: { onLandmark: (id:
           <PublicBuilding position={[0, 0, 0]} wall="#f2dc9e" roof={DIORAMA.roofOrange} rotationY={-0.4} />
         </group>
       </Clickable>
-      <Pill position={[33.4, 3.5, -16]} num="06" text={`Favourite Vault${savedCount ? ` · ${savedCount}` : ''}`} onClick={() => onLandmark('mkt-vault')} />
+      <Pill position={[4.6, 0.7, -4.4]} num="06" text={`Favourite Vault${savedCount ? ` · ${savedCount}` : ''}`} onClick={() => onLandmark('mkt-vault')} />
 
       {/* TasteBuddy shopping */}
       <TasteBuddy3D position={[1.2, 0.85, 0.8]} scale={0.5} />
@@ -714,7 +714,7 @@ function MarketplaceIslandContent({ onLandmark, savedCount }: { onLandmark: (id:
           ))}
         </group>
       </Clickable>
-      <Pill position={[30, 3.3, -10.6]} num="07" text="Product Gallery" onClick={() => onLandmark('mkt-gallery')} />
+      <Pill position={[2.4, 0.5, 1.6]} num="07" text="Product Gallery" onClick={() => onLandmark('mkt-gallery')} />
 
       {scatter.map((p, i) => (
         <group key={i} position={[p.x, 0.83, p.z]}>
@@ -753,7 +753,7 @@ function GardenIslandContent({
           <LearningTree position={[0, 0, 0]} growth={growth * 0.8} />
         </group>
       </Clickable>
-      <Pill position={[-20, 6.6, 15.4]} num="01" text="Learning Tree" onClick={() => onLandmark('gdn-tree')} />
+      <Pill position={[-2, 4, 2]} num="01" text="Learning Tree" onClick={() => onLandmark('gdn-tree')} />
 
       {/* Style Meadow: flower circles */}
       <Clickable onClick={() => onLandmark('gdn-style')}>
@@ -771,7 +771,7 @@ function GardenIslandContent({
           <Bench position={[1.4, 0, 0]} rotationY={0.8} />
         </group>
       </Clickable>
-      <Pill position={[-22.6, 3.3, 17.8]} num="02" text="Style Meadow" onClick={() => onLandmark('gdn-style')} />
+      <Pill position={[-3.2, 0.7, 4.4]} num="02" text="Style Meadow" onClick={() => onLandmark('gdn-style')} />
 
       {/* Penang beach corner */}
       <Clickable onClick={() => onLandmark('gdn-colour')}>
@@ -784,7 +784,7 @@ function GardenIslandContent({
           <PalmTree position={[-0.7, 0.53, -0.4]} scale={0.7} />
         </group>
       </Clickable>
-      <Pill position={[-17.2, 3.3, 18.8]} num="03" text="Penang Colour Cove" onClick={() => onLandmark('gdn-colour')} />
+      <Pill position={[1.6, 0.7, 5.4]} num="03" text="Penang Colour Cove" onClick={() => onLandmark('gdn-colour')} />
 
       {/* Functionality Forest: dense pines */}
       <Clickable onClick={() => onLandmark('gdn-func')}>
@@ -794,7 +794,7 @@ function GardenIslandContent({
           ))}
         </group>
       </Clickable>
-      <Pill position={[-17.4, 3.2, 13.8]} num="04" text="Functionality Forest" onClick={() => onLandmark('gdn-func')} />
+      <Pill position={[1.4, 0.6, 0.4]} num="04" text="Functionality Forest" onClick={() => onLandmark('gdn-func')} />
 
       {/* greenhouse nursery */}
       <Greenhouse position={[2.6, 0.83, 3.6]} scale={0.9} rotationY={-0.3} />
@@ -806,13 +806,13 @@ function GardenIslandContent({
       <Clickable onClick={() => onLandmark('gdn-evidence')}>
         <PublicBuilding position={[-3.4, 0.83, -1.4]} scale={0.8} wall="#f7f1e3" roof="#77c97a" rotationY={0.5} />
       </Clickable>
-      <Pill position={[-23.4, 3.4, 14.6]} num="05" text="Evidence Library" onClick={() => onLandmark('gdn-evidence')} />
+      <Pill position={[-4, 0.8, 1.2]} num="05" text="Evidence Library" onClick={() => onLandmark('gdn-evidence')} />
 
       {/* Review Pavilion */}
       <Clickable onClick={() => onLandmark('gdn-review')}>
         <Gazebo position={[0.4, 0.83, 2.6]} scale={0.55} />
       </Clickable>
-      <Pill position={[-19.6, 3.2, 12.6]} num="06" text="Preference Review" onClick={() => onLandmark('gdn-review')} />
+      <Pill position={[-1, 0.6, -0.8]} num="06" text="Preference Review" onClick={() => onLandmark('gdn-review')} />
 
       {/* TasteBuddy tending the garden */}
       <TasteBuddy3D position={[1.4, 0.85, 0.6]} scale={0.5} />
@@ -861,13 +861,13 @@ function ObservatoryIslandContent({
           </mesh>
         </group>
       </Clickable>
-      <Pill position={[22, 4.8, 15.9]} num="01" text="Grand Observatory" onClick={() => onLandmark('obs-dome')} />
+      <Pill position={[1.4, 1, 2]} num="01" text="Grand Observatory" onClick={() => onLandmark('obs-dome')} />
 
       {/* Constellation above */}
       <group position={[0, 4.6, 0]}>
         <ConstellationPoints />
       </group>
-      <Pill position={[22, 6.8, 15]} num="02" text="Shopping Constellation" onClick={() => onLandmark('obs-constellation')} />
+      <Pill position={[1.4, 3, 1]} num="02" text="Shopping Constellation" onClick={() => onLandmark('obs-constellation')} />
 
       {/* Budget Telescope */}
       <Clickable onClick={() => onLandmark('obs-budget')}>
@@ -882,31 +882,31 @@ function ObservatoryIslandContent({
           </mesh>
         </group>
       </Clickable>
-      <Pill position={[19.2, 3.6, 16.6]} num="03" text="Budget Telescope" onClick={() => onLandmark('obs-budget')} />
+      <Pill position={[-1.2, 0.8, 2.7]} num="03" text="Budget Telescope" onClick={() => onLandmark('obs-budget')} />
 
       {/* Style Gallery holo */}
       <Clickable onClick={() => onLandmark('obs-style')}>
         <HoloPanel position={[2.8, 1.7, 1.4]} rotationY={-0.5} color="#c4b5fd" bars={[topScore / 100, 0.9, 0.4]} />
       </Clickable>
-      <Pill position={[24.8, 3.6, 16.6]} num="04" text="Style Gallery" onClick={() => onLandmark('obs-style')} />
+      <Pill position={[3.4, 0.8, 2.7]} num="04" text="Style Gallery" onClick={() => onLandmark('obs-style')} />
 
       {/* Colour Observatory holo */}
       <Clickable onClick={() => onLandmark('obs-colour')}>
         <HoloPanel position={[-2.6, 1.6, -1.8]} rotationY={0.7} color="#f9a8d4" bars={[0.5, Math.min(1, savedCount / 5), 0.85]} />
       </Clickable>
-      <Pill position={[19.4, 3.5, 13.2]} num="05" text="Colour Observatory" onClick={() => onLandmark('obs-colour')} />
+      <Pill position={[-1, 0.7, -0.7]} num="05" text="Colour Observatory" onClick={() => onLandmark('obs-colour')} />
 
       {/* Marketplace Radar holo */}
       <Clickable onClick={() => onLandmark('obs-radar')}>
         <HoloPanel position={[2.6, 1.6, -1.8]} rotationY={-0.7} color="#9fd8e8" bars={[Math.min(1, eventsCount / 10), 0.45, 0.65]} />
       </Clickable>
-      <Pill position={[24.6, 3.5, 13.2]} num="06" text="Marketplace Radar" onClick={() => onLandmark('obs-radar')} />
+      <Pill position={[3.2, 0.7, -0.7]} num="06" text="Marketplace Radar" onClick={() => onLandmark('obs-radar')} />
 
       {/* Learning Timeline holo */}
       <Clickable onClick={() => onLandmark('obs-timeline')}>
         <HoloPanel position={[0, 1.5, 2.8]} rotationY={0} color="#bfe6f2" bars={[0.3, Math.min(1, eventsCount / 14), Math.min(1, (eventsCount + savedCount) / 18)]} />
       </Clickable>
-      <Pill position={[22, 3.4, 18.4]} num="07" text="Learning Timeline" onClick={() => onLandmark('obs-timeline')} />
+      <Pill position={[1.4, 0.6, 4.5]} num="07" text="Learning Timeline" onClick={() => onLandmark('obs-timeline')} />
 
       {/* Saved archive: small vault building */}
       <Clickable onClick={() => onLandmark('obs-saved')}>
@@ -914,7 +914,7 @@ function ObservatoryIslandContent({
           <PublicBuilding position={[0, 0, 0]} scale={0.7} wall="#f2ede0" roof="#d96a4f" />
         </group>
       </Clickable>
-      <Pill position={[22, 3, 20]} num="08" text={`Saved Archive${savedCount ? ` · ${savedCount}` : ''}`} onClick={() => onLandmark('obs-saved')} />
+      <Pill position={[1.4, 0.2, 6]} num="08" text={`Saved Archive${savedCount ? ` · ${savedCount}` : ''}`} onClick={() => onLandmark('obs-saved')} />
 
       {/* data center + radar + broadcast tower */}
       <DataCenter position={[-3.6, 0.83, 3.4]} scale={0.9} rotationY={0.4} />
