@@ -5,7 +5,7 @@
  * products table and the same Shopping DNA, so preference updates are
  * reflected across both environments.
  */
-import {
+import type {
   BehaviourEventType,
   MarketplaceName,
   PreferenceRecord,

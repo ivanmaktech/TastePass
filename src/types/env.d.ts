@@ -1,8 +1,7 @@
 /**
- * Vite-style import.meta.env typing.
- * Kept local so the backend type-checks without requiring vite to be installed.
- * At runtime, supabaseClient.ts falls back to process.env when import.meta.env
- * is absent (Node/scripts/serverless).
+ * Vite-style import.meta.env typing + minimal Node process typings so the
+ * shared services compile in both the browser (tsconfig.app) and Node /
+ * serverless (tsconfig.backend) contexts.
  */
 interface ImportMetaEnv {
   readonly VITE_SUPABASE_URL?: string;
@@ -12,3 +11,13 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
+
+/**
+ * Ambient process: `env` is the only member the shared services touch in the
+ * browser; scripts additionally use cwd/exit which exist in real Node.
+ */
+declare var process: {
+  env: Record<string, string | undefined>;
+  cwd?: () => string;
+  exit?: (code?: number) => never;
+};

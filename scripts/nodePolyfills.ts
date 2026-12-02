@@ -61,7 +61,7 @@ export function installNodePolyfills(): void {
 
   // ---------- load .env into process.env if present ----------
   try {
-    const envFile = path.join(process.cwd(), '.env');
+    const envFile = path.join(process.cwd?.() ?? ".", ".env");
     if (fs.existsSync(envFile) && !process.env.VITE_SUPABASE_URL) {
       for (const line of fs.readFileSync(envFile, 'utf8').split(/\r?\n/)) {
         const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);

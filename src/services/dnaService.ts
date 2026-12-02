@@ -8,7 +8,7 @@
  *  - An 'inferred' preference NEVER silently overwrites an 'explicit' one.
  *  - Quick feedback produces inferred preferences with confidence < 1 and a reason.
  */
-import {
+import type {
   OnboardingAnswers,
   PreferenceRecord,
   PreferenceType,

@@ -9,14 +9,15 @@
  *
  * CORS-enabled for extension use. Keys stay server-side.
  */
-import {
+import type {
   MarketplaceName,
   PreferenceRecord,
   Product,
   ShoppingDNA,
 } from '../src/types/tastepass';
 import { evaluateProduct } from '../src/services/matchingEngine';
-import { processQuickFeedback, QuickFeedbackTag } from '../src/services/dnaService';
+import { processQuickFeedback } from '../src/services/dnaService';
+import type { QuickFeedbackTag } from '../src/services/dnaService';
 
 const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',

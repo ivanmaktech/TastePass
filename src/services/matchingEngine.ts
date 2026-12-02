@@ -7,8 +7,8 @@
  * Missing product attributes are excluded from the denominator and listed as
  * unknownAttributes — they are never counted as matches.
  */
-import {
-  DEFAULT_MATCHING_WEIGHTS,
+import { DEFAULT_MATCHING_WEIGHTS } from '../types/tastepass';
+import type {
   MatchAssessment,
   MatchingWeights,
   PreferenceRecord,

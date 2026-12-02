@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
-import type { ChatMessage, Product } from '../../types'
+import type { ChatMessage, Preference, Product } from '../../types'
 import { appendMessage, getMessages, newMessageId } from '../../services/chat'
 import { respond } from '../../features/tastebuddy/engine'
-import type { ChatAction } from '../../features/tastebuddy/engine'
+import type { ChatAction, ChatReply } from '../../features/tastebuddy/engine'
 import { saveProposal } from '../../features/tastebuddy/engine'
+import { getPreferences, getProfile, newPreference } from '../../services/store'
 import { useTastePass } from '../../store/TastePassContext'
 import { marketplaceInfo } from '../../data/seedProducts'
 
@@ -53,17 +54,108 @@ export function TasteBuddyWidget({ product }: { product?: Product }) {
     setTyping(true)
     setLastActions([])
     setHandledProposal(false)
-    setTimeout(() => {
-      const reply = respond(trimmed, {
+    void sendToBackend(trimmed)
+  }
+
+  /** Try the real TasteBuddy serverless API; fall back to the rule-based engine. */
+  async function sendToBackend(trimmed: string) {
+    let reply: ChatReply | null = null
+    try {
+      const res = await fetch('/api/tastebuddy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: trimmed,
+          userId: getProfile().id,
+          shoppingDNA: {
+            userId: getProfile().id,
+            preferences: getPreferences().map((p) => ({
+              id: p.id,
+              user_id: p.userId,
+              category: p.category.charAt(0).toUpperCase() + p.category.slice(1),
+              preference_key: p.key,
+              value: String(p.value),
+              preference_type: p.status === 'confirmed' && p.source !== 'feedback' ? 'explicit' : 'inferred',
+              source: p.source,
+              confidence: p.confidence,
+              priority_weight: p.weight,
+              reason: p.reason ?? null,
+              created_at: new Date(p.createdAt).toISOString(),
+              updated_at: new Date(p.updatedAt).toISOString(),
+            })),
+            explicitPreferences: [],
+            inferredPreferences: [],
+            shoppingPersonality: getProfile().personalityLabel ?? null,
+            completeness: 0,
+          },
+          currentProduct: product
+            ? {
+                id: product.id,
+                title: product.name,
+                brand: product.brand,
+                price: product.price,
+                style: product.attributes.style ?? null,
+                colour: product.attributes.colour ?? null,
+                weight_grams: product.attributes.weightKg != null ? Math.round(product.attributes.weightKg * 1000) : null,
+                material: product.attributes.material ?? null,
+                durability_rating: product.attributes.durability ?? null,
+                features: product.attributes.features ?? [],
+              }
+            : null,
+          marketplace: product ? marketplaceInfo[product.marketplace].name : null,
+        }),
+      })
+      if (res.ok) {
+        const data = (await res.json()) as {
+          reply: string
+          buddyState?: string
+          proposedPreference?: {
+            category: string
+            preference_key: string
+            value: string
+            confidence: number
+            reason: string
+          } | null
+        }
+        const actions: ChatAction[] = []
+        if (data.proposedPreference) {
+          // AI-proposed permanent preference — confirmation required before saving.
+          actions.push({
+            type: 'proposal',
+            proposal: {
+              preference: newPreference({
+                category: (data.proposedPreference.category.toLowerCase().replace('shopping behaviour', 'behaviour') as Preference['category']),
+                key: data.proposedPreference.preference_key.includes('.')
+                  ? data.proposedPreference.preference_key
+                  : `${data.proposedPreference.category.toLowerCase()}.${data.proposedPreference.preference_key}`,
+                label: data.proposedPreference.preference_key.replace(/[._]/g, ' '),
+                value: data.proposedPreference.value,
+                source: 'conversation',
+                confidence: data.proposedPreference.confidence,
+                weight: 0.8,
+                reason: data.proposedPreference.reason,
+                status: 'pending',
+              }),
+            },
+          })
+        }
+        reply = { text: data.reply, actions }
+      }
+    } catch {
+      /* offline or API not deployed — fall back below */
+    }
+    if (!reply) {
+      // Local rule-based fallback keeps the rich actions (product cards, navigation).
+      reply = respond(trimmed, {
         product,
         marketplaceName: product ? marketplaceInfo[product.marketplace].name : undefined,
       })
-      const botMsg: ChatMessage = { id: newMessageId(), role: 'assistant', text: reply.text, timestamp: Date.now(), contextProductId: product?.id }
-      setMessages((prev) => [...prev, botMsg])
-      appendMessage(botMsg)
-      setLastActions(reply.actions ?? [])
-      setTyping(false)
-    }, 600)
+    }
+    const botMsg: ChatMessage = { id: newMessageId(), role: 'assistant', text: reply.text, timestamp: Date.now(), contextProductId: product?.id }
+    setMessages((prev) => [...prev, botMsg])
+    appendMessage(botMsg)
+    setLastActions(reply.actions ?? [])
+    setTyping(false)
   }
 
   const acceptProposal = () => {

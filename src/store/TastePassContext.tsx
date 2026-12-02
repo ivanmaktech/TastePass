@@ -32,6 +32,21 @@ export function TastePassProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
+    // Backend session: one-click demo login, then hydrate DNA + products so
+    // real data replaces the local cache. refresh() picks up whatever loaded.
+    let cancelled = false
+    void (async () => {
+      await store.initSession()
+      await store.refreshProductsFromBackend()
+      if (!cancelled) refresh()
+    })()
+    return () => {
+      cancelled = true
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  useEffect(() => {
     // cross-tab sync keeps marketplace A/B consistent
     const handler = () => refresh()
     window.addEventListener('storage', handler)
@@ -67,7 +82,7 @@ export function TastePassProvider({ children }: { children: ReactNode }) {
         if (pref) {
           pref.status = 'confirmed'
           pref.confidence = 1
-          store.savePreference(pref)
+          store.confirmPendingPreference(id)
           store.logEvent({ type: 'preference_update', label: `Confirmed: ${pref.label}` })
           refresh()
         }

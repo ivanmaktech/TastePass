@@ -3,7 +3,7 @@
  * Cosmetic 3D persistence ONLY (current world, unlocked decorative objects).
  * Must never be used as a substitute for Shopping DNA preferences.
  */
-import { WorldState } from '../types/tastepass';
+import type { WorldState } from '../types/tastepass';
 import { isSupabaseConfigured, supabase } from './supabaseClient';
 
 const LOCAL_KEY = 'tastepass_local_world_state';

@@ -3,7 +3,7 @@
  * Used when Supabase env vars are missing so teammates can develop offline.
  * Seeds the 12 demo backpacks from supabase/seed.sql (kept in sync).
  */
-import { MarketplaceName, PreferenceRecord, Product } from '../types/tastepass';
+import type { MarketplaceName, PreferenceRecord, Product } from '../types/tastepass';
 
 const PREFS_KEY = 'tastepass_local_preferences';
 const EVENTS_KEY = 'tastepass_local_events';

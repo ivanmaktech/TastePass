@@ -16,11 +16,8 @@
 import { installNodePolyfills } from './nodePolyfills';
 installNodePolyfills();
 
-import {
-  DEFAULT_MATCHING_WEIGHTS,
-  MarketplaceName,
-  PreferenceRecord,
-} from '../src/types/tastepass';
+import { DEFAULT_MATCHING_WEIGHTS } from '../src/types/tastepass';
+import type { MarketplaceName, PreferenceRecord } from '../src/types/tastepass';
 import {
   compareProducts,
   evaluateCatalogue,
@@ -191,11 +188,11 @@ async function main(): Promise<void> {
     console.log('\n🎉 ALL BACKEND TESTS PASSED — matching engine, DNA protection and cross-marketplace updates verified.');
   } else {
     console.log('\n❌ Some tests failed — see details above.');
-    process.exit(1);
+    process.exit?.(1);
   }
 }
 
 main().catch((err) => {
   console.error('Fatal error:', err);
-  process.exit(1);
+  process.exit?.(1);
 });

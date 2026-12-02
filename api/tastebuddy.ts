@@ -13,7 +13,7 @@
  * If GEMINI_API_KEY is not configured, returns a graceful rule-based demo
  * response computed from real product data instead of crashing.
  */
-import { ShoppingDNA, TasteBuddyResponse, TasteBuddyState } from '../src/types/tastepass';
+import type { ShoppingDNA, TasteBuddyResponse, TasteBuddyState } from '../src/types/tastepass';
 
 const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
