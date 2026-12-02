@@ -241,37 +241,43 @@ function HomeIslandContent({
   confirmedCount: number
 }) {
   const dests = worlds.filter((w) => w.id !== 'home')
-  const scatter = useScatter(110, 6.6, 7)
+  const scatter = useScatter(150, 8.2, 7)
   return (
     <group>
-      {/* main terrain */}
-      <group scale={1.9}>
+      {/* main terrain — enlarged city footprint */}
+      <group scale={2.4}>
         <HexSlab position={[0, 0, 0]} radius={5} height={0.9} />
       </group>
       {/* beaches ring */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.12, 0]}>
-        <ringGeometry args={[8.4, 9.6, 28]} />
+        <ringGeometry args={[10.5, 11.8, 28]} />
         <meshStandardMaterial color={DIORAMA.sand} />
       </mesh>
 
-      {/* KL road grid — many criss-crossing streets */}
-      <Road position={[0, 0.93, 0]} length={13.5} width={0.7} />
-      <Road position={[0, 0.93, 0]} length={13.5} width={0.7} rotationY={Math.PI / 2} />
-      <Road position={[0, 0.93, -4.4]} length={13.5} width={0.5} rotationY={Math.PI / 2} />
-      <Road position={[0, 0.93, 4.4]} length={13.5} width={0.5} rotationY={Math.PI / 2} />
-      <Road position={[-4.4, 0.93, 0]} length={13.5} width={0.5} />
-      <Road position={[4.4, 0.93, 0]} length={13.5} width={0.5} />
-      <Road position={[-2.2, 0.93, 2.2]} length={9} width={0.4} rotationY={Math.PI / 2} />
-      <Road position={[2.2, 0.93, -2.2]} length={9} width={0.4} />
+      {/* KL road grid — wide avenues + many cross streets */}
+      <Road position={[0, 0.93, 0]} length={17.5} width={0.9} />
+      <Road position={[0, 0.93, 0]} length={17.5} width={0.9} rotationY={Math.PI / 2} />
+      <Road position={[0, 0.93, -5.6]} length={17.5} width={0.55} rotationY={Math.PI / 2} />
+      <Road position={[0, 0.93, 5.6]} length={17.5} width={0.55} rotationY={Math.PI / 2} />
+      <Road position={[-5.6, 0.93, 0]} length={17.5} width={0.55} />
+      <Road position={[5.6, 0.93, 0]} length={17.5} width={0.55} />
+      <Road position={[0, 0.93, -3]} length={17.5} width={0.42} rotationY={Math.PI / 2} />
+      <Road position={[0, 0.93, 3]} length={17.5} width={0.42} rotationY={Math.PI / 2} />
+      <Road position={[-3, 0.93, 0]} length={17.5} width={0.42} />
+      <Road position={[3, 0.93, 0]} length={17.5} width={0.42} />
+      <Road position={[-7.8, 0.93, 2.4]} length={8} width={0.42} rotationY={Math.PI / 2} />
+      <Road position={[7.8, 0.93, -2.4]} length={8} width={0.42} rotationY={Math.PI / 2} />
+      <Road position={[-2.4, 0.93, -7.8]} length={8} width={0.42} />
+      <Road position={[2.4, 0.93, 7.8]} length={8} width={0.42} />
       {/* living traffic — cars driving along the avenues */}
-      <DrivingCar from={[-5.5, 0.95, 0.22]} to={[5.5, 0.95, 0.22]} color="#e2604f" speed={0.55} />
-      <DrivingCar from={[5.5, 0.95, -0.22]} to={[-5.5, 0.95, -0.22]} color="#5b9bd5" speed={0.45} loopOffset={1.7} />
-      <DrivingCar from={[0.22, 0.95, 5.5]} to={[0.22, 0.95, -5.5]} color="#f5c542" speed={0.6} loopOffset={0.8} />
-      <DrivingCar from={[-0.22, 0.95, -5.5]} to={[-0.22, 0.95, 5.5]} color="#77c97a" speed={0.5} loopOffset={2.4} />
-      <DrivingCar from={[4.62, 0.95, 4.8]} to={[4.62, 0.95, -4.8]} color="#8b6fc9" speed={0.4} loopOffset={1.1} />
-      <DrivingCar from={[-4.62, 0.95, -4.8]} to={[-4.62, 0.95, 4.8]} color="#f2b8c6" speed={0.48} loopOffset={3.1} />
-      <DrivingCar from={[-4.9, 0.95, 0.22]} to={[4.9, 0.95, 0.22]} color="#f0975a" speed={0.62} loopOffset={2.8} />
-      <DrivingCar from={[0.22, 0.95, -4.9]} to={[0.22, 0.95, 4.9]} color="#5b9bd5" speed={0.53} loopOffset={4.2} />
+      <DrivingCar from={[-8.2, 0.95, 0.28]} to={[8.2, 0.95, 0.28]} color="#e2604f" speed={0.55} />
+      <DrivingCar from={[8.2, 0.95, -0.28]} to={[-8.2, 0.95, -0.28]} color="#5b9bd5" speed={0.45} loopOffset={1.7} />
+      <DrivingCar from={[0.28, 0.95, 8.2]} to={[0.28, 0.95, -8.2]} color="#f5c542" speed={0.6} loopOffset={0.8} />
+      <DrivingCar from={[-0.28, 0.95, -8.2]} to={[-0.28, 0.95, 8.2]} color="#77c97a" speed={0.5} loopOffset={2.4} />
+      <DrivingCar from={[5.85, 0.95, 6.2]} to={[5.85, 0.95, -6.2]} color="#8b6fc9" speed={0.4} loopOffset={1.1} />
+      <DrivingCar from={[-5.85, 0.95, -6.2]} to={[-5.85, 0.95, 6.2]} color="#f2b8c6" speed={0.48} loopOffset={3.1} />
+      <DrivingCar from={[-7.2, 0.95, 0.28]} to={[7.2, 0.95, 0.28]} color="#f0975a" speed={0.62} loopOffset={2.8} />
+      <DrivingCar from={[0.28, 0.95, -7.2]} to={[0.28, 0.95, 7.2]} color="#5b9bd5" speed={0.53} loopOffset={4.2} />
 
       {/* roundabout with fountain at the main junction */}
       <Roundabout position={[0, 0.93, 0]} radius={1.15} />
@@ -281,6 +287,54 @@ function HomeIslandContent({
       <ShopStreet position={[2.6, 0.93, 4.7]} length={3.6} rotationY={0} />
       <ShopStreet position={[6.1, 0.93, -1.4]} length={3.2} rotationY={Math.PI / 2} />
       <ShopStreet position={[-6.1, 0.93, -1.4]} length={3.2} rotationY={Math.PI / 2} />
+
+      {/* second roundabout at the east junction */}
+      <Roundabout position={[6.4, 0.93, 0]} radius={0.95} />
+
+      {/* expanded skyline — outer district towers */}
+      <group position={[-8.2, 0.93, -4.4]}>
+        <TowerBlock position={[0, 0, 0]} height={1.9} wall="#eef0f4" roof={DIORAMA.roofRed} />
+        <TowerBlock position={[0.95, 0, 0.5]} height={1.4} wall="#f2ede0" roof={DIORAMA.roofOrange} />
+        <TowerBlock position={[-0.95, 0, 0.5]} height={1.2} wall="#f7f1e3" roof={DIORAMA.roofTerracotta} />
+        <StreetShop position={[0.4, 0, 1.6]} rotationY={0.3} color="#f0975a" />
+      </group>
+      <group position={[8.2, 0.93, 4.4]}>
+        <TowerBlock position={[0, 0, 0]} height={1.8} wall="#f2ede0" roof={DIORAMA.roofOrange} />
+        <TowerBlock position={[-0.95, 0, 0.5]} height={1.3} wall="#eef0f4" roof={DIORAMA.roofTerracotta} />
+        <StreetShop position={[0.6, 0, 1.6]} rotationY={-0.4} color="#77c97a" />
+      </group>
+      <group position={[-8.2, 0.93, 4.4]}>
+        <PublicBuilding position={[0, 0, 0]} scale={1} wall={DIORAMA.wallYellow} roof={DIORAMA.roofRed} rotationY={0.3} />
+        <TowerBlock position={[1.1, 0, 0.4]} height={1.1} wall="#f7f1e3" roof={DIORAMA.roofOrange} />
+        <TinyHouse position={[-1.1, 0, 0.4]} rotationY={-0.5} roof={DIORAMA.roofRed} wall={DIORAMA.wallPink} />
+      </group>
+      <group position={[8.2, 0.93, -4.4]}>
+        <TowerBlock position={[0, 0, 0]} height={1.6} wall="#eef0f4" roof={DIORAMA.roofRed} />
+        <PublicBuilding position={[0.95, 0, 0.4]} scale={0.75} wall={DIORAMA.wallBlue} roof={DIORAMA.roofOrange} rotationY={-0.3} />
+        <StreetShop position={[-0.9, 0, 1.4]} rotationY={0.5} color="#8b6fc9" />
+      </group>
+
+      {/* more hotels */}
+      <HotelTower position={[6.8, 0.93, 2.2]} scale={0.85} wall="#f2ede0" roof="#5b9bd5" />
+      <HotelTower position={[-6.6, 0.93, -5.4]} scale={0.9} wall={DIORAMA.wallBlue} roof="#f5c542" />
+
+      {/* more market pavilions + shops */}
+      <MarketPavilion position={[-4.6, 0.93, 2.6]} scale={0.8} rotationY={0.4} stripeColor="#77c97a" />
+      <StreetShop position={[-5.9, 0.93, -1.8]} rotationY={1.2} color="#f2b8c6" />
+      <StreetShop position={[5.9, 0.93, 1.9]} rotationY={-1.4} color="#f5c542" />
+      <StreetShop position={[-1.6, 0.93, 6.6]} rotationY={0.1} color="#f0975a" />
+      <StreetShop position={[1.7, 0.93, -6.6]} rotationY={3.1} color="#8b6fc9" />
+
+      {/* extra pedestrians in the outer districts */}
+      <group position={[7.4, 0.93, 2.8]}>
+        <TinyPerson position={[0, 0, 0]} color={DIORAMA.people[0]} />
+        <TinyPerson position={[0.4, 0, 0.3]} color={DIORAMA.people[3]} />
+        <TinyPerson position={[-0.4, 0, 0.5]} color={DIORAMA.people[5]} />
+      </group>
+      <group position={[-7.4, 0.93, -2.6]}>
+        <TinyPerson position={[0, 0, 0]} color={DIORAMA.people[1]} />
+        <TinyPerson position={[0.5, 0, 0.4]} color={DIORAMA.people[4]} />
+      </group>
 
       {/* street market bustle */}
       <group position={[0, 0.93, 2.6]}>
@@ -298,8 +352,8 @@ function HomeIslandContent({
       {/* elevated LRT/MRT ring line with 4 stations + running train */}
       <TransitLine
         center={[0, 0.93, 0]}
-        radius={6.6}
-        height={2.4}
+        radius={8.8}
+        height={2.6}
         trainColor="#5b9bd5"
         stationPositions={[Math.PI / 4, (3 * Math.PI) / 4, (5 * Math.PI) / 4, (7 * Math.PI) / 4]}
       />
