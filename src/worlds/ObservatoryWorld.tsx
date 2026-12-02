@@ -42,7 +42,7 @@ export function ObservatoryWorld({ highlight = null }: { highlight?: string | nu
 
   return (
     <div>
-      <p className="mb-3 px-1 text-[11px] font-bold uppercase tracking-wider text-ink-faint">Every insight is computed from your real stored data</p>
+      <p className="mb-3 px-1 text-xs font-bold uppercase tracking-wider text-ink-faint">Every insight is computed from your real stored data</p>
 
       <div className="grid gap-4 grid-cols-1">
         <GlassPanel className={"p-6 transition-all " + (highlightedIdx === 0 ? " ring-2 ring-lavender-400 shadow-glow" : "")}>

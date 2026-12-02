@@ -59,7 +59,7 @@ export function ProductCard({
         </div>
         <div className="flex flex-col items-end gap-2">
           <MatchScoreRing score={result.score} />
-          <span className="text-[10px] font-medium text-ink-faint">{Math.round(result.coverage * 100)}% info</span>
+          <span className="text-xs font-medium text-ink-faint">{Math.round(result.coverage * 100)}% info</span>
         </div>
       </div>
       <h3 className="mt-2 break-words font-display text-base font-semibold leading-snug text-ink">{product.name}</h3>

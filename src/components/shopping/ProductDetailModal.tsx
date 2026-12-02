@@ -63,7 +63,7 @@ export function ProductDetailModal({ product, onClose }: { product: Product; onC
           exit={{ scale: 0.95, y: 16 }}
           transition={{ type: 'spring', damping: 24, stiffness: 300 }}
           onClick={(e) => e.stopPropagation()}
-          className="max-h-[88vh] w-full max-w-2xl overflow-y-auto"
+          className="max-h-[90vh] w-full max-w-2xl overflow-y-auto"
         >
           <GlassPanel className="p-7">
             <div className="flex items-start justify-between gap-4">
@@ -184,7 +184,7 @@ export function ProductDetailModal({ product, onClose }: { product: Product; onC
 function Spec({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-xl bg-white/70 border border-lavender-100 px-3 py-2">
-      <p className="text-[10px] uppercase tracking-wide text-ink-faint">{label}</p>
+      <p className="text-xs uppercase tracking-wide text-ink-faint">{label}</p>
       <p className="text-sm font-medium text-ink">{value}</p>
     </div>
   )

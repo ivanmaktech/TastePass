@@ -105,7 +105,7 @@ export function MarketplaceWorld({ highlight = null }: { highlight?: string | nu
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search products…"
           aria-label="Search products"
-          className="w-full rounded-2xl border border-white/60 bg-white/60 px-4 py-2.5 pl-9 text-sm text-ink placeholder:text-ink-faint shadow-glass backdrop-blur-xl focus:border-lavender-300 focus:outline-none focus:ring-2 focus:ring-lavender-300/60"
+          className="w-full rounded-2xl border border-white/60 bg-white/60 px-4 py-2.5 pl-9 text-sm text-ink placeholder:text-ink-faint shadow-glass backdrop-blur-md focus:border-lavender-300 focus:outline-none focus:ring-2 focus:ring-lavender-300/60"
         />
         <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-ink-faint">🔍</span>
       </div>
@@ -120,7 +120,7 @@ export function MarketplaceWorld({ highlight = null }: { highlight?: string | nu
           <button
             key={id}
             onClick={() => setSortBy(id)}
-            className={`rounded-full px-3 py-1.5 text-[11px] font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400 ${
+            className={`rounded-full px-3 py-1.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400 ${
               sortBy === id
                 ? 'bg-[#3a3440]/85 text-white'
                 : 'border border-white/60 bg-white/50 text-ink-soft hover:bg-white/80'
@@ -131,7 +131,7 @@ export function MarketplaceWorld({ highlight = null }: { highlight?: string | nu
         ))}
         <button
           onClick={() => setShowSavedOnly(!showSavedOnly)}
-          className={`rounded-full px-3 py-1.5 text-[11px] font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400 ${
+          className={`rounded-full px-3 py-1.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400 ${
             showSavedOnly
               ? 'bg-gradient-to-r from-pastel-pink to-lavender-400 text-white shadow-glow'
               : 'border border-white/60 bg-white/50 text-ink-soft hover:bg-white/80'
@@ -141,7 +141,7 @@ export function MarketplaceWorld({ highlight = null }: { highlight?: string | nu
         </button>
       </div>
 
-      <p className="mb-3 px-1 text-[11px] font-semibold uppercase tracking-wider text-ink-faint">
+      <p className="mb-3 px-1 text-xs font-semibold uppercase tracking-wider text-ink-faint">
         {visible.length} product{visible.length === 1 ? '' : 's'}{showSavedOnly ? ' saved' : ''} matching your taste
       </p>
 
@@ -158,13 +158,13 @@ export function MarketplaceWorld({ highlight = null }: { highlight?: string | nu
       )}
 
       {compare.length > 0 && (
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/60 bg-white/50 px-3.5 py-2.5 shadow-glass backdrop-blur-xl">
-          <p className="min-w-0 flex-1 break-words text-[11px] text-ink-soft">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/60 bg-white/50 px-3.5 py-2.5 shadow-glass backdrop-blur-md">
+          <p className="min-w-0 flex-1 break-words text-xs text-ink-soft">
             Comparing: <strong className="text-ink">{compare.map((p) => p.name).join(' vs ')}</strong>
           </p>
           <div className="flex gap-1.5">
-            <GlassButton className="!py-1 !text-[11px]" onClick={() => setShowCompare(true)}>Compare ⚖️</GlassButton>
-            <GlassButton variant="ghost" className="!py-1 !text-[11px]" onClick={() => setCompare([])}>Clear</GlassButton>
+            <GlassButton className="!py-1 !text-xs" onClick={() => setShowCompare(true)}>Compare ⚖️</GlassButton>
+            <GlassButton variant="ghost" className="!py-1 !text-xs" onClick={() => setCompare([])}>Clear</GlassButton>
           </div>
         </div>
       )}
@@ -173,7 +173,7 @@ export function MarketplaceWorld({ highlight = null }: { highlight?: string | nu
         {visible.map((p, i) => (
           <div key={p.id} className="relative">
             {confirmed.length > 0 && i === 0 && query === '' && tab !== 'all' && (
-              <span className="absolute -top-2 left-3 z-10 rounded-full bg-gradient-to-r from-amber-300 to-pastel-pink px-2.5 py-0.5 text-[10px] font-bold text-white shadow-glow">
+              <span className="absolute -top-2 left-3 z-10 rounded-full bg-gradient-to-r from-amber-300 to-pastel-pink px-2.5 py-0.5 text-xs font-bold text-white shadow-glow">
                 BEST MATCH
               </span>
             )}

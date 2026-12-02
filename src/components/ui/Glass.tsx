@@ -13,7 +13,7 @@ export function GlassPanel({
   return (
     <motion.div
       whileHover={hover ? { y: -3 } : undefined}
-      className={`rounded-3xl border border-white/60 bg-white/55 backdrop-blur-xl shadow-glass ${className}`}
+      className={`rounded-3xl border border-white/60 bg-white/55 backdrop-blur-md shadow-glass ${className}`}
     >
       {children}
     </motion.div>

@@ -17,7 +17,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-universe font-body text-ink">
       {/* top bar */}
-      <header className="sticky top-0 z-30 border-b border-white/40 bg-white/40 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-white/40 bg-white/40 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
           <button
             onClick={() => navigate('/')}
@@ -51,7 +51,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         aria-label="World navigation"
         className="fixed bottom-4 left-1/2 z-40 -translate-x-1/2"
       >
-        <div className="flex items-center gap-1 rounded-full border border-white/60 bg-white/60 px-2 py-1.5 shadow-glass-lg backdrop-blur-2xl">
+        <div className="flex items-center gap-1 rounded-full border border-white/60 bg-white/60 px-2 py-1.5 shadow-glass-lg backdrop-blur-md">
           {navItems.map((item) => (
             <NavLink
               key={item.to}

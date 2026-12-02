@@ -71,7 +71,7 @@ export function DNAWorld({ highlight = null }: { highlight?: string | null }) {
           <DnaRingSmall value={completeness} />
           <div className="min-w-0 flex-1">
             <p className="font-display text-lg font-bold text-ink">{profile.personalityLabel ?? 'Your Shopping DNA'}</p>
-            <p className="text-[11px] font-medium text-ink-soft">Your shopping personality · {completeness}% complete</p>
+            <p className="text-xs font-medium text-ink-soft">Your shopping personality · {completeness}% complete</p>
           </div>
         </div>
         <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/70">
@@ -94,7 +94,7 @@ export function DNAWorld({ highlight = null }: { highlight?: string | null }) {
               const icon = { style: '💎', colour: '🎨', budget: '💰', quality: '🛡️', functionality: '⚙️', behaviour: '🧭' }[cat]
               return (
                 <GlassPanel key={cat} className="p-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-ink-faint">{icon} {cat}</p>
+                  <p className="text-xs font-bold uppercase tracking-wider text-ink-faint">{icon} {cat}</p>
                   {items.slice(0, 2).map((p) => (
                     <p key={p.id} className="mt-1 truncate text-xs font-semibold text-ink">
                       {cat === 'colour' ? <ColourSwatch value={String(p.value)} /> : null}
@@ -108,16 +108,16 @@ export function DNAWorld({ highlight = null }: { highlight?: string | null }) {
       )}
 
       <div className="mb-3 flex items-center justify-between">
-        <p className="text-[11px] font-bold uppercase tracking-wider text-ink-faint">All preferences</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-ink-faint">All preferences</p>
         <div className="flex gap-1.5">
-          <GlassButton variant="ghost" className="!px-2.5 !py-1 !text-[11px]" onClick={() => setAddOpen(!addOpen)}>+ Add</GlassButton>
+          <GlassButton variant="ghost" className="!px-2.5 !py-1 !text-xs" onClick={() => setAddOpen(!addOpen)}>+ Add</GlassButton>
           {confirmReset ? (
             <>
-              <GlassButton variant="danger" className="!px-2.5 !py-1 !text-[11px]" onClick={() => { resetDNA(); setConfirmReset(false) }}>Confirm</GlassButton>
-              <GlassButton variant="ghost" className="!px-2.5 !py-1 !text-[11px]" onClick={() => setConfirmReset(false)}>✕</GlassButton>
+              <GlassButton variant="danger" className="!px-2.5 !py-1 !text-xs" onClick={() => { resetDNA(); setConfirmReset(false) }}>Confirm</GlassButton>
+              <GlassButton variant="ghost" className="!px-2.5 !py-1 !text-xs" onClick={() => setConfirmReset(false)}>✕</GlassButton>
             </>
           ) : (
-            <GlassButton variant="ghost" className="!px-2.5 !py-1 !text-[11px]" onClick={() => setConfirmReset(true)}>Reset</GlassButton>
+            <GlassButton variant="ghost" className="!px-2.5 !py-1 !text-xs" onClick={() => setConfirmReset(true)}>Reset</GlassButton>
           )}
         </div>
       </div>
@@ -167,7 +167,7 @@ export function DNAWorld({ highlight = null }: { highlight?: string | null }) {
                 <p className="text-lg font-display font-semibold text-lavender-600">{valueDisplay(p)}</p>
                 {p.reason && <p className="mt-1 line-clamp-2 text-xs text-ink-faint">{p.reason}</p>}
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                  <label className="flex items-center gap-1.5 text-[10px] text-ink-faint">
+                  <label className="flex items-center gap-1.5 text-xs text-ink-faint">
                     Priority
                     <input
                       type="range" min="0.1" max="1" step="0.1" value={p.weight}

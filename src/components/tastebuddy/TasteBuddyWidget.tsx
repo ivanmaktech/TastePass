@@ -195,12 +195,12 @@ export function TasteBuddyWidget({ product }: { product?: Product }) {
         onClick={() => setOpen(!open)}
         whileHover={{ scale: 1.08 }}
         whileTap={{ scale: 0.95 }}
-        className="fixed bottom-5 right-5 z-[60] flex h-14 w-14 items-center justify-center rounded-full border border-white/70 bg-gradient-to-br from-white/90 to-lavender-200/90 shadow-glass-lg backdrop-blur-xl transition-transform duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-500 sm:right-[27rem] sm:max-[920px]:right-5"
+        className="fixed bottom-5 right-5 z-[60] flex h-16 w-16 items-center justify-center rounded-full border border-white/70 bg-gradient-to-br from-white/90 to-lavender-200/90 shadow-glass-lg backdrop-blur-md transition-transform duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-500 sm:right-[27rem] sm:max-[920px]:right-5"
         aria-label={open ? 'Close TasteBuddy chat' : 'Open TasteBuddy chat'}
         aria-expanded={open}
         title="Chat with TasteBuddy"
       >
-        <span className="text-2xl animate-float-slow">{open ? '✕' : '🤖'}</span>
+        <span className="text-3xl animate-float-slow">{open ? '✕' : '🤖'}</span>
         {!open && <span className="absolute -top-1 -right-1 h-3.5 w-3.5 rounded-full bg-emerald-400 animate-pulse-soft" />}
       </motion.button>
 
@@ -211,15 +211,15 @@ export function TasteBuddyWidget({ product }: { product?: Product }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.96 }}
             transition={{ type: 'spring', damping: 26, stiffness: 320 }}
-            className="fixed bottom-24 right-5 z-[60] flex h-[520px] w-[min(92vw,380px)] flex-col overflow-hidden rounded-3xl border border-white/60 bg-white/75 shadow-glass-lg backdrop-blur-2xl sm:right-[27rem] sm:max-[920px]:right-5"
+            className="fixed bottom-24 right-5 z-[60] flex h-[560px] w-[min(92vw,420px)] flex-col overflow-hidden rounded-3xl border border-white/60 bg-white/75 shadow-glass-lg backdrop-blur-md sm:right-[27rem] sm:max-[920px]:right-5"
             role="dialog"
             aria-label="TasteBuddy chat"
           >
             <div className="flex items-center gap-3 border-b border-lavender-100 bg-gradient-to-r from-lavender-100/80 to-pastel-pink/60 px-4 py-3">
-              <span className="text-2xl">🤖</span>
+              <span className="text-3xl">🤖</span>
               <div className="flex-1">
-                <p className="text-sm font-semibold text-ink">TasteBuddy</p>
-                <p className="text-[11px] text-ink-faint">
+                <p className="text-base font-semibold text-ink">TasteBuddy</p>
+                <p className="text-xs text-ink-faint">
                   {product ? `Context: ${product.name}` : 'Context: your Shopping DNA'}
                 </p>
               </div>
@@ -229,7 +229,7 @@ export function TasteBuddyWidget({ product }: { product?: Product }) {
               {messages.map((m) => (
                 <div key={m.id} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                   <div
-                    className={`max-w-[85%] whitespace-pre-line rounded-2xl px-3.5 py-2.5 text-sm ${
+                    className={`max-w-[85%] whitespace-pre-line rounded-2xl px-4 py-3 text-sm ${
                       m.role === 'user'
                         ? 'rounded-br-md bg-gradient-to-r from-lavender-500 to-lavender-400 text-white'
                         : 'rounded-bl-md border border-lavender-100 bg-white/90 text-ink'
@@ -254,13 +254,13 @@ export function TasteBuddyWidget({ product }: { product?: Product }) {
                             setOpen(false)
                             navigate('/marketplace')
                           }}
-                          className="w-full rounded-2xl border border-lavender-100 bg-white/95 p-3 shadow-glass transition hover:border-lavender-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400"
+                          className="w-full rounded-2xl border border-lavender-100 bg-white/95 p-3.5 shadow-glass transition hover:border-lavender-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400"
                         >
                           <div className="flex items-center gap-2.5">
                             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-lavender-100 to-pastel-blue text-xl">{p.image}</span>
                             <span className="min-w-0 flex-1">
-                              <span className="block truncate text-xs font-semibold text-ink">{p.name}</span>
-                              <span className="block text-[11px] text-ink-faint">
+                              <span className="block truncate text-sm font-semibold text-ink">{p.name}</span>
+                              <span className="block text-xs text-ink-faint">
                                 ${p.price} · {p.marketplace === 'aurora' ? 'Aurora' : 'Nova'}
                               </span>
                             </span>
@@ -275,19 +275,19 @@ export function TasteBuddyWidget({ product }: { product?: Product }) {
                   return (
                     <div key={i} className="rounded-2xl border border-lavender-200 bg-lavender-50/90 p-3">
                       <p className="text-xs font-semibold text-ink">🤖 Save to Shopping DNA?</p>
-                      <p className="mt-0.5 text-[11px] text-ink-soft">
+                      <p className="mt-0.5 text-xs text-ink-soft">
                         {action.proposal!.preference.label} — applies across both marketplaces
                       </p>
                       <div className="mt-2 flex gap-2">
                         <button
                           onClick={acceptProposal}
-                          className="rounded-full bg-gradient-to-r from-emerald-400 to-emerald-300 px-3.5 py-1.5 text-[11px] font-semibold text-white shadow-glow focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                          className="rounded-full bg-gradient-to-r from-emerald-400 to-emerald-300 px-3.5 py-1.5 text-xs font-semibold text-white shadow-glow focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
                         >
                           ✓ Save it
                         </button>
                         <button
                           onClick={rejectProposal}
-                          className="rounded-full border border-lavender-200 bg-white/80 px-3.5 py-1.5 text-[11px] font-semibold text-ink-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400"
+                          className="rounded-full border border-lavender-200 bg-white/80 px-3.5 py-1.5 text-xs font-semibold text-ink-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400"
                         >
                           ✕ No thanks
                         </button>
@@ -332,7 +332,7 @@ export function TasteBuddyWidget({ product }: { product?: Product }) {
                   <button
                     key={s}
                     onClick={() => send(s)}
-                    className="rounded-full border border-lavender-200 bg-white/70 px-3 py-1 text-[11px] text-ink-soft transition hover:bg-lavender-50"
+                    className="rounded-full border border-lavender-200 bg-white/70 px-3 py-1.5 text-xs text-ink-soft transition hover:bg-lavender-50"
                   >
                     {s}
                   </button>
@@ -357,7 +357,7 @@ export function TasteBuddyWidget({ product }: { product?: Product }) {
               <button
                 type="submit"
                 disabled={!input.trim() || typing}
-                className="rounded-full bg-gradient-to-r from-lavender-500 to-lavender-400 px-4 py-2 text-sm font-semibold text-white shadow-glow transition hover:from-lavender-600 disabled:opacity-40"
+                className="rounded-full bg-gradient-to-r from-lavender-500 to-lavender-400 px-4 py-2.5 text-sm font-semibold text-white shadow-glow transition hover:from-lavender-600 disabled:opacity-40"
                 aria-label="Send message"
               >
                 ➤

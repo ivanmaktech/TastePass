@@ -1,4 +1,4 @@
-import { Suspense, useMemo, useRef, useState, useEffect } from 'react'
+import { Suspense, useMemo, useRef, useState, useEffect, memo } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Html, OrbitControls, Cloud, Clouds, SoftShadows } from '@react-three/drei'
 import * as THREE from 'three'
@@ -533,7 +533,7 @@ function HomeIslandContent({
                   e.stopPropagation()
                   onNavigate(w.id)
                 }}
-                className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-semibold ${
+                className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-semibold ${
                   active === w.id
                     ? 'bg-[#3a3440] text-white'
                     : 'border border-white/70 bg-white/95 text-[#3a3440] shadow-[0_4px_14px_rgba(58,52,64,0.18)]'
@@ -1160,7 +1160,7 @@ function Boats() {
   )
 }
 
-export function UniverseScene({
+function UniverseSceneImpl({
   active,
   onNavigate,
   confirmedCount,
@@ -1197,7 +1197,7 @@ export function UniverseScene({
       shadows
       dpr={[1, 1.5]}
       camera={{ position: [0, 13, 21], fov: 50 }}
-      gl={{ antialias: true, alpha: true }}
+      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       style={{ position: 'absolute', inset: 0, zIndex: 0 }}
     >
       <color attach="background" args={['#b8dfe0']} />
@@ -1325,3 +1325,6 @@ function CameraControls({ active }: { active: WorldId }) {
 }
 
 export { FloatingIsland, Crystal, Tree, House }
+
+// Memoized so 2D overlay state (drawers, chat, DNA edits) never re-renders the 3D islands.
+export const UniverseScene = memo(UniverseSceneImpl)

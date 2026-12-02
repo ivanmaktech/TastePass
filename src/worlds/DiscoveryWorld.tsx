@@ -42,7 +42,7 @@ export function DiscoveryWorld({ highlight = null }: { highlight?: string | null
         </GlassPanel>
       ) : (
         <>
-          <p data-pending-section className="mb-3 px-1 text-[11px] font-bold uppercase tracking-wider text-ink-faint">
+          <p data-pending-section className="mb-3 px-1 text-xs font-bold uppercase tracking-wider text-ink-faint">
             Your garden · {learned.length} discovered
           </p>
           <div className="grid gap-3 grid-cols-1">
@@ -52,7 +52,7 @@ export function DiscoveryWorld({ highlight = null }: { highlight?: string | null
                 layout
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="rounded-3xl border border-white/60 bg-gradient-to-br from-white/70 to-emerald-50/60 p-4 shadow-glass backdrop-blur-xl"
+                className="rounded-3xl border border-white/60 bg-gradient-to-br from-white/70 to-emerald-50/60 p-4 shadow-glass backdrop-blur-md"
               >
                 <button
                   onClick={() => setSelected(p)}
@@ -63,7 +63,7 @@ export function DiscoveryWorld({ highlight = null }: { highlight?: string | null
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-semibold text-ink">{p.label}</span>
-                    <span className="mt-0.5 block text-[11px] text-ink-soft">
+                    <span className="mt-0.5 block text-xs text-ink-soft">
                       {p.status === 'pending' ? '⏳ Awaiting confirmation' : `💎 Confirmed · ${Math.round(p.confidence * 100)}% confidence`}
                     </span>
                   </span>
@@ -73,13 +73,13 @@ export function DiscoveryWorld({ highlight = null }: { highlight?: string | null
                 {/* evidence + confirm/reject inline for pending */}
                 {p.status === 'pending' && (
                   <div className="mt-3 rounded-2xl bg-white/60 p-3">
-                    <p className="text-[11px] font-semibold text-ink">Why did we suggest this?</p>
-                    {p.reason && <p className="mt-1 text-[11px] leading-relaxed text-ink-soft">• {p.reason}</p>}
+                    <p className="text-xs font-semibold text-ink">Why did we suggest this?</p>
+                    {p.reason && <p className="mt-1 text-xs leading-relaxed text-ink-soft">• {p.reason}</p>}
                     <div className="mt-2.5 flex gap-2">
-                      <GlassButton className="!py-1.5 !text-[11px] !bg-gradient-to-r !from-emerald-400 !to-emerald-300 !text-white !shadow-glow" onClick={() => confirmPreference(p.id)}>
+                      <GlassButton className="!py-1.5 !text-xs !bg-gradient-to-r !from-emerald-400 !to-emerald-300 !text-white !shadow-glow" onClick={() => confirmPreference(p.id)}>
                         ✓ Confirm preference
                       </GlassButton>
-                      <GlassButton variant="ghost" className="!py-1.5 !text-[11px]" onClick={() => removePreference(p.id)}>
+                      <GlassButton variant="ghost" className="!py-1.5 !text-xs" onClick={() => removePreference(p.id)}>
                         ✕ Not my preference
                       </GlassButton>
                     </div>
