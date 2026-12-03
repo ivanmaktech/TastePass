@@ -7,14 +7,14 @@ import * as THREE from 'three'
 // conifer + round trees, tiny people, roads, beaches.
 
 export const DIORAMA = {
-  sea: '#4fb3c9',
-  seaDeep: '#3f9db4',
+  sea: '#376b7e',
+  seaDeep: '#2e5a6b',
   sand: '#f2e3c2',
   grassLight: '#cfe3b0',
   grass: '#b5d494',
   grassDeep: '#9cc37c',
   terrain: '#e8d9b8',
-  cliff: '#d9c9a8',
+  cliff: '#b5a38c',
   roofRed: '#d96a4f',
   roofOrange: '#e8935a',
   roofTerracotta: '#c65f45',

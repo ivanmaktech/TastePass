@@ -15,7 +15,6 @@ import {
   Gazebo,
   HoloPanel,
   LearningTree,
-  Planet,
   Sea,
   Spinner,
 } from './Islands'
@@ -227,7 +226,7 @@ import {
   useScatter,
 } from './Diorama'
 import { PalmTree, TransitLine } from './MalaysiaLandmarks'
-import { KLCCPetronasComplex, KLCCSkylineCluster, KLCCPark, YellowJunctionMarkings, PerimeterStreetlights, KLCCCityBlocks } from './KLCCSkyline'
+import { KLCCPetronasComplex, KLCCSkylineCluster, KLCCPark, YellowJunctionMarkings, PerimeterStreetlights, KLCCCityBlocks, WaterfrontDetails, EastCourtyard, HeritageGallery, GlassPavilion, NWCommercialBlock, BoulevardShophouses } from './KLCCSkyline'
 import {
   ATM,
   BroadcastTower,
@@ -281,17 +280,13 @@ function HomeIslandContent({
       {/* green perimeter planter strips outside the monorail ring */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 3.20, 0]}>
         <ringGeometry args={[9.3, 9.7, 40]} />
-        <meshStandardMaterial color="#4ade80" />
+        <meshStandardMaterial color="#589456" />
       </mesh>
       {/* small perimeter trees via instancing — 24 around the planter ring */}
       <instancedMesh
-        args={[undefined as never, undefined as never, 24]}
+        args={[new THREE.IcosahedronGeometry(0.18, 0), new THREE.MeshStandardMaterial({ color: '#3f7d4c', flatShading: true }), 24]}
         ref={(mesh: THREE.InstancedMesh | null) => {
           if (!mesh) return
-          const geo = new THREE.IcosahedronGeometry(0.18, 0)
-          const mat = new THREE.MeshStandardMaterial({ color: '#22c55e', flatShading: true })
-          mesh.geometry = geo
-          mesh.material = mat
           const m = new THREE.Matrix4()
           for (let i = 0; i < 24; i++) {
             const a = (i / 24) * Math.PI * 2
@@ -307,7 +302,7 @@ function HomeIslandContent({
       />
 
       {/* asphalt avenues radiating to the 4 bridges (dark slate + white dashes) */}
-      <Road position={[0, 3.16, -3.9]} length={9.4} width={0.9} /> {/* north segment: stops at park edge */}
+      <Road position={[0, 3.16, -2.5]} length={6.6} width={0.9} /> {/* north boulevard: terminates at ring road */}
       <Road position={[0, 3.16, 0]} length={17.5} width={0.9} rotationY={Math.PI / 2} />
       {/* boulevard loop: ring road connecting the four radial avenues */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 3.21, 0]}>
@@ -319,7 +314,7 @@ function HomeIslandContent({
         <meshStandardMaterial color="#f8fafc" /> {/* white centre lane on the loop */}
       </mesh>
       {/* radial connectors from the loop toward each bridge (N/E/S/W) */}
-      <Road position={[0, 3.16, 8.85]} length={6.5} width={0.55} /> {/* south connector: park edge → bridge */}
+      <Road position={[0, 3.16, 9.4]} length={5.3} width={0.55} /> {/* S connector: ring outer → bridge */}
       <Road position={[0, 3.16, -9.6]} length={4.8} width={0.55} /> {/* reaches N bridge */}
       <Road position={[9.5, 3.16, 0]} length={5.8} width={0.55} rotationY={Math.PI / 2} /> {/* reaches E bridge */}
       <Road position={[-9.5, 3.16, 0]} length={5.8} width={0.55} rotationY={Math.PI / 2} /> {/* reaches W bridge */}
@@ -337,6 +332,11 @@ function HomeIslandContent({
       {/* SOUTH sector — KLCC Park + Lake Symphony (in front of Suria podium) */}
       <KLCCPark />
       <KLCCCityBlocks />
+      <EastCourtyard />
+      <HeritageGallery />
+      <GlassPavilion />
+      <NWCommercialBlock />
+      <BoulevardShophouses />
       <PerimeterStreetlights />
 
       {/* elevated monorail ring (R = 8.8) with stations + white/blue 3-car train */}
@@ -386,26 +386,39 @@ function HomeIslandContent({
                 <meshStandardMaterial color={colors[w.id]} emissive={colors[w.id]} emissiveIntensity={0.8} transparent opacity={0.35} side={THREE.DoubleSide} />
               </mesh>
             </Clickable>
-            <Html center position={[0, 4.3, 0]} zIndexRange={[10, 0]} style={{ fontSize: "13px" }}>
+            <Html center position={[0, 4.5, 0]} zIndexRange={[10, 0]} style={{ fontSize: "10px" }}>
               <div
                 onClick={(e) => {
                   e.stopPropagation()
                   onNavigate(w.id)
                 }}
-                className={`flex items-center gap-2 whitespace-nowrap rounded-full border-2 border-white shadow-md ${
-                  active === w.id
-                    ? 'bg-[#3a3440] text-white'
-                    : 'border border-white/70 bg-white/95 text-[#3a3440]'
-                }`}
-                style={{
-                  cursor: 'pointer',
-                  fontSize: '13px',
-                  fontWeight: 700,
-                  padding: '8px 16px',
-                  whiteSpace: 'nowrap',
-                }}
+                style={{ cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center' }}
               >
-                {w.icon} {w.name} Gateway
+                {/* compact editorial map pin */}
+                <div
+                  className={`flex items-center gap-1.5 whitespace-nowrap rounded-full font-semibold tracking-tight ${
+                    active === w.id
+                      ? 'bg-[#fdfbf7] text-slate-800 border border-[#3a3440]'
+                      : 'bg-[#fdfbf7]/95 text-slate-800 border border-stone-200/80'
+                  }`}
+                  style={{
+                    fontSize: '9px',
+                    fontWeight: 600,
+                    padding: '2px 6px',
+                    whiteSpace: 'nowrap',
+                    boxShadow: '0 2px 6px rgba(58,52,64,0.15)',
+                  }}
+                >
+                  <span aria-hidden style={{ fontSize: '13px' }}>{w.icon}</span> {w.name}
+                </div>
+                {/* stem + dot pointing to the bridge */}
+                <div style={{ width: '2px', height: '10px', background: 'rgba(58,52,64,0.45)' }} />
+                <div style={{
+                  width: '7px', height: '7px', borderRadius: '50%',
+                  background: colors[w.id],
+                  border: '1.5px solid #fdfbf7',
+                  boxShadow: '0 1px 4px rgba(58,52,64,0.3)',
+                }} />
               </div>
             </Html>
           </group>
@@ -852,8 +865,6 @@ function ObservatoryIslandContent({
           {p.c < 0.5 ? <Pine position={[0, 0, 0]} scale={0.8 + p.c * 0.6} color="#6f9f7f" /> : <RoundTree position={[0, 0, 0]} scale={0.75 + p.c * 0.5} />}
         </group>
       ))}
-      <Planet position={[-4.5, 4, -2]} color="#c4b5fd" scale={0.9} />
-      <Planet position={[4.5, 5, -3]} color="#9fd8e8" scale={0.7} />
     </group>
   )
 
@@ -967,57 +978,51 @@ function UniverseSceneImpl({
       gl={{ antialias: true, alpha: true, stencil: false, depth: true, powerPreference: 'high-performance' }}
       style={{ position: 'absolute', inset: 0, zIndex: 0 }}
     >
-      <color attach="background" args={['#9fd3ea']} />
-      <fog attach="fog" args={['#bae6fd', 180, 420]} />
-      <ambientLight intensity={0.55} />
-      <hemisphereLight args={['#e0f2fe', '#fef3c7', 1.1]} />
-      <directionalLight position={[24, 34, 14]} intensity={1.8} color="#fffbeb" castShadow shadow-mapSize={[512, 512]} />
+      <color attach="background" args={['#d8ecee']} />
+      <fog attach="fog" args={['#d4eaee', 110, 260]} />
+      <ambientLight intensity={0.5} />
+      <hemisphereLight args={['#fff6e5', '#cbbba0', 0.85]} />
+      <directionalLight
+        position={[35, 55, 30]}
+        intensity={1.8}
+        color="#fff1d6"
+        castShadow
+        shadow-mapSize={[1024, 1024]}
+        shadow-bias={-0.0005}
+      >
+        <orthographicCamera attach="shadow-camera" args={[-45, 45, 45, -45, 0.1, 200]} />
+      </directionalLight>
       <Suspense fallback={null}>
         <SoftShadows />
         <Clouds material={THREE.MeshBasicMaterial}>
-          <Cloud position={[-10, 11, -8]} speed={0.15} opacity={0.5} bounds={[10, 2, 4]} color="#ffffff" />
-          <Cloud position={[16, 13, -16]} speed={0.1} opacity={0.45} bounds={[12, 2, 4]} color="#ffffff" />
-          <Cloud position={[0, 15, 10]} speed={0.08} opacity={0.35} bounds={[14, 2, 4]} color="#fbe9f4" />
+          <Cloud position={[-14, 12, -55]} speed={0.15} opacity={0.32} bounds={[10, 2, 4]} color="#ffffff" />
+          <Cloud position={[20, 14, -60]} speed={0.1} opacity={0.3} bounds={[12, 2, 4]} color="#ffffff" />
+          <Cloud position={[0, 16, 12]} speed={0.08} opacity={0.28} bounds={[14, 2, 4]} color="#fbe9f4" />
         </Clouds>
         <Sea />
-        {/* backdrop hills like reference */}
-        <group position={[0, 0, -55]}>
-          <mesh castShadow receiveShadow position={[0, 6, 0]}>
-            <sphereGeometry args={[28, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
-            <meshStandardMaterial color='#8fbb8a' flatShading />
-          </mesh>
-          <mesh castShadow receiveShadow position={[-30, 4, 8]}>
-            <sphereGeometry args={[20, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
-            <meshStandardMaterial color='#7fae7c' flatShading />
-          </mesh>
-          <mesh castShadow receiveShadow position={[32, 5, 6]}>
-            <sphereGeometry args={[22, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
-            <meshStandardMaterial color='#86b584' flatShading />
-          </mesh>
-        </group>
-        <group position={[-60, 0, 20]}>
-          <mesh castShadow receiveShadow position={[0, 5, 0]}>
-            <sphereGeometry args={[18, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
-            <meshStandardMaterial color='#8fbb8a' flatShading />
-          </mesh>
-        </group>
-        <group position={[62, 0, 18]}>
-          <mesh castShadow receiveShadow position={[0, 6, 0]}>
-            <sphereGeometry args={[20, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
-            <meshStandardMaterial color='#7fae7c' flatShading />
-          </mesh>
-        </group>
-        <Boats />
-        <Chunk position={[-10, -0.4, -18]} size={0.9} color="#9a8f9e" />
+        {/* Sea — expanded ocean plane for seamless horizon */}
+        {/* subtle low-profile misty atolls far on the horizon (below the fog line) */}
+        {[
+          { p: [-95, 0, -110], s: 14, c: '#a8c4b8' },
+          { p: [105, 0, -95], s: 11, c: '#9fb9ae' },
+          { p: [-115, 0, 60], s: 12, c: '#a4bfb4' },
+          { p: [110, 0, 70], s: 10, c: '#9fb9ae' },
+        ].map((a, i) => (
+          <group key={i} position={[a.p[0], 0, a.p[2]]}>
+            <mesh position={[0, a.s * 0.18, 0]}>
+              <sphereGeometry args={[a.s, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
+              <meshStandardMaterial color={a.c} flatShading />
+            </mesh>
+          </group>
+        ))}
+                <Boats />
         {/* small satellite islands */}
         <SatelliteIsland position={[-38, 0, 22]} seed={1} />
         <SatelliteIsland position={[40, 0, 26]} seed={2} />
         <SatelliteIsland position={[0, 0, 42]} seed={3} />
         <SatelliteIsland position={[-52, 0, -10]} seed={4} />
         <SatelliteIsland position={[55, 0, -6]} seed={5} />
-        <Chunk position={[16, -0.5, 8]} size={0.7} color="#9a8f9e" />
-        <Chunk position={[40, -0.4, 4]} size={1.1} color="#9a8f9e" />
-        <Chunk position={[-40, -0.5, -4]} size={0.8} color="#9a8f9e" />
+        <WaterfrontDetails islands={[{ x: -20.8, z: -9.8 }, { x: 20.8, z: -9.8 }, { x: -18.2, z: 14 }, { x: 18.7, z: 13.3 }]} />
         <Chunk position={[8, -0.5, -34]} size={1.0} color="#9a8f9e" />
 
         {/* bridges */}

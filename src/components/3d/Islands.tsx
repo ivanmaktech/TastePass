@@ -37,8 +37,8 @@ export function Clickable({
 export function Sea() {
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]} receiveShadow>
-      <circleGeometry args={[90, 64]} />
-      <meshStandardMaterial color="#4fb3c9" />
+      <circleGeometry args={[1250, 64]} />
+      <meshStandardMaterial color="#376b7e" roughness={0.35} />
     </mesh>
   )
 }
