@@ -755,7 +755,7 @@ export function TransitLine({
           <group key={i} position={[0, 0.22, dz]}>
             <mesh castShadow>
               <boxGeometry args={[0.34, 0.34, 0.42]} />
-              <meshStandardMaterial color={i === 1 ? '#f5eee0' : trainColor} flatShading />
+              <meshStandardMaterial color={i === 1 ? '#3b82f6' : trainColor} flatShading />
             </mesh>
             {/* windows */}
             <mesh position={[0.18, 0.05, 0]}>

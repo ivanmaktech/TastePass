@@ -25,8 +25,8 @@ export const DIORAMA = {
   treePine: '#7aa85f',
   treeRound: '#8fbf6f',
   treeDark: '#5f8f4f',
-  road: '#8a8f98',
-  roadLine: '#f2ede0',
+  road: '#334155',
+  roadLine: '#f8fafc',
   people: ['#e2604f', '#f5c542', '#5b9bd5', '#77c97a', '#8b6fc9', '#f2b8c6'],
 }
 
@@ -387,19 +387,71 @@ export function HexSlab({
 }
 
 /** Dense scattering helper: pseudo-random but stable positions inside a disc. */
-export function useScatter(count: number, radius: number, seed = 1) {
+export function useScatter(
+  count: number,
+  radius: number,
+  seed = 1,
+  /** direction (unit-ish vector) of the bridge approach corridor in local coords */
+  bridgeDir?: [number, number],
+  /** half-width of the corridor kept prop-free, and min pairwise spacing */
+  opts?: {
+    corridorWidth?: number
+    minSpacing?: number
+    /** exclusion points: props keep >= clear distance from each (screens, buildings) */
+    avoidPoints?: Array<{ x: number; z: number; clear: number }>
+  },
+) {
   return useMemo(() => {
     let s = seed * 9301
     const rand = () => {
       s = (s * 9301 + 49297) % 233280
       return s / 233280
     }
-    return Array.from({ length: count }, () => {
+    const cw = opts?.corridorWidth ?? 0
+    const minSp = opts?.minSpacing ?? 0
+    const avoid = opts?.avoidPoints ?? []
+    // normalize bridge direction
+    let bx = 0, bz = 0
+    if (bridgeDir) {
+      const len = Math.hypot(bridgeDir[0], bridgeDir[1]) || 1
+      bx = bridgeDir[0] / len
+      bz = bridgeDir[1] / len
+    }
+    const out: Array<{ x: number; z: number; rot: number; c: number }> = []
+    let guard = 0
+    while (out.length < count && guard < count * 60) {
+      guard++
       const a = rand() * Math.PI * 2
       const r = Math.sqrt(rand()) * radius
-      return { x: Math.cos(a) * r, z: Math.sin(a) * r, rot: rand() * Math.PI * 2, c: rand() }
-    })
-  }, [count, radius, seed])
+      const x = Math.cos(a) * r
+      const z = Math.sin(a) * r
+      // bridge corridor exclusion: distance from the center line along bridgeDir
+      if (bridgeDir) {
+        const along = x * bx + z * bz // projection onto corridor direction
+        const perp = Math.abs(x * -bz + z * bx) // lateral distance from center line
+        if (along > 0.5 && perp < cw) continue // inside the approach corridor — push aside (reject & resample)
+      }
+      // exclusion points (holo screens, buildings)
+      let clash = false
+      for (const ap of avoid) {
+        if (Math.hypot(x - ap.x, z - ap.z) < ap.clear) { clash = true; break }
+      }
+      if (clash) continue
+      // pairwise min spacing
+      for (const p of out) {
+        if (Math.hypot(x - p.x, z - p.z) < minSp) { clash = true; break }
+      }
+      if (clash) continue
+      out.push({ x, z, rot: rand() * Math.PI * 2, c: rand() })
+    }
+    // fill any remainder (heavily blocked boards) without corridor/spacing constraints
+    while (out.length < count) {
+      const a = rand() * Math.PI * 2
+      const r = Math.sqrt(rand()) * radius
+      out.push({ x: Math.cos(a) * r, z: Math.sin(a) * r, rot: rand() * Math.PI * 2, c: rand() })
+    }
+    return out
+  }, [count, radius, seed, bridgeDir?.[0], bridgeDir?.[1], opts?.corridorWidth, opts?.minSpacing])
 }
 
 /** Wooden plank footbridge between two points, with optional glowing lanterns. */
@@ -552,8 +604,9 @@ export function TechTunnel({
     const m = a.clone().lerp(b, 0.5)
     m.y -= bend
     const c = new THREE.QuadraticBezierCurve3(a, m, b)
-    const n = 9
-    const pts = Array.from({ length: n }, (_, i) => c.getPoint(0.08 + (i / (n - 1)) * 0.84))
+    // 4 slim support arches evenly spaced along the span
+    const archTs = [0.2, 0.4, 0.6, 0.8]
+    const pts = archTs.map((t) => c.getPoint(t))
     return { curve: c, ringPts: pts }
   }, [from, to, bend])
 

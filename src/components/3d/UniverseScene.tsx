@@ -4,21 +4,20 @@ import { Html, OrbitControls, Cloud, Clouds, SoftShadows } from '@react-three/dr
 import * as THREE from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import {
-  Sea,
   FloatingIsland,
-  Tree,
   Crystal,
+  Tree,
   House,
+  Bobber,
   Chunk,
-  CrystalFountain,
+  Clickable,
   Coin,
   Gazebo,
-  LearningTree,
   HoloPanel,
+  LearningTree,
   Planet,
-  Bobber,
+  Sea,
   Spinner,
-  Clickable,
 } from './Islands'
 
 export type WorldId = 'home' | 'dna' | 'marketplace' | 'garden' | 'observatory'
@@ -34,10 +33,10 @@ export interface WorldDef {
 
 export const worlds: WorldDef[] = [
   { id: 'home', name: 'Home Island', icon: '🏝️', description: 'The Enchanted Capital', position: [0, 0, 0], color: '#a78bfa' },
-  { id: 'dna', name: 'DNA Sanctuary', icon: '💎', description: 'The Crystal Kingdom', position: [-17, 2, -8], color: '#b79bef' },
-  { id: 'marketplace', name: 'Marketplace Realm', icon: '🏬', description: 'The Golden Trade Kingdom', position: [17, 1, -8], color: '#f5c542' },
-  { id: 'garden', name: 'Discovery Garden', icon: '🌸', description: 'The Living Forest', position: [-13, -1, 10], color: '#5fd68f' },
-  { id: 'observatory', name: 'Insight Observatory', icon: '🔭', description: 'The Celestial Kingdom', position: [14, 2, 10], color: '#9fd8e8' },
+  { id: 'dna', name: 'DNA Sanctuary', icon: '💎', description: 'The Crystal Kingdom', position: [-20.8, 1, -9.8], color: '#b79bef' },
+  { id: 'marketplace', name: 'Marketplace Realm', icon: '🏬', description: 'The Golden Trade Kingdom', position: [20.8, 1, -9.8], color: '#f5c542' },
+  { id: 'garden', name: 'Discovery Garden', icon: '🌸', description: 'The Living Forest', position: [-18.2, 1, 14], color: '#5fd68f' },
+  { id: 'observatory', name: 'Insight Observatory', icon: '🔭', description: 'The Celestial Kingdom', position: [18.7, 1, 13.3], color: '#9fd8e8' },
 ]
 
 export interface LandmarkInfo {
@@ -96,8 +95,8 @@ function CameraRig({ active, controlsRef }: { active: WorldId; controlsRef: Reac
   useFrame((_, delta) => {
     const world = worlds.find((w) => w.id === active)!
     if (active === 'home') {
-      target.set(0, 13, 21)
-      lookAt.set(0, 0.5, 0)
+      target.set(0, 34, 53) // +16%: all 4 outer islands + shoreline rings + towers in frame
+      lookAt.set(0, 4.0, 0)
     } else {
       const [x, y, z] = world.position
       target.set(x + 7, y + 8, z + 13)
@@ -147,12 +146,19 @@ function Bridge({
   active: WorldId
   transition: number // 0..1 progress after selection
 }) {
-  const home: [number, number, number] = [0, 1.4, 0]
-  const [x, y, z] = world.position
-  const to: [number, number, number] = [x, y + 1.2, z]
+  const [x, , z] = world.position
+  // Bridge spans the full water gap:
+  //   start = central island platform edge (radius 12.4, top y 3.17)
+  //   end   = outer island deck, 8% short of center so the tube lands ON the platform
+  //           top (y 1.45) instead of diving deep into the island interior.
+  const dist = Math.hypot(x, z)
+  const dx = x / dist
+  const dz = z / dist
+  const from: [number, number, number] = [dx * 12.4, 3.2, dz * 12.4]
+  const to: [number, number, number] = [x - dx * 6.1, 2.3, z - dz * 6.1]
   const lit = active === world.id && transition > 0
   const litProgress = active === world.id ? Math.min(1, transition * 1.4) : 0
-  return <TechTunnel from={home} to={to} color={world.color} lit={lit} litProgress={litProgress} bend={0.6} />
+  return <TechTunnel from={from} to={to} color={world.color} lit={lit} litProgress={litProgress} bend={0.6} />
 }
 
 function TravellingParticles({ world, active, transition }: { world: WorldDef; active: WorldId; transition: number }) {
@@ -166,9 +172,12 @@ function TravellingParticles({ world, active, transition }: { world: WorldDef; a
     const show = active === world.id && transition > 0
     ref.current.visible = show
     if (!show) return
-    const a = new THREE.Vector3(0, 1.4, 0)
-    const [x, y, z] = world.position
-    const b = new THREE.Vector3(x, y + 1.2, z)
+    const [x, , z] = world.position
+    const dist = Math.hypot(x, z)
+    const dx = x / dist
+    const dz = z / dist
+    const a = new THREE.Vector3(dx * 12.4, 3.2, dz * 12.4)
+    const b = new THREE.Vector3(x - dx * 6.1, 2.3, z - dz * 6.1)
     const m = a.clone().lerp(b, 0.5)
     m.y -= 1.4
     const curve = new THREE.QuadraticBezierCurve3(a, m, b)
@@ -193,48 +202,47 @@ function TravellingParticles({ world, active, transition }: { world: WorldDef; a
 // ---------------- Island contents (diorama city edition) ----------------
 
 import {
-  DIORAMA,
-  HexSlab,
-  TinyHouse,
-  PublicBuilding,
-  TowerBlock,
-  Pine,
-  RoundTree,
-  Road,
-  TinyPerson,
-  Bench,
   BeachSet,
+  Bench,
   Buoy,
-  WindTurbine,
-  RefLighthouse,
-  useScatter,
-  TechTunnel,
-  SatelliteIsland,
+  CoinFountain,
   CrystalFlower,
-  SpiceStall,
-  GardenLantern,
   Fireflies,
   FloatingStars,
-  CoinFountain,
+  GardenLantern,
+  HexSlab,
+  Pine,
+  PublicBuilding,
+  RefLighthouse,
+  Road,
+  RoundTree,
+  SatelliteIsland,
+  SpiceStall,
+  TinyHouse,
+  TinyPerson,
+  TowerBlock,
+  WindTurbine,
+  DIORAMA,
+  TechTunnel,
+  useScatter,
 } from './Diorama'
-import { PalmTree, PetronasTowers, Menara118, Exchange106, TinyCar, KLTower, DrivingCar, Roundabout, ShopStreet, TransitLine, HotelTower, MarketPavilion, StreetShop } from './MalaysiaLandmarks'
+import { PalmTree, TransitLine } from './MalaysiaLandmarks'
+import { KLCCPetronasComplex, KLCCSkylineCluster, KLCCPark, YellowJunctionMarkings, PerimeterStreetlights, KLCCCityBlocks } from './KLCCSkyline'
 import {
-  DepartmentStore,
-  Warehouse,
-  DeliveryTruck,
-  ShoppingCart,
-  Parcels,
   ATM,
-  Billboard,
-  DeliveryDrone,
-  Containers,
-  Greenhouse,
-  FlowerStall,
-  DataCenter,
-  RadarTower,
   BroadcastTower,
+  Containers,
+  DataCenter,
+  DeliveryDrone,
+  DeliveryTruck,
+  DepartmentStore,
+  FlowerStall,
+  Greenhouse,
+  Parcels,
+  RadarTower,
   SaleSign,
-  ParkingLot,
+  ShoppingCart,
+  Warehouse,
 } from './ShoppingProps'
 
 /** Numbered pill label like the reference map. */
@@ -247,259 +255,110 @@ function HomeIslandContent({
   confirmedCount: number
 }) {
   const dests = worlds.filter((w) => w.id !== 'home')
-  const scatter = useScatter(190, 8.4, 7)
+  // KLCC layout zones (monorail radius R = 8.8, track clearance => buildings <= R - 4.5 = 4.3)
+  // Verified spacing: every building center >= 3.9 units from every other.
   return (
     <group>
-      {/* main terrain — enlarged city footprint */}
+      {/* main terrain — city footprint */}
       <group scale={2.4}>
-        <HexSlab position={[0, 0, 0]} radius={5} height={0.9} color='#cdd4c2' cliff='#b8bfa8' />
+        <HexSlab position={[0, 0, 0]} radius={5} height={0.9} color='#d6d9cc' cliff='#b8bfa8' />
       </group>
       {/* beaches ring */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.12, 0]}>
         <ringGeometry args={[10.5, 11.8, 28]} />
         <meshStandardMaterial color={DIORAMA.sand} />
       </mesh>
+      {/* shoreline foam trim */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]}>
+        <ringGeometry args={[11.7, 12.15, 32]} />
+        <meshStandardMaterial color="#ffffff" transparent opacity={0.65} />
+      </mesh>
+      {/* outer deck promenade border: light-stone ring just inside the sand */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 3.19, 0]}>
+        <ringGeometry args={[10.2, 11.4, 40]} />
+        <meshStandardMaterial color="#e8e2d0" />
+      </mesh>
+      {/* green perimeter planter strips outside the monorail ring */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 3.20, 0]}>
+        <ringGeometry args={[9.3, 9.7, 40]} />
+        <meshStandardMaterial color="#4ade80" />
+      </mesh>
+      {/* small perimeter trees via instancing — 24 around the planter ring */}
+      <instancedMesh
+        args={[undefined as never, undefined as never, 24]}
+        ref={(mesh: THREE.InstancedMesh | null) => {
+          if (!mesh) return
+          const geo = new THREE.IcosahedronGeometry(0.18, 0)
+          const mat = new THREE.MeshStandardMaterial({ color: '#22c55e', flatShading: true })
+          mesh.geometry = geo
+          mesh.material = mat
+          const m = new THREE.Matrix4()
+          for (let i = 0; i < 24; i++) {
+            const a = (i / 24) * Math.PI * 2
+            m.compose(
+              new THREE.Vector3(Math.cos(a) * 9.5, 3.35, Math.sin(a) * 9.5),
+              new THREE.Quaternion().setFromEuler(new THREE.Euler(0, i, 0)),
+              new THREE.Vector3(1, 1.3, 1),
+            )
+            mesh.setMatrixAt(i, m)
+          }
+          mesh.instanceMatrix.needsUpdate = true
+        }}
+      />
 
-      {/* KL road grid — wide avenues + many cross streets */}
-      <Road position={[0, 0.93, 0]} length={17.5} width={0.9} />
-      <Road position={[0, 0.93, 0]} length={17.5} width={0.9} rotationY={Math.PI / 2} />
-      <Road position={[0, 0.93, -5.6]} length={17.5} width={0.55} rotationY={Math.PI / 2} />
-      <Road position={[0, 0.93, 5.6]} length={17.5} width={0.55} rotationY={Math.PI / 2} />
-      <Road position={[-5.6, 0.93, 0]} length={17.5} width={0.55} />
-      <Road position={[5.6, 0.93, 0]} length={17.5} width={0.55} />
-      <Road position={[0, 0.93, -3]} length={17.5} width={0.42} rotationY={Math.PI / 2} />
-      <Road position={[0, 0.93, 3]} length={17.5} width={0.42} rotationY={Math.PI / 2} />
-      <Road position={[-3, 0.93, 0]} length={17.5} width={0.42} />
-      <Road position={[3, 0.93, 0]} length={17.5} width={0.42} />
-      <Road position={[-7.8, 0.93, 2.4]} length={8} width={0.42} rotationY={Math.PI / 2} />
-      <Road position={[7.8, 0.93, -2.4]} length={8} width={0.42} rotationY={Math.PI / 2} />
-      <Road position={[-2.4, 0.93, -7.8]} length={8} width={0.42} />
-      <Road position={[2.4, 0.93, 7.8]} length={8} width={0.42} />
-      {/* living traffic — cars driving along the avenues */}
-      <DrivingCar from={[-8.2, 0.95, 0.28]} to={[8.2, 0.95, 0.28]} color="#e2604f" speed={0.55} />
-      <DrivingCar from={[8.2, 0.95, -0.28]} to={[-8.2, 0.95, -0.28]} color="#5b9bd5" speed={0.45} loopOffset={1.7} />
-      <DrivingCar from={[0.28, 0.95, 8.2]} to={[0.28, 0.95, -8.2]} color="#f5c542" speed={0.6} loopOffset={0.8} />
-      <DrivingCar from={[-0.28, 0.95, -8.2]} to={[-0.28, 0.95, 8.2]} color="#77c97a" speed={0.5} loopOffset={2.4} />
-      <DrivingCar from={[5.85, 0.95, 6.2]} to={[5.85, 0.95, -6.2]} color="#8b6fc9" speed={0.4} loopOffset={1.1} />
-      <DrivingCar from={[-5.85, 0.95, -6.2]} to={[-5.85, 0.95, 6.2]} color="#f2b8c6" speed={0.48} loopOffset={3.1} />
-      <DrivingCar from={[-7.2, 0.95, 0.28]} to={[7.2, 0.95, 0.28]} color="#f0975a" speed={0.62} loopOffset={2.8} />
-      <DrivingCar from={[0.28, 0.95, -7.2]} to={[0.28, 0.95, 7.2]} color="#5b9bd5" speed={0.53} loopOffset={4.2} />
+      {/* asphalt avenues radiating to the 4 bridges (dark slate + white dashes) */}
+      <Road position={[0, 3.16, -3.9]} length={9.4} width={0.9} /> {/* north segment: stops at park edge */}
+      <Road position={[0, 3.16, 0]} length={17.5} width={0.9} rotationY={Math.PI / 2} />
+      {/* boulevard loop: ring road connecting the four radial avenues */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 3.21, 0]}>
+        <ringGeometry args={[6.1, 6.75, 40]} />
+        <meshStandardMaterial color="#334155" />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 3.22, 0]}>
+        <ringGeometry args={[6.4, 6.45, 40]} />
+        <meshStandardMaterial color="#f8fafc" /> {/* white centre lane on the loop */}
+      </mesh>
+      {/* radial connectors from the loop toward each bridge (N/E/S/W) */}
+      <Road position={[0, 3.16, 8.85]} length={6.5} width={0.55} /> {/* south connector: park edge → bridge */}
+      <Road position={[0, 3.16, -9.6]} length={4.8} width={0.55} /> {/* reaches N bridge */}
+      <Road position={[9.5, 3.16, 0]} length={5.8} width={0.55} rotationY={Math.PI / 2} /> {/* reaches E bridge */}
+      <Road position={[-9.5, 3.16, 0]} length={5.8} width={0.55} rotationY={Math.PI / 2} /> {/* reaches W bridge */}
+      {/* yellow junction box markings at the KLCC crossroads */}
+      <YellowJunctionMarkings />
 
-      {/* roundabout with fountain at the main junction */}
-      <Roundabout position={[0, 0.93, 0]} radius={1.15} />
-
-      {/* shopping streets — colourful shophouses with glowing signs */}
-      <ShopStreet position={[-2.6, 0.93, 4.7]} length={3.6} rotationY={0} />
-      <ShopStreet position={[2.6, 0.93, 4.7]} length={3.6} rotationY={0} />
-      <ShopStreet position={[6.1, 0.93, -1.4]} length={3.2} rotationY={Math.PI / 2} />
-      <ShopStreet position={[-6.1, 0.93, -1.4]} length={3.2} rotationY={Math.PI / 2} />
-
-      {/* second roundabout at the east junction */}
-      <Roundabout position={[6.4, 0.93, 0]} radius={0.95} />
-
-      {/* expanded skyline — outer district towers */}
-      <group position={[-8.2, 0.93, -4.4]}>
-        <TowerBlock position={[0, 0, 0]} height={1.9} wall="#eef0f4" roof={DIORAMA.roofRed} />
-        <TowerBlock position={[0.95, 0, 0.5]} height={1.4} wall="#f2ede0" roof={DIORAMA.roofOrange} />
-        <TowerBlock position={[-0.95, 0, 0.5]} height={1.2} wall="#f7f1e3" roof={DIORAMA.roofTerracotta} />
-        <StreetShop position={[0.4, 0, 1.6]} rotationY={0.3} color="#f0975a" />
-      </group>
-      <group position={[8.2, 0.93, 4.4]}>
-        <TowerBlock position={[0, 0, 0]} height={1.8} wall="#f2ede0" roof={DIORAMA.roofOrange} />
-        <TowerBlock position={[-0.95, 0, 0.5]} height={1.3} wall="#eef0f4" roof={DIORAMA.roofTerracotta} />
-        <StreetShop position={[0.6, 0, 1.6]} rotationY={-0.4} color="#77c97a" />
-      </group>
-      <group position={[-8.2, 0.93, 4.4]}>
-        <PublicBuilding position={[0, 0, 0]} scale={1} wall={DIORAMA.wallYellow} roof={DIORAMA.roofRed} rotationY={0.3} />
-        <TowerBlock position={[1.1, 0, 0.4]} height={1.1} wall="#f7f1e3" roof={DIORAMA.roofOrange} />
-        <TinyHouse position={[-1.1, 0, 0.4]} rotationY={-0.5} roof={DIORAMA.roofRed} wall={DIORAMA.wallPink} />
-      </group>
-      <group position={[8.2, 0.93, -4.4]}>
-        <TowerBlock position={[0, 0, 0]} height={1.6} wall="#eef0f4" roof={DIORAMA.roofRed} />
-        <PublicBuilding position={[0.95, 0, 0.4]} scale={0.75} wall={DIORAMA.wallBlue} roof={DIORAMA.roofOrange} rotationY={-0.3} />
-        <StreetShop position={[-0.9, 0, 1.4]} rotationY={0.5} color="#8b6fc9" />
-      </group>
-
-      {/* more hotels */}
-      <HotelTower position={[6.8, 0.93, 2.2]} scale={0.85} wall="#f2ede0" roof="#5b9bd5" />
-      <HotelTower position={[-6.6, 0.93, -5.4]} scale={0.9} wall={DIORAMA.wallBlue} roof="#f5c542" />
-
-      {/* more market pavilions + shops */}
-      <MarketPavilion position={[-4.6, 0.93, 2.6]} scale={0.8} rotationY={0.4} stripeColor="#77c97a" />
-      <StreetShop position={[-5.9, 0.93, -1.8]} rotationY={1.2} color="#f2b8c6" />
-      <StreetShop position={[5.9, 0.93, 1.9]} rotationY={-1.4} color="#f5c542" />
-      <StreetShop position={[-1.6, 0.93, 6.6]} rotationY={0.1} color="#f0975a" />
-      <StreetShop position={[1.7, 0.93, -6.6]} rotationY={3.1} color="#8b6fc9" />
-
-      {/* extra pedestrians in the outer districts */}
-      <group position={[7.4, 0.93, 2.8]}>
-        <TinyPerson position={[0, 0, 0]} color={DIORAMA.people[0]} />
-        <TinyPerson position={[0.4, 0, 0.3]} color={DIORAMA.people[3]} />
-        <TinyPerson position={[-0.4, 0, 0.5]} color={DIORAMA.people[5]} />
-      </group>
-      <group position={[-7.4, 0.93, -2.6]}>
-        <TinyPerson position={[0, 0, 0]} color={DIORAMA.people[1]} />
-        <TinyPerson position={[0.5, 0, 0.4]} color={DIORAMA.people[4]} />
+      {/* NORTH sector — Petronas Twin Towers + Suria KLCC (anchor, 5+ clear units around) */}
+      <group position={[0, 3.17, -1.6]}>
+        <KLCCPetronasComplex position={[0, 0, 0]} scale={[1.5, 1.125, 1.5]} />
       </group>
 
-      {/* street market bustle */}
-      <group position={[0, 0.93, 2.6]}>
-        <TinyPerson position={[0.4, 0, 0.4]} color={DIORAMA.people[0]} />
-        <TinyPerson position={[-0.4, 0, 0.5]} color={DIORAMA.people[2]} />
-        <TinyPerson position={[0.9, 0, 0.2]} color={DIORAMA.people[4]} />
-        <Bench position={[-1, 0, 0.2]} rotationY={0.9} />
-      </group>
-      <group position={[1.8, 0.93, -3.4]}>
-        <TinyPerson position={[0.2, 0, 0.3]} color={DIORAMA.people[1]} />
-        <TinyPerson position={[-0.5, 0, 0.4]} color={DIORAMA.people[5]} />
-        <TinyPerson position={[0.7, 0, 0.6]} color={DIORAMA.people[3]} />
-      </group>
+      {/* EAST & WEST flanking sectors — glass skyscrapers, >= 3.9 spacing, all <= 4.3 radius */}
+      <KLCCSkylineCluster />
 
-      {/* elevated LRT/MRT ring line with 4 stations + running train */}
+      {/* SOUTH sector — KLCC Park + Lake Symphony (in front of Suria podium) */}
+      <KLCCPark />
+      <KLCCCityBlocks />
+      <PerimeterStreetlights />
+
+      {/* elevated monorail ring (R = 8.8) with stations + white/blue 3-car train */}
       <TransitLine
         center={[0, 0.93, 0]}
         radius={8.8}
         height={2.6}
-        trainColor="#5b9bd5"
+        trainColor="#eef4fb"
         stationPositions={[Math.PI / 4, (3 * Math.PI) / 4, (5 * Math.PI) / 4, (7 * Math.PI) / 4]}
       />
 
-      {/* extra cross streets for a denser grid */}
-      <Road position={[-2.2, 0.93, -4.4]} length={9} width={0.4} />
-      <Road position={[2.2, 0.93, 4.4]} length={9} width={0.4} />
-      <Road position={[-6.2, 0.93, 2.2]} length={6} width={0.4} rotationY={Math.PI / 2} />
-      <Road position={[6.2, 0.93, -2.2]} length={6} width={0.4} rotationY={Math.PI / 2} />
-
-      {/* fill the remaining open blocks */}
-      <group position={[-5.4, 0.93, 1.4]}>
-        <TowerBlock position={[0, 0, 0]} height={1.3} wall="#f2ede0" roof={DIORAMA.roofOrange} />
-        <TinyHouse position={[0.9, 0, 0.4]} rotationY={-0.4} roof={DIORAMA.roofRed} wall={DIORAMA.wallPink} />
-        <RoundTree position={[-0.6, 0, 0.8]} scale={0.65} />
+      {/* a few pedestrians on the promenade for life (kept outside all footprints) */}
+      <group position={[2.4, 3.17, 2.4]}>
+        <TinyPerson position={[0, 0, 0]} color={DIORAMA.people[0]} />
+        <TinyPerson position={[0.4, 0, 0.3]} color={DIORAMA.people[3]} />
       </group>
-      <group position={[5.4, 0.93, 0.2]}>
-        <TowerBlock position={[0, 0, 0]} height={1.15} wall="#eef0f4" roof={DIORAMA.roofTerracotta} />
-        <TinyHouse position={[0.8, 0, 0.5]} rotationY={0.5} roof={DIORAMA.roofOrange} wall={DIORAMA.wallYellow} />
-        <Pine position={[-0.7, 0, 0.7]} scale={0.6} />
-      </group>
-      <group position={[-1.4, 0.93, -5]}>
-        <PublicBuilding position={[0, 0, 0]} scale={0.7} wall={DIORAMA.wallBlue} roof={DIORAMA.roofRed} rotationY={0.2} />
-        <TowerBlock position={[1.1, 0, 0.3]} height={1} wall="#f7f1e3" roof={DIORAMA.roofOrange} />
-        <TinyPerson position={[-0.5, 0, 0.8]} color={DIORAMA.people[5]} />
-      </group>
-      <group position={[1.8, 0.93, 5.4]}>
-        <PublicBuilding position={[0, 0, 0]} scale={0.65} wall={DIORAMA.wallPink} roof={DIORAMA.roofTerracotta} rotationY={-0.2} />
-        <TinyHouse position={[1, 0, 0.4]} rotationY={0.4} roof={DIORAMA.roofOrange} />
-        <TinyPerson position={[-0.6, 0, 0.7]} color={DIORAMA.people[2]} />
+      <group position={[-2.6, 3.17, 1.8]}>
+        <TinyPerson position={[0, 0, 0]} color={DIORAMA.people[1]} />
+        <TinyPerson position={[0.5, 0, 0.4]} color={DIORAMA.people[4]} />
       </group>
 
-      {/* KLCC — Petronas Twin Towers, the island's centerpiece */}
-      <group position={[-1.6, 0.93, -2.6]}>
-        <PetronasTowers position={[0, 0, 0]} scale={1.15} />
-        <TowerBlock position={[2.1, 0, 0.4]} height={1.2} wall="#eef0f4" roof={DIORAMA.roofOrange} />
-        <TowerBlock position={[-1.9, 0, 0.6]} height={1} wall="#f2ede0" roof={DIORAMA.roofTerracotta} />
-        <TinyPerson position={[1.2, 0, 1.2]} color={DIORAMA.people[2]} />
-        <TinyPerson position={[-0.6, 0, 1.5]} color={DIORAMA.people[0]} />
-        <RoundTree position={[1.8, 0, 1.4]} scale={0.7} />
-      </group>
-
-      {/* Menara 118 — tapered diamond tower */}
-      <group position={[3.6, 0.93, -3.2]}>
-        <Menara118 position={[0, 0, 0]} scale={0.9} />
-        <TinyPerson position={[1.2, 0, 0.8]} color={DIORAMA.people[4]} />
-        <Pine position={[-1.2, 0, 0.9]} scale={0.7} />
-      </group>
-
-      {/* city hall: big public building with dome */}
-      <group position={[2.6, 0.93, -2.4]} scale={1.35}>
-        <PublicBuilding position={[0, 0, 0]} scale={1.3} wall="#f7f1e3" roof={DIORAMA.roofTerracotta} />
-        <mesh castShadow position={[0, 1.05, 0]}>
-          <sphereGeometry args={[0.4, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
-          <meshStandardMaterial color={DIORAMA.roofOrange} flatShading />
-        </mesh>
-        <Pine position={[-1, 0, 0.8]} scale={0.8} />
-        <Pine position={[1, 0, 0.8]} scale={0.8} />
-      </group>
-
-      {/* residential quarter: tiny houses */}
-      <group position={[-2.8, 0.93, 2.6]} scale={1.3}>
-        <TinyHouse position={[0, 0, 0]} rotationY={0.4} />
-        <TinyHouse position={[0.9, 0, 0.5]} rotationY={-0.3} roof={DIORAMA.roofOrange} wall={DIORAMA.wallPink} />
-        <TinyHouse position={[-0.9, 0, 0.6]} rotationY={1} roof={DIORAMA.roofTerracotta} wall={DIORAMA.wallBlue} />
-        <TinyHouse position={[0.3, 0, 1.1]} rotationY={0.9} roof={DIORAMA.roofRed} wall={DIORAMA.wallYellow} />
-        <TinyPerson position={[0.6, 0, 0.2]} color={DIORAMA.people[3]} />
-        <TinyPerson position={[-0.4, 0, 1.2]} color={DIORAMA.people[4]} />
-        <Bench position={[1.6, 0, 0]} rotationY={0.7} />
-      </group>
-
-      {/* market square: stalls + fountain */}
-      <group position={[2.8, 0.93, 2.4]} scale={1.3}>
-        <TinyHouse position={[-0.6, 0, -0.4]} scale={0.7} roof={DIORAMA.roofOrange} wall={DIORAMA.wallYellow} />
-        <TinyHouse position={[0.6, 0, -0.4]} scale={0.7} roof={DIORAMA.roofRed} wall={DIORAMA.wallPink} />
-        <mesh castShadow position={[0, 0.25, 0.4]}>
-          <cylinderGeometry args={[0.45, 0.55, 0.35, 10]} />
-          <meshStandardMaterial color="#d9c9a8" flatShading />
-        </mesh>
-        <mesh position={[0, 0.45, 0.4]}>
-          <cylinderGeometry args={[0.35, 0.35, 0.1, 10]} />
-          <meshStandardMaterial color="#7fd8e8" transparent opacity={0.8} />
-        </mesh>
-        <CrystalFountain position={[0, 0.45, 0.4]} scale={0.45} />
-        <TinyPerson position={[0.8, 0, 0.9]} color={DIORAMA.people[1]} />
-        <TinyPerson position={[-0.7, 0, 0.8]} color={DIORAMA.people[5]} />
-      </group>
-
-      {/* park with trees & bench rows */}
-      <group position={[0, 0.93, 4.2]} scale={1.25}>
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]}>
-          <circleGeometry args={[1.6, 16]} />
-          <meshStandardMaterial color={DIORAMA.grassLight} />
-        </mesh>
-        <RoundTree position={[-0.8, 0, -0.5]} scale={0.9} />
-        <RoundTree position={[0.9, 0, -0.3]} scale={0.8} color={DIORAMA.treeDark} />
-        <Pine position={[0, 0, 0.9]} scale={0.9} />
-        <Bench position={[-1, 0, 0.4]} rotationY={1.2} />
-        <Bench position={[1.1, 0, 0.5]} rotationY={-1} />
-        <TinyPerson position={[0.3, 0, 0.2]} color={DIORAMA.people[0]} />
-      </group>
-
-      {/* wall-to-wall city — buildings everywhere, no bare grass */}
-      {scatter.map((p, i) => (
-        <group key={i} position={[p.x, 0.93, p.z]} rotation={[0, p.rot, 0]}>
-          {p.c < 0.32 ? (
-            <TowerBlock
-              position={[0, 0, 0]}
-              height={0.7 + p.c * 3.5}
-              wall={['#eef0f4', '#f2ede0', '#f7f1e3'][i % 3]}
-              roof={[DIORAMA.roofRed, DIORAMA.roofOrange, DIORAMA.roofTerracotta][i % 3]}
-            />
-          ) : p.c < 0.52 ? (
-            <StreetShop position={[0, 0, 0]} color={['#f0975a', '#77c97a', '#8b6fc9', '#5b9bd5', '#f2b8c6', '#f5c542'][i % 6]} />
-          ) : p.c < 0.62 ? (
-            <TinyHouse
-              position={[0, 0, 0]}
-              rotationY={p.rot}
-              roof={[DIORAMA.roofRed, DIORAMA.roofOrange, DIORAMA.roofTerracotta][i % 3]}
-              wall={[DIORAMA.wallCream, DIORAMA.wallPink, DIORAMA.wallBlue, DIORAMA.wallYellow][i % 4]}
-            />
-          ) : p.c < 0.72 ? (
-            <PublicBuilding
-              position={[0, 0, 0]}
-              scale={0.6 + p.c * 0.5}
-              wall={[DIORAMA.wallCream, DIORAMA.wallPink, DIORAMA.wallBlue, DIORAMA.wallYellow][i % 4]}
-              roof={[DIORAMA.roofRed, DIORAMA.roofOrange, '#5b6b8a', '#77c97a'][i % 4]}
-              rotationY={p.rot}
-            />
-          ) : p.c < 0.78 ? (
-            <TinyPerson position={[0, 0, 0]} color={DIORAMA.people[i % 6]} />
-          ) : p.c < 0.84 ? (
-            <Bench position={[0, 0, 0]} rotationY={p.rot} />
-          ) : (
-            <RoundTree position={[0, 0, 0]} scale={0.7 + p.c * 0.4} />
-          )}
-        </group>
-      ))}
-
-      {/* four gateways at island edge */}
+{/* four gateways at island edge */}
       {dests.map((w) => {
         const angle = Math.atan2(w.position[2], w.position[0])
         const gx = Math.cos(angle) * 8.6
@@ -527,20 +386,20 @@ function HomeIslandContent({
                 <meshStandardMaterial color={colors[w.id]} emissive={colors[w.id]} emissiveIntensity={0.8} transparent opacity={0.35} side={THREE.DoubleSide} />
               </mesh>
             </Clickable>
-            <Html center position={[0, 3.1, 0]} zIndexRange={[10, 0]}>
+            <Html center position={[0, 4.3, 0]} zIndexRange={[10, 0]} style={{ fontSize: "13px" }}>
               <div
                 onClick={(e) => {
                   e.stopPropagation()
                   onNavigate(w.id)
                 }}
-                className={`flex items-center gap-3 whitespace-nowrap rounded-full border-2 border-white shadow-md ${
+                className={`flex items-center gap-2 whitespace-nowrap rounded-full border-2 border-white shadow-md ${
                   active === w.id
                     ? 'bg-[#3a3440] text-white'
                     : 'border border-white/70 bg-white/95 text-[#3a3440]'
                 }`}
                 style={{
                   cursor: 'pointer',
-                  fontSize: '15px',
+                  fontSize: '13px',
                   fontWeight: 700,
                   padding: '8px 16px',
                   whiteSpace: 'nowrap',
@@ -552,133 +411,6 @@ function HomeIslandContent({
           </group>
         )
       })}
-
-      {/* TastePass department store */}
-      <Clickable onClick={() => {}}>
-        <DepartmentStore position={[2.8, 0.93, -2.6]} scale={1.15} accent="#e2604f" />
-      </Clickable>
-      <Billboard position={[1.2, 0.93, -3.6]} rotationY={0.6} color="#5b9bd5" />
-
-      {/* bank + ATM plaza */}
-      <group position={[4.6, 0.93, 0.6]}>
-        <PublicBuilding position={[0, 0, 0]} scale={0.8} wall="#f2dc9e" roof="#5b6b8a" rotationY={-0.4} />
-        <ATM position={[-0.9, 0, 0.8]} rotationY={0.5} />
-        <ATM position={[-0.6, 0, 0.9]} rotationY={0.5} />
-      </group>
-
-      {/* shopping street: trucks + parcels + sale signs */}
-      <DeliveryTruck position={[-1.2, 0.95, 3.4]} rotationY={1.2} color="#f0975a" />
-      <DeliveryTruck position={[0.8, 0.95, 3.2]} rotationY={-0.5} color="#5b9bd5" />
-      <Parcels position={[2, 0.93, 3.6]} count={5} seed={2} />
-      <SaleSign position={[-2.6, 0.93, 1.8]} rotationY={0.3} />
-      <ParkingLot position={[-4.8, 0.93, -0.6]} rotationY={0.3} />
-
-      {/* giant shopping cart statue by the fountain */}
-      <ShoppingCart position={[3.4, 0.93, 1.4]} scale={0.9} />
-
-      {/* delivery drones circling above */}
-      <DeliveryDrone position={[-1.5, 4.5, 1.5]} scale={1.2} />
-      <DeliveryDrone position={[2.5, 5, -1]} scale={0.9} />
-
-      {/* TRX — Exchange 106 with golden crown */}
-      <group position={[-5.2, 0.93, 3.4]}>
-        <Exchange106 position={[0, 0, 0]} scale={0.85} />
-        <TinyCar position={[1.4, 0, 0.5]} color="#f5c542" rotationY={Math.PI / 2} />
-      </group>
-
-      {/* KL Tower on its forested hill */}
-      <group position={[5.6, 0.93, 3.2]}>
-        <mesh castShadow receiveShadow position={[0, 0.15, 0]}>
-          <sphereGeometry args={[0.95, 9, 7]} />
-          <meshStandardMaterial color={DIORAMA.grass} flatShading />
-        </mesh>
-        <KLTower position={[0, 0.4, 0]} scale={0.7} />
-        <Pine position={[0.8, 0.35, 0.7]} scale={0.6} />
-        <Pine position={[-0.85, 0.35, 0.6]} scale={0.55} />
-      </group>
-
-      {/* dense mid-rise city blocks filling the grid */}
-      <group position={[-3.4, 0.93, 1.2]}>
-        <TowerBlock position={[0, 0, 0]} height={1.4} wall="#eef0f4" roof={DIORAMA.roofOrange} />
-        <TowerBlock position={[0.75, 0, 0.35]} height={1.1} wall="#f2ede0" roof={DIORAMA.roofTerracotta} />
-        <TowerBlock position={[-0.75, 0, 0.4]} height={0.9} wall="#f7f1e3" roof={DIORAMA.roofRed} />
-        <TinyPerson position={[0.2, 0, 0.9]} color={DIORAMA.people[5]} />
-      </group>
-      <group position={[3.4, 0.93, 1.4]}>
-        <TowerBlock position={[0, 0, 0]} height={1.2} wall="#f2ede0" roof={DIORAMA.roofRed} />
-        <PublicBuilding position={[0.9, 0, 0.5]} scale={0.65} wall={DIORAMA.wallBlue} roof={DIORAMA.roofOrange} rotationY={0.4} />
-        <TowerBlock position={[-0.9, 0, 0.4]} height={0.85} wall="#eef0f4" roof={DIORAMA.roofTerracotta} />
-        <TinyPerson position={[0.1, 0, 1]} color={DIORAMA.people[1]} />
-      </group>
-      <group position={[1.2, 0.93, 3.6]}>
-        <PublicBuilding position={[0, 0, 0]} scale={0.7} wall={DIORAMA.wallPink} roof={DIORAMA.roofTerracotta} rotationY={-0.3} />
-        <TowerBlock position={[1, 0, 0.4]} height={1} wall="#f7f1e3" roof={DIORAMA.roofOrange} />
-        <Bench position={[-0.9, 0, 0.5]} rotationY={1} />
-        <TinyPerson position={[0.4, 0, 0.7]} color={DIORAMA.people[3]} />
-      </group>
-      <group position={[-5, 0.93, -4.2]}>
-        <TowerBlock position={[0, 0, 0]} height={1.6} wall="#eef0f4" roof={DIORAMA.roofRed} />
-        <TowerBlock position={[0.85, 0, 0.4]} height={1.2} wall="#f2ede0" roof={DIORAMA.roofOrange} />
-        <TinyCar position={[-0.9, 0, 0.9]} color="#5b9bd5" rotationY={0.8} />
-      </group>
-      <group position={[5, 0.93, -4.4]}>
-        <TowerBlock position={[0, 0, 0]} height={1.5} wall="#f2ede0" roof={DIORAMA.roofTerracotta} />
-        <PublicBuilding position={[-0.95, 0, 0.5]} scale={0.6} wall={DIORAMA.wallYellow} roof={DIORAMA.roofRed} rotationY={-0.4} />
-      </group>
-
-      {/* hotels */}
-      <HotelTower position={[-3.2, 0.93, -5.2]} scale={0.9} wall="#f2ede0" roof="#e2604f" />
-      <HotelTower position={[3.4, 0.93, 5.2]} scale={0.85} wall={DIORAMA.wallBlue} roof="#f5c542" />
-      <HotelTower position={[-6.3, 0.93, -3.4]} scale={0.8} wall={DIORAMA.wallPink} roof="#8b6fc9" />
-
-      {/* central market pavilion near the roundabout */}
-      <MarketPavilion position={[1.9, 0.93, 2.1]} scale={0.9} rotationY={-0.4} stripeColor="#e2604f" />
-      <MarketPavilion position={[-1.9, 0.93, -2.3]} scale={0.8} rotationY={0.5} stripeColor="#5b9bd5" />
-
-      {/* street shops flanking the avenues */}
-      <StreetShop position={[1.1, 0.93, 1.3]} rotationY={-0.4} color="#f0975a" />
-      <StreetShop position={[-1.1, 0.93, -1.5]} rotationY={2.7} color="#77c97a" />
-      <StreetShop position={[-3.4, 0.93, -0.6]} rotationY={1.2} color="#8b6fc9" />
-      <StreetShop position={[3.5, 0.93, 0.7]} rotationY={-1.6} color="#f2b8c6" />
-
-      {/* extra street life: billboards, signs, pedestrians */}
-      <Billboard position={[-1.4, 0.93, -3.8]} rotationY={-0.5} color="#e2604f" />
-      <Billboard position={[4.8, 0.93, 1.2]} rotationY={-0.9} color="#77c97a" />
-      <SaleSign position={[2.2, 0.93, 1.4]} rotationY={-0.5} color="#f5c542" />
-      <SaleSign position={[-5.2, 0.93, 0.8]} rotationY={0.7} color="#e2604f" />
-      <group position={[-2.8, 0.93, -0.8]}>
-        <TinyPerson position={[0, 0, 0]} color={DIORAMA.people[0]} />
-        <TinyPerson position={[0.4, 0, 0.3]} color={DIORAMA.people[2]} />
-      </group>
-      <group position={[3.2, 0.93, 0.2]}>
-        <TinyPerson position={[0, 0, 0]} color={DIORAMA.people[4]} />
-        <TinyPerson position={[-0.4, 0, 0.4]} color={DIORAMA.people[1]} />
-      </group>
-
-      {/* rim quarter: mixed houses + shops */}
-      <group position={[5.4, 0.93, -4.4]}>
-        <TinyHouse position={[0, 0, 0]} rotationY={0.5} roof={DIORAMA.roofOrange} />
-        <TinyHouse position={[1, 0, 0.3]} rotationY={-0.2} roof={DIORAMA.roofRed} wall={DIORAMA.wallPink} />
-        <TowerBlock position={[-0.9, 0, 0.4]} height={1} wall="#f2ede0" roof={DIORAMA.roofTerracotta} />
-        <TinyPerson position={[0.3, 0, 0.9]} color={DIORAMA.people[1]} />
-        <Pine position={[1.6, 0, -0.4]} scale={0.7} />
-      </group>
-      <group position={[-5.6, 0.93, -4]}>
-        <TinyHouse position={[0, 0, 0]} rotationY={0.8} roof={DIORAMA.roofTerracotta} wall={DIORAMA.wallBlue} />
-        <TinyHouse position={[1, 0, 0.4]} rotationY={0.2} roof={DIORAMA.roofOrange} />
-        <RoundTree position={[-0.9, 0, 0.5]} scale={0.8} />
-        <TinyPerson position={[0.4, 0, 1]} color={DIORAMA.people[2]} />
-      </group>
-      <group position={[6, 0.93, 3.6]}>
-        <PublicBuilding position={[0, 0, 0]} scale={0.75} wall={DIORAMA.wallYellow} roof={DIORAMA.roofRed} rotationY={-0.5} />
-        <Pine position={[1, 0, 0.6]} scale={0.7} />
-        <Bench position={[-0.9, 0, 0.5]} rotationY={0.9} />
-      </group>
-      <group position={[-6.2, 0.93, 3]}>
-        <TinyHouse position={[0, 0, 0]} rotationY={-0.6} roof={DIORAMA.roofRed} wall={DIORAMA.wallCream} />
-        <TowerBlock position={[1, 0, 0.3]} height={0.9} wall="#f2ede0" roof={DIORAMA.roofOrange} />
-        <RoundTree position={[0.2, 0, 1]} scale={0.75} />
-      </group>
     </group>
   )
 }
@@ -694,7 +426,7 @@ function DNAIslandContent({
 }) {
   const growth = Math.min(1, confirmedCount / totalCapacity)
   const coreColor = growth > 0.75 ? '#8b5cf6' : growth > 0.4 ? '#b79bef' : '#d8cffa'
-  const scatter = useScatter(46, 3.4, 11)
+  const scatter = useScatter(46, 3.1, 11, [17, 8], { corridorWidth: 1.3, minSpacing: 1.4 })
   return (
     <group>
       <group scale={1.5}>
@@ -703,6 +435,10 @@ function DNAIslandContent({
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.12, 0]}>
         <ringGeometry args={[5.6, 6.6, 24]} />
         <meshStandardMaterial color={DIORAMA.sand} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]}>
+        <ringGeometry args={[6.5, 6.85, 28]} />
+        <meshStandardMaterial color="#ffffff" transparent opacity={0.6} />
       </mesh>
       <Road position={[0, 0.83, 1.8]} length={6.5} width={0.5} />
 
@@ -753,7 +489,7 @@ function DNAIslandContent({
 
       {/* Budget Tower: tall cream tower with coins */}
       <Clickable onClick={() => onLandmark('dna-budget')}>
-        <group position={[-2.4, 0.83, -2.6]}>
+        <group position={[-1.9, 0.83, -2.0]}>
           <TowerBlock position={[0, 0, 0]} height={2.2} wall="#f2dc9e" roof={DIORAMA.roofOrange} />
           <Coin position={[0.8, 1.4, 0.3]} scale={0.6} />
           <Coin position={[-0.7, 2, 0.2]} scale={0.5} />
@@ -780,9 +516,8 @@ function DNAIslandContent({
 
       {/* preference showroom: glass-front department store */}
       <DepartmentStore position={[3.2, 0.83, -3.4]} scale={0.85} wall="#f2ecfa" accent="#b79bef" rotationY={-0.3} />
-      <ATM position={[-1.8, 0.83, -0.6]} rotationY={1} />
-      <Billboard position={[1.8, 0.83, 3]} rotationY={-0.6} color="#b79bef" />
-      <Parcels position={[-3.6, 0.83, 0.8]} count={3} seed={9} />
+      <ATM position={[-2.3, 0.83, -1.0]} rotationY={1} />
+      <Parcels position={[-2.4, 0.83, 0.5]} count={3} seed={9} />
 
       {/* crystal flower gardens (unique flora) */}
       <CrystalFlower position={[1.8, 0.83, 1.8]} color="#c4b5fd" scale={1.2} />
@@ -803,7 +538,7 @@ function DNAIslandContent({
 }
 
 function MarketplaceIslandContent({ onLandmark }: { onLandmark: (id: string) => void; savedCount?: number }) {
-  const scatter = useScatter(44, 3.2, 21)
+  const scatter = useScatter(44, 3.2, 21, [-17, 8], { corridorWidth: 1.3, minSpacing: 1.4 })
   return (
     <group>
       <group scale={1.5}>
@@ -812,6 +547,10 @@ function MarketplaceIslandContent({ onLandmark }: { onLandmark: (id: string) => 
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.12, 0]}>
         <ringGeometry args={[5.6, 6.6, 24]} />
         <meshStandardMaterial color={DIORAMA.sand} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]}>
+        <ringGeometry args={[6.5, 6.85, 28]} />
+        <meshStandardMaterial color="#ffffff" transparent opacity={0.6} />
       </mesh>
       <Road position={[0, 0.83, 0.6]} length={7} width={0.55} />
 
@@ -862,14 +601,14 @@ function MarketplaceIslandContent({ onLandmark }: { onLandmark: (id: string) => 
       </Clickable>
 
       {/* golden spice bazaar (unique market flavour) */}
-      <SpiceStall position={[-2, 0.83, 2.8]} rotationY={0.3} domeColor="#f5c542" />
-      <SpiceStall position={[0.2, 0.83, 3.2]} rotationY={-0.2} domeColor="#e8a04a" />
-      <SpiceStall position={[2.4, 0.83, 2.6]} rotationY={0.5} domeColor="#e2604f" />
+      <SpiceStall position={[-1.0, 0.83, -1.5]} rotationY={0.3} domeColor="#f5c542" />
+      <SpiceStall position={[1.45, 0.83, 1.4]} rotationY={-0.2} domeColor="#e8a04a" />
+      <SpiceStall position={[2.0, 0.83, 2.1]} rotationY={0.5} domeColor="#e2604f" />
       <CoinFountain position={[0, 0.5, 0.4]} />
 
       {/* logistics corner: warehouse + containers + parked trucks */}
       <Warehouse position={[-3.4, 0.83, -3]} scale={0.95} wall="#dce2e8" rotationY={0.2} />
-      <Containers position={[-1.4, 0.83, -3.6]} scale={0.8} rotationY={0.4} />
+      <Containers position={[-1.0, 0.83, -2.5]} scale={0.8} rotationY={0.4} />
       <DeliveryTruck position={[1.8, 0.85, 2.2]} rotationY={-1.2} color="#e2604f" />
       <Parcels position={[2.6, 0.83, 1]} count={4} seed={5} />
       <DeliveryDrone position={[0, 3.8, 1]} scale={1.1} />
@@ -906,7 +645,7 @@ function GardenIslandContent({
   preferences: { key: string; label: string; value: string }[]
 }) {
   const growth = Math.min(1, preferences.length / 8)
-  const scatter = useScatter(60, 3.6, 31)
+  const scatter = useScatter(60, 3.1, 31, [13, -10], { corridorWidth: 1.3, minSpacing: 1.4 })
   return (
     <group>
       <group scale={1.5}>
@@ -915,6 +654,10 @@ function GardenIslandContent({
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.12, 0]}>
         <ringGeometry args={[5.6, 6.6, 24]} />
         <meshStandardMaterial color={DIORAMA.sand} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]}>
+        <ringGeometry args={[6.5, 6.85, 28]} />
+        <meshStandardMaterial color="#ffffff" transparent opacity={0.6} />
       </mesh>
 
       {/* Learning Tree: giant tree in park clearing */}
@@ -963,14 +706,14 @@ function GardenIslandContent({
       </Clickable>
 
       {/* greenhouse nursery */}
-      <Greenhouse position={[2.6, 0.83, 3.6]} scale={0.9} rotationY={-0.3} />
+      <Greenhouse position={[1.7, 0.83, 1.9]} scale={0.9} rotationY={-0.3} />
       {/* flower market stall */}
-      <FlowerStall position={[-1.2, 0.83, 3.4]} scale={0.8} rotationY={0.4} />
+      <FlowerStall position={[-1.1, 0.83, 2.5]} scale={0.8} rotationY={0.4} />
       <DeliveryDrone position={[-2, 3.5, 1.5]} scale={0.9} />
 
       {/* Evidence Library */}
       <Clickable onClick={() => onLandmark('gdn-evidence')}>
-        <PublicBuilding position={[-3.4, 0.83, -1.4]} scale={0.8} wall="#f7f1e3" roof="#77c97a" rotationY={0.5} />
+        <PublicBuilding position={[-2.5, 0.83, -1.1]} scale={0.8} wall="#f7f1e3" roof="#77c97a" rotationY={0.5} />
       </Clickable>
 
       {/* Review Pavilion */}
@@ -992,7 +735,7 @@ function GardenIslandContent({
         </group>
       ))}
       <TinyPerson position={[-1.5, 0.83, 1]} color={DIORAMA.people[3]} />
-      <WindTurbine position={[-4.6, 0.5, 3]} scale={0.7} />
+      <WindTurbine position={[-2.9, 0.5, 2.1]} scale={0.7} />
     </group>
   )
 }
@@ -1008,7 +751,21 @@ function ObservatoryIslandContent({
   eventsCount: number
   topScore: number
 }) {
-  const scatter = useScatter(38, 3.2, 41)
+  const scatter = useScatter(38, 3.2, 41, [-14, -10], {
+    corridorWidth: 1.3,
+    minSpacing: 1.4,
+    avoidPoints: [
+      { x: 2.8, z: 1.4, clear: 1.6 },   // style holo
+      { x: -2.6, z: -1.8, clear: 1.6 }, // colour holo
+      { x: 2.6, z: -1.8, clear: 1.6 },  // radar holo
+      { x: 0, z: 2.8, clear: 1.6 },     // timeline holo
+      { x: -1.2, z: 2.0, clear: 1.6 },  // data center
+      { x: 2.5, z: 2.1, clear: 1.6 },   // radar tower
+      { x: -2.0, z: -2.3, clear: 1.6 }, // broadcast tower
+      { x: 0, z: -0.6, clear: 1.6 },    // dome building
+      { x: 0, z: 2.4, clear: 1.6 },     // vault
+    ],
+  })
   return (
     <group>
       <group scale={1.5}>
@@ -1017,6 +774,10 @@ function ObservatoryIslandContent({
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.12, 0]}>
         <ringGeometry args={[5.6, 6.6, 24]} />
         <meshStandardMaterial color={DIORAMA.sand} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]}>
+        <ringGeometry args={[6.5, 6.85, 28]} />
+        <meshStandardMaterial color="#ffffff" transparent opacity={0.6} />
       </mesh>
 
       {/* Grand Observatory: dome on white base */}
@@ -1071,21 +832,21 @@ function ObservatoryIslandContent({
 
       {/* Saved archive: small vault building */}
       <Clickable onClick={() => onLandmark('obs-saved')}>
-        <group position={[0, 0.83, 3.4]}>
+        <group position={[0, 0.83, 2.4]}>
           <PublicBuilding position={[0, 0, 0]} scale={0.7} wall="#f2ede0" roof="#d96a4f" />
         </group>
       </Clickable>
 
       {/* data center + radar + broadcast tower */}
-      <DataCenter position={[-3.6, 0.83, 3.4]} scale={0.9} rotationY={0.4} />
-      <RadarTower position={[3.8, 0.83, 3.4]} scale={0.85} />
-      <BroadcastTower position={[-4.6, 0.83, -2.6]} scale={0.9} />
+      <DataCenter position={[-1.2, 0.83, 2.0]} scale={0.9} rotationY={0.4} />
+      <RadarTower position={[2.5, 0.83, 2.1]} scale={0.85} />
+      <BroadcastTower position={[-2.0, 0.83, -2.3]} scale={0.9} />
 
       {/* floating star ring (unique celestial magic) */}
       <FloatingStars center={[0, 1.2, 0]} radius={4.2} count={14} />
 
       {/* lighthouse on the edge + planets */}
-      <RefLighthouse position={[4.4, 0.3, 3]} scale={0.8} />
+      <RefLighthouse position={[2.9, 0.3, 1.9]} scale={0.8} />
       {scatter.map((p, i) => (
         <group key={i} position={[p.x, 0.83, p.z]}>
           {p.c < 0.5 ? <Pine position={[0, 0, 0]} scale={0.8 + p.c * 0.6} color="#6f9f7f" /> : <RoundTree position={[0, 0, 0]} scale={0.75 + p.c * 0.5} />}
@@ -1202,14 +963,15 @@ function UniverseSceneImpl({
     <Canvas
       shadows
       dpr={[1, 1.25]}
-      camera={{ position: [0, 13, 21], fov: 50 }}
+      camera={{ position: [0, 34, 53], fov: 50 }}
       gl={{ antialias: true, alpha: true, stencil: false, depth: true, powerPreference: 'high-performance' }}
       style={{ position: 'absolute', inset: 0, zIndex: 0 }}
     >
-      <color attach="background" args={['#b8dfe0']} />
-      <fog attach="fog" args={['#cfe8e4', 70, 160]} />
-      <ambientLight intensity={0.75} />
-      <directionalLight position={[20, 30, 10]} intensity={1.4} castShadow shadow-mapSize={[512, 512]} />
+      <color attach="background" args={['#9fd3ea']} />
+      <fog attach="fog" args={['#bae6fd', 180, 420]} />
+      <ambientLight intensity={0.55} />
+      <hemisphereLight args={['#e0f2fe', '#fef3c7', 1.1]} />
+      <directionalLight position={[24, 34, 14]} intensity={1.8} color="#fffbeb" castShadow shadow-mapSize={[512, 512]} />
       <Suspense fallback={null}>
         <SoftShadows />
         <Clouds material={THREE.MeshBasicMaterial}>
@@ -1319,9 +1081,10 @@ function CameraControls({ active }: { active: WorldId }) {
       <CameraRig active={active} controlsRef={controlsRef} />
       <OrbitControls
         ref={controlsRef}
+        target={[0, 4, 0]}
         enablePan={false}
         minDistance={8}
-        maxDistance={55}
+        maxDistance={95}
         maxPolarAngle={Math.PI / 2.15}
         enableDamping
         dampingFactor={0.08}
