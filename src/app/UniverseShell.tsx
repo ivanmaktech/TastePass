@@ -49,7 +49,7 @@ export function UniverseShell({
       <SceneBridge active={active} onNavigate={onNavigate} onLandmark={onLandmark} />
 
       {/* ---------- floating top bar (layer 2) ---------- */}
-      <header className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-between px-6 py-5">
+      <header className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-between px-6 py-5 max-md:px-3 max-md:pt-2.5 max-md:gap-2">
         {/* logo */}
         <div className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-white/50 bg-white/45 px-5 py-3 shadow-glass backdrop-blur-sm">
           <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-lavender-400 to-pastel-pink text-3xl shadow-glow">🧬</span>
@@ -84,7 +84,7 @@ export function UniverseShell({
         <div className="pointer-events-auto flex items-center gap-2">
           <button
             aria-label="Notifications"
-            className="relative flex h-12 w-12 items-center justify-center rounded-2xl border border-white/50 bg-white/45 shadow-glass backdrop-blur-sm transition hover:bg-white/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400"
+            className="relative flex h-12 w-12 items-center justify-center rounded-2xl border border-white/50 bg-white/45 shadow-glass max-md:h-10 max-md:w-10 backdrop-blur-sm transition hover:bg-white/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400"
           >
             🔔
             {confirmed.length > 0 && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-pastel-pink ring-1 ring-white" />}
@@ -106,7 +106,7 @@ export function UniverseShell({
         <div className="pointer-events-none absolute bottom-6 left-1/2 z-30 flex -translate-x-1/2 md:bottom-8">
           <button
             onClick={() => onNavigate('dna')}
-            className="pointer-events-auto group flex items-center gap-3 rounded-2xl border border-white/50 bg-white/45 px-6 py-3.5 shadow-glass backdrop-blur-sm transition hover:bg-white/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400"
+            className="pointer-events-auto group flex items-center gap-3 rounded-2xl border border-white/50 bg-white/45 px-6 py-3.5 shadow-glass backdrop-blur-sm transition hover:bg-white/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400 max-md:px-3 max-md:py-2"
             aria-label={`Shopping DNA ${completeness}% complete — open DNA Sanctuary`}
           >
             <DnaRing value={completeness} />
@@ -127,13 +127,13 @@ export function UniverseShell({
           islandMode ? 'translate-x-0 opacity-100' : 'pointer-events-none translate-x-[110%] opacity-0'
         }`}
         style={{
-          width: '39vw',
-          minWidth: '520px',
-          maxWidth: '680px',
-          top: '4.5rem',
-          bottom: '1rem',
-          right: '1rem',
-          padding: '24px',
+          width: 'var(--drawer-w, 39vw)',
+          minWidth: 'var(--drawer-min-w, 520px)',
+          maxWidth: 'var(--drawer-max-w, 680px)',
+          top: 'var(--drawer-top, 4.5rem)',
+          bottom: 'var(--drawer-bottom, 1rem)',
+          right: 'var(--drawer-right, 1rem)',
+          padding: 'var(--drawer-pad, 24px)',
           overflowY: 'auto',
           background: 'rgba(255, 255, 255, 0.88)', // no backdrop-filter over WebGL: 60fps, same frosted look
         }}

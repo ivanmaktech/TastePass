@@ -223,7 +223,7 @@ export function TasteBuddyWidget({ product: productProp }: { product?: Product }
         onClick={() => setOpen(!open)}
         whileHover={{ scale: 1.08 }}
         whileTap={{ scale: 0.95 }}
-        className="fixed bottom-5 right-5 z-[60] flex h-16 w-16 items-center justify-center rounded-full border border-white/70 bg-gradient-to-br from-white/90 to-lavender-200/90 shadow-glass-lg backdrop-blur-sm transition-transform duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-500 sm:right-[27rem] sm:max-[920px]:right-5"
+        className="fixed bottom-5 right-5 z-[60] flex h-16 w-16 items-center justify-center rounded-full border border-white/70 bg-gradient-to-br from-white/90 to-lavender-200/90 shadow-glass-lg backdrop-blur-sm transition-transform duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-500 sm:right-[27rem] sm:max-[920px]:right-5 max-md:h-14 max-md:w-14 max-md:bottom-3 max-md:right-3"
         aria-label={open ? 'Close TasteBuddy chat' : 'Open TasteBuddy chat'}
         aria-expanded={open}
         title="Chat with TasteBuddy"

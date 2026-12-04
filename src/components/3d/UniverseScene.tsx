@@ -91,14 +91,16 @@ function CameraRig({ active, controlsRef }: { active: WorldId; controlsRef: Reac
   const lookAt = new THREE.Vector3()
 
   // fly only while far from target; stop overriding once arrived so user zoom/orbit works
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     const world = worlds.find((w) => w.id === active)!
+    // Portrait phones (< 1 aspect) need a wider framing so all gateways stay visible
+    const portraitBoost = state.viewport.aspect < 1 ? 1.25 : 1
     if (active === 'home') {
-      target.set(0, 34, 53) // +16%: all 4 outer islands + shoreline rings + towers in frame
+      target.set(0, 34 * portraitBoost, 53 * portraitBoost) // boosted on portrait screens
       lookAt.set(0, 4.0, 0)
     } else {
       const [x, y, z] = world.position
-      target.set(x + 7, y + 8, z + 13)
+      target.set(x + 7 * portraitBoost, y + 8 * portraitBoost, z + 13 * portraitBoost)
       lookAt.set(x, y + 1.5, z)
     }
     const dist = camera.position.distanceTo(target)
@@ -976,7 +978,7 @@ function UniverseSceneImpl({
       dpr={[1, 1.25]}
       camera={{ position: [0, 34, 53], fov: 50 }}
       gl={{ antialias: true, alpha: true, stencil: false, depth: true, powerPreference: 'high-performance' }}
-      style={{ position: 'absolute', inset: 0, zIndex: 0 }}
+      style={{ position: 'absolute', inset: 0, zIndex: 0, touchAction: 'none' }}
     >
       <color attach="background" args={['#d8ecee']} />
       <fog attach="fog" args={['#d4eaee', 110, 260]} />

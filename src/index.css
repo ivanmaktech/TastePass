@@ -34,3 +34,18 @@ body {
 ::selection {
   @apply bg-lavender-200 text-ink;
 }
+
+/* ---------- Mobile-only drawer/HUD adjustments (< 768px) ----------
+   These override the desktop inline styles on the slide-over drawer by
+   re-declaring the CSS variables it consumes. Desktop is untouched. */
+@media (max-width: 767px) {
+  :root {
+    --drawer-w: calc(100vw - 16px);
+    --drawer-min-w: calc(100vw - 16px);
+    --drawer-max-w: calc(100vw - 16px);
+    --drawer-top: 0.75rem;
+    --drawer-bottom: 0.75rem;
+    --drawer-right: 0.5rem;
+    --drawer-pad: 16px;
+  }
+}
