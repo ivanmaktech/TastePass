@@ -23,6 +23,9 @@ const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Headers': 'Content-Type, Authorization',
 };
 
+/** Result of the upstream ILMU call: a parsed response or why it failed. */
+type IlmuResult = { response: TasteBuddyResponse | null; reason: string }
+
 interface TastebuddyRequest {
   message: string;
   userId?: string;
@@ -79,11 +82,13 @@ async function getCatalogContext(message: string): Promise<{ items: Array<{ titl
 }
 
 /** Offline fallback — still data-driven: uses real catalog items and DNA summary. */
-function buildDemoResponse(req: TastebuddyRequest): TasteBuddyResponse {
+function buildDemoResponse(req: TastebuddyRequest, ilmuReason?: string): TasteBuddyResponse {
   const prefs = req.shoppingDNA?.preferences ?? []
   const prefNames = [...new Set(prefs.map((p) => String(p.value).toLowerCase()))].slice(0, 4)
   const lines: string[] = []
-  lines.push(`(offline mode — the AI service isn't reachable right now)`)
+  lines.push(ilmuReason
+      ? `(offline mode — ILMU error: ${ilmuReason})`
+      : `(offline mode — the AI service isn't reachable right now)`)
   if (req.currentProduct) {
     const p = req.currentProduct
     lines.push(`Looking at "${p.title ?? 'this product'}"${p.price != null ? ` at RM ${p.price}` : ''}.`)
@@ -104,7 +109,7 @@ function buildDemoResponse(req: TastebuddyRequest): TasteBuddyResponse {
   return { reply: lines.join('\n'), buddyState: 'thinking', proposedPreference: null }
 }
 
-async function callIlmu(req: TastebuddyRequest): Promise<TasteBuddyResponse | null> {
+async function callIlmu(req: TastebuddyRequest): Promise<IlmuResult | null> {
   // Trim whitespace and strip accidental surrounding quotes from env values
   // (copy-pasting keys into Vercel often adds quotes or trailing spaces).
   const sanitize = (v: string | undefined) => v?.trim().replace(/^["']|["']$/g, '') || '';
@@ -112,7 +117,7 @@ async function callIlmu(req: TastebuddyRequest): Promise<TasteBuddyResponse | nu
   const baseUrl = sanitize(process.env.ILMU_BASE_URL) || 'https://api.ilmu.ai';
   if (!apiKey) {
     console.error('ILMU_API_KEY is not configured — TasteBuddy falls back to offline mode');
-    return null;
+    return { response: null, reason: 'missing ILMU_API_KEY' };
   }
 
   const systemPrompt = `You are TasteBuddy, a friendly shopping companion for the TastePass app.
@@ -171,32 +176,41 @@ Return STRICT JSON with this shape: {"reply": string, "buddyState": "idle"|"gree
     if (res.status === 429 || res.status === 503 || res.status === 504) {
       const errBody = await res.text().catch(() => '');
       console.error(`ILMU upstream ${res.status}: ${errBody.slice(0, 300)}`);
-      return null;
+      return { response: null, reason: `ILMU error: HTTP ${res.status} (rate limited / overloaded)` };
     }
     if (!res.ok) {
       const errBody = await res.text().catch(() => '');
+      let short = `HTTP ${res.status}`;
+      try {
+        const parsed = JSON.parse(errBody) as { error?: { message?: string } };
+        if (parsed.error?.message) short = `HTTP ${res.status} — ${parsed.error.message}`;
+      } catch { /* keep status-only */ }
       console.error(`ILMU upstream ${res.status}: ${errBody.slice(0, 300)}`);
-      return null;
+      return { response: null, reason: short };
     }
     const data = (await res.json()) as {
       choices?: Array<{ message?: { content?: string } }>;
     };
     const text = data.choices?.[0]?.message?.content;
-    if (!text) return null;
+    if (!text) return { response: null, reason: 'ILMU returned an empty response' };
     // Tolerate models that wrap JSON in code fences.
     const jsonStart = text.indexOf('{');
     const jsonEnd = text.lastIndexOf('}');
-    if (jsonStart === -1 || jsonEnd === -1) return null;
+    if (jsonStart === -1 || jsonEnd === -1) return { response: null, reason: 'ILMU returned non-JSON content' };
     const parsed = JSON.parse(text.slice(jsonStart, jsonEnd + 1)) as Partial<TasteBuddyResponse>;
-    if (typeof parsed.reply !== 'string') return null;
+    if (typeof parsed.reply !== 'string') return { response: null, reason: 'ILMU response missing reply field' };
     return {
-      reply: parsed.reply,
-      buddyState: parsed.buddyState ?? 'thinking',
-      proposedPreference: parsed.proposedPreference ?? null,
+      response: {
+        reply: parsed.reply,
+        buddyState: parsed.buddyState ?? 'thinking',
+        proposedPreference: parsed.proposedPreference ?? null,
+      },
+      reason: '',
     };
   } catch (err) {
-    console.error('ILMU request failed:', err instanceof Error ? err.message : err);
-    return null;
+    const msg = err instanceof Error ? err.message : String(err);
+    console.error('ILMU request failed:', msg);
+    return { response: null, reason: `ILMU request failed: ${msg.slice(0, 120)}` };
   }
 }
 
@@ -282,7 +296,8 @@ export default async function handler(req: VercelReq, res: VercelRes): Promise<v
     body.catalogItems = items
     if (matchedBudget) body.budgetFilter = matchedBudget
 
-    const result = (await callIlmu(body)) ?? buildDemoResponse(body);
+    const ilmu = await callIlmu(body);
+    const result = ilmu?.response ?? buildDemoResponse(body, ilmu?.reason || undefined);
     res.status(200).json(result)
   } catch (err) {
     // Last-resort graceful response: never 500 on a missing key or upstream hiccup.
