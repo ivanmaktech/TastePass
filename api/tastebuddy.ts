@@ -114,7 +114,8 @@ async function callIlmu(req: TastebuddyRequest): Promise<IlmuResult | null> {
   // (copy-pasting keys into Vercel often adds quotes or trailing spaces).
   const sanitize = (v: string | undefined) => v?.trim().replace(/^["']|["']$/g, '') || '';
   const apiKey = sanitize(process.env.ILMU_API_KEY);
-  const baseUrl = sanitize(process.env.ILMU_BASE_URL) || 'https://api.ilmu.ai';
+  const baseUrl = sanitize(process.env.ILMU_BASE_URL) || 'https://api.ilmu.ai/anthropic';
+  const model = sanitize(process.env.ILMU_MODEL) || 'ilmu-glm-5.3';
   if (!apiKey) {
     console.error('ILMU_API_KEY is not configured — TasteBuddy falls back to offline mode');
     return { response: null, reason: 'missing ILMU_API_KEY' };
@@ -152,16 +153,18 @@ Return STRICT JSON with this shape: {"reply": string, "buddyState": "idle"|"gree
   };
 
   try {
-    const res = await fetch(`${baseUrl}/v1/chat/completions`, {
+    const res = await fetch(`${baseUrl}/v1/messages`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
       },
       body: JSON.stringify({
-        model: 'ilmu-mini-v3.3',
+        model,
+        max_tokens: 1024,
+        system: systemPrompt,
         messages: [
-          { role: 'system', content: systemPrompt },
           {
             role: 'user',
             content: `Context:\n${JSON.stringify(context)}\n\nUser message: ${req.message}\n\nRespond with STRICT JSON only.`,
@@ -178,20 +181,27 @@ Return STRICT JSON with this shape: {"reply": string, "buddyState": "idle"|"gree
       console.error(`ILMU upstream ${res.status}: ${errBody.slice(0, 300)}`);
       return { response: null, reason: `ILMU error: HTTP ${res.status} (rate limited / overloaded)` };
     }
+    if (res.status === 429 || res.status === 503 || res.status === 504) {
+      const errBody = await res.text().catch(() => '');
+      console.error(`ILMU upstream ${res.status}: ${errBody.slice(0, 300)}`);
+      return { response: null, reason: `ILMU error: HTTP ${res.status} (rate limited / overloaded)` };
+    }
     if (!res.ok) {
       const errBody = await res.text().catch(() => '');
+      // Extract the upstream's own short message if present (e.g. "API key is inactive")
       let short = `HTTP ${res.status}`;
       try {
-        const parsed = JSON.parse(errBody) as { error?: { message?: string } };
+        const parsed = JSON.parse(errBody) as { error?: { message?: string; type?: string } };
         if (parsed.error?.message) short = `HTTP ${res.status} — ${parsed.error.message}`;
       } catch { /* keep status-only */ }
       console.error(`ILMU upstream ${res.status}: ${errBody.slice(0, 300)}`);
       return { response: null, reason: short };
     }
     const data = (await res.json()) as {
-      choices?: Array<{ message?: { content?: string } }>;
+      content?: Array<{ type: string; text?: string }>;
     };
-    const text = data.choices?.[0]?.message?.content;
+    // Anthropic Messages API: text lives in content blocks of type "text"
+    const text = data.content?.filter((b) => b.type === 'text').map((b) => b.text ?? '').join('') || '';
     if (!text) return { response: null, reason: 'ILMU returned an empty response' };
     // Tolerate models that wrap JSON in code fences.
     const jsonStart = text.indexOf('{');
