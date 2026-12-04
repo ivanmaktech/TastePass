@@ -4,6 +4,15 @@ import type { MarketplaceId, Product } from '../types'
 import { matchProduct } from '../features/product-matching/engine'
 import { getProducts } from '../services/store'
 import { useTastePass } from '../store/TastePassContext'
+
+/** Keeps the global viewedProduct in sync with the detail modal state. */
+function ViewedProductSync({ product }: { product: Product | null }) {
+  const { setViewedProduct } = useTastePass()
+  useEffect(() => {
+    setViewedProduct(product)
+  }, [product, setViewedProduct])
+  return null
+}
 import { ProductCard } from '../components/shopping/ProductCard'
 import { ProductDetailModal } from '../components/shopping/ProductDetailModal'
 import { Badge, GlassButton, GlassPanel } from '../components/ui/Glass'
@@ -11,7 +20,7 @@ import { Badge, GlassButton, GlassPanel } from '../components/ui/Glass'
 type Tab = MarketplaceId | 'all'
 
 export function MarketplaceWorld({ highlight = null }: { highlight?: string | null }) {
-  const { preferences } = useTastePass()
+  const { preferences, setViewedProduct } = useTastePass()
   const [tab, setTab] = useState<Tab>('aurora')
   const [selected, setSelected] = useState<Product | null>(null)
   const [compare, setCompare] = useState<Product[]>([])
@@ -183,7 +192,8 @@ export function MarketplaceWorld({ highlight = null }: { highlight?: string | nu
       </div>
 
       <AnimatePresence>
-        {selected && <ProductDetailModal product={selected} onClose={() => setSelected(null)} />}
+        {selected && <ProductDetailModal product={selected} onClose={() => { setSelected(null); setViewedProduct(null) }} />}
+        <ViewedProductSync product={selected} />
       </AnimatePresence>
       {showCompare && <CompareModal products={compare} onClose={() => setShowCompare(false)} />}
     </div>

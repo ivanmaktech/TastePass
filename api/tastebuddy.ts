@@ -14,7 +14,8 @@
  * If ILMU_API_KEY is not configured, returns a graceful rule-based demo
  * response computed from real product data instead of crashing.
  */
-import type { PreferenceRecord, ShoppingDNA, TasteBuddyResponse, TasteBuddyState } from '../src/types/tastepass';
+import type { PreferenceRecord, ShoppingDNA, TasteBuddyResponse } from '../src/types/tastepass';
+import { createClient } from '@supabase/supabase-js';
 
 const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
@@ -25,6 +26,8 @@ const CORS_HEADERS: Record<string, string> = {
 interface TastebuddyRequest {
   message: string;
   userId?: string;
+  budgetFilter?: number;
+  catalogItems?: Array<{ title: string; price: number; brand: string; style: string | null; colour: string | null; features: string[] }> | null;
   shoppingDNA?: ShoppingDNA | null;
   currentProduct?: {
     id?: string;
@@ -46,78 +49,61 @@ interface TastebuddyRequest {
   marketplace?: string | null;
 }
 
-/** Temporary-intent phrases that must NOT be stored as permanent preferences. */
-const TEMPORARY_INTENT_PATTERNS = [
-  /\bfor (a|an|this|my)\b.*\b(trip|holiday|vacation|travel|hike|event)\b/i,
-  /\b\d+[- ]?day\b/i,
-  /\bthis week(end)?\b/i,
-  /\bjust (for|this)\b/i,
-  /\bneed(ed)? (a|an|one)\b/i,
-];
-
-const PERMANENT_PREFERENCE_PATTERNS = [
-  /\bi (always|usually|generally|prefer|like|love|hate|dislike|avoid)\b/i,
-  /\bdon'?t like\b/i,
-  /\bnever\b/i,
-];
-
-function detectBuddyState(message: string): TasteBuddyState {
-  if (/\?|how|what|why|which|is this/i.test(message)) return 'thinking';
-  if (/\bthank|great|nice|love\b/i.test(message)) return 'happy';
-  if (/\bconfus|wrong|bad|worried|expensive\b/i.test(message)) return 'concerned';
-  return 'greeting';
+/** Server-side Supabase client for catalog reads (service key stays on the server). */
+function getServerSupabase() {
+  const url = (process.env.VITE_SUPABASE_URL ?? process.env.SUPABASE_URL)?.trim().replace(/^["']|["']$/g, '');
+  const key = (process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.VITE_SUPABASE_ANON_KEY)?.trim().replace(/^["']|["']$/g, '');
+  if (!url || !key) return null;
+  return createClient(url, key, { auth: { persistSession: false } });
 }
 
-/**
- * Rule-based fallback response using ONLY real product attributes and the
- * user's Shopping DNA. Used when ILMU_API_KEY is not configured, so the
- * demo never crashes and never fabricates data.
- */
+/** Fetch the relevant catalog items for find/recommend-style messages. */
+async function getCatalogContext(message: string): Promise<{ items: Array<{ title: string; price: number; brand: string; style: string | null; colour: string | null; features: string[] }>; matchedBudget?: number }> {
+  const sb = getServerSupabase();
+  const priceMatch = message.match(/(?:under|below|less than|max|budget)\s*(?:rm|\$|usd)?\s*(\d+)/i);
+  const maxPrice = priceMatch ? Number(priceMatch[1]) : undefined;
+  if (!sb) return { items: [] };
+  let query = sb.from('products').select('title, price, brand, style, colour, features').order('price', { ascending: true }).limit(8);
+  if (maxPrice != null && isFinite(maxPrice)) query = query.lte('price', maxPrice);
+  const { data, error } = await query;
+  if (error || !data) return { items: [] };
+  const items = (data as Array<Record<string, unknown>>).map((d) => ({
+    title: String(d.title),
+    price: Number(d.price),
+    brand: String(d.brand),
+    style: d.style ? String(d.style) : null,
+    colour: d.colour ? String(d.colour) : null,
+    features: Array.isArray(d.features) ? (d.features as string[]) : [],
+  }));
+  return { items, matchedBudget: maxPrice };
+}
+
+/** Offline fallback — still data-driven: uses real catalog items and DNA summary. */
 function buildDemoResponse(req: TastebuddyRequest): TasteBuddyResponse {
-  const p = req.currentProduct;
-  const prefs = req.shoppingDNA?.preferences ?? [];
-  const lines: string[] = [];
-
-  if (p) {
-    lines.push(`Looking at "${p.title}" by ${p.brand}${p.price != null ? ` at RM ${p.price}` : ''}.`);
-    if (typeof p.matchScore === 'number') {
-      lines.push(`Personal match score: ${p.matchScore}%.`);
-    }
-    if (p.matchedReasons && p.matchedReasons.length > 0) {
-      lines.push(`Why it may suit you: ${p.matchedReasons.join('; ')}.`);
-    }
-    if (p.mismatches && p.mismatches.length > 0) {
-      lines.push(`Potential concerns: ${p.mismatches.join('; ')}.`);
-    }
-    if (p.unknownAttributes && p.unknownAttributes.length > 0) {
-      lines.push(`Note: we don't have information on ${p.unknownAttributes.join(', ')} for this product, so it isn't included in the score.`);
-    }
-    lines.push('This is based on your saved preferences — you decide what fits best.');
+  const prefs = req.shoppingDNA?.preferences ?? []
+  const prefNames = [...new Set(prefs.map((p) => String(p.value).toLowerCase()))].slice(0, 4)
+  const lines: string[] = []
+  lines.push(`(offline mode — the AI service isn't reachable right now)`)
+  if (req.currentProduct) {
+    const p = req.currentProduct
+    lines.push(`Looking at "${p.title ?? 'this product'}"${p.price != null ? ` at RM ${p.price}` : ''}.`)
+    if (typeof p.matchScore === 'number') lines.push(`Personal match score: ${p.matchScore}%.`)
+    if (p.matchedReasons && p.matchedReasons.length) lines.push(`Why it may suit you: ${p.matchedReasons.join('; ')}.`)
+    if (p.mismatches && p.mismatches.length) lines.push(`Potential concerns: ${p.mismatches.join('; ')}.`)
+    if (p.unknownAttributes && p.unknownAttributes.length) lines.push(`Note: no info on ${p.unknownAttributes.join(', ')} for this product, so it isn't included in the score.`)
+  } else if (req.catalogItems && req.catalogItems.length > 0) {
+    lines.push(`Here are some backpacks from the catalog${req.budgetFilter ? ` under RM ${req.budgetFilter}` : ''}:`)
+    req.catalogItems.slice(0, 5).forEach((item, i) => lines.push(`${i + 1}. ${item.title} — RM ${item.price} (${item.brand})`))
+    if (prefNames.length) lines.push(`Based on your preferences (${prefNames.join(', ')}), tap any product card in Marketplace Realm and I'll assess how well it fits you.`)
+    else lines.push(`Tap any product card in Marketplace Realm and I'll assess how well it fits your Shopping DNA.`)
   } else {
-    if (prefs.length > 0) {
-      const sample = prefs.slice(0, 3).map((pref) => `${pref.value.toLowerCase()} (${pref.category.toLowerCase()})`);
-      lines.push(`I know ${prefs.length} preference${prefs.length === 1 ? '' : 's'} about your shopping style, including: ${sample.join(', ')}.`);
-    } else {
-      lines.push('I don\'t know your preferences yet — visit the DNA Sanctuary to build your Shopping DNA, then I can assess products for you.');
-    }
-    lines.push('Ask me "Does this suit my preferences?" while viewing a product for a personalised assessment.');
+    lines.push(prefs.length
+      ? `I know ${prefs.length} preferences about your shopping style. Open a product in Marketplace Realm and I'll evaluate it for you.`
+      : `Your Shopping DNA is empty so far — take the onboarding quiz in the DNA Sanctuary so I can personalise recommendations.`)
   }
-
-  // Temporary intent vs permanent preference explanation (PRD 5.5).
-  const isTemporary = TEMPORARY_INTENT_PATTERNS.some((rx) => rx.test(req.message));
-  const looksPermanent = PERMANENT_PREFERENCE_PATTERNS.some((rx) => rx.test(req.message));
-  if (isTemporary && !looksPermanent) {
-    lines.push('I\'ll treat that as a temporary shopping intent for now, not a permanent preference.');
-  }
-
-  return { reply: lines.join(' '), buddyState: detectBuddyState(req.message), proposedPreference: null };
+  return { reply: lines.join('\n'), buddyState: 'thinking', proposedPreference: null }
 }
 
-/**
- * Ask Ilmu (ilmu-mini-v3.3, OpenAI-compatible chat completions) to produce a
- * structured TasteBuddyResponse. The system prompt forbids inventing specs
- * and requires unknownAttributes to be surfaced.
- */
 async function callIlmu(req: TastebuddyRequest): Promise<TasteBuddyResponse | null> {
   // Trim whitespace and strip accidental surrounding quotes from env values
   // (copy-pasting keys into Vercel often adds quotes or trailing spaces).
@@ -136,6 +122,8 @@ Rules you MUST follow:
 - Never pressure the user to buy. No aggressive sales language.
 - Distinguish temporary shopping intent (e.g. "for a 3-day trip") from permanent preferences. Only propose a permanent preference update when the user clearly states a lasting preference (e.g. "I always prefer lightweight backpacks").
 - If you detect a permanent preference, return it as proposedPreference and ask the user to confirm. Never claim it was saved.
+- If the user asks to find/recommend products, refer to the catalog items in the context and mention concrete titles and prices from them.
+- If the user asks whether something suits their preferences while no specific product is open, naturally summarize how their Shopping DNA relates to the catalog items provided, then ask them to tap on any product card in Marketplace Realm or Discovery Garden so you can evaluate that specific item.
 - If the user is correcting you, respect the correction.
 Return STRICT JSON with this shape: {"reply": string, "buddyState": "idle"|"greeting"|"thinking"|"happy"|"surprised"|"concerned", "proposedPreference": {"category": "Style"|"Colour"|"Budget"|"Quality"|"Functionality"|"Shopping Behaviour", "preference_key": string, "value": string, "confidence": number, "reason": string} | null}`;
 
@@ -154,6 +142,8 @@ Return STRICT JSON with this shape: {"reply": string, "buddyState": "idle"|"gree
       : null,
     marketplace: req.marketplace ?? null,
     currentProduct: req.currentProduct ?? null,
+    catalogItems: req.catalogItems ?? null,
+    budgetFilter: req.budgetFilter ?? null,
   };
 
   try {
@@ -286,6 +276,12 @@ export default async function handler(req: VercelReq, res: VercelRes): Promise<v
   if (body.currentProduct && typeof body.currentProduct !== 'object') body.currentProduct = null
 
   try {
+    // Always fetch catalog context so find/recommend queries and the no-product
+    // case both get real items from the database (never hardcoded strings).
+    const { items, matchedBudget } = await getCatalogContext(message)
+    body.catalogItems = items
+    if (matchedBudget) body.budgetFilter = matchedBudget
+
     const result = (await callIlmu(body)) ?? buildDemoResponse(body);
     res.status(200).json(result)
   } catch (err) {

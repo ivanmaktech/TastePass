@@ -17,7 +17,7 @@ const suggestions = [
   'I always prefer lightweight',
 ]
 
-export function TasteBuddyWidget({ product }: { product?: Product }) {
+export function TasteBuddyWidget({ product: productProp }: { product?: Product }) {
   const [open, setOpen] = useState(false)
   const [messages, setMessages] = useState<ChatMessage[]>(() =>
     getMessages().length > 0 ? getMessages() : [greeting()],
@@ -27,7 +27,10 @@ export function TasteBuddyWidget({ product }: { product?: Product }) {
   const abortRef = useRef<AbortController | null>(null)
   const endRef = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
-  const { refresh } = useTastePass()
+  const { refresh, viewedProduct } = useTastePass()
+  // Prefer the globally viewed product (set by any island's detail modal);
+  // fall back to the explicitly passed prop.
+  const product = viewedProduct ?? productProp
   // actions for the last assistant message (rendered under it)
   const [lastActions, setLastActions] = useState<ChatAction[]>([])
   const [handledProposal, setHandledProposal] = useState(false)

@@ -7,6 +7,9 @@ interface TastePassState {
   profile: UserProfile
   preferences: Preference[]
   savedIds: string[]
+  /** Product the user currently has open in a detail modal (any island) — read by TasteBuddy. */
+  viewedProduct: Product | null
+  setViewedProduct: (p: Product | null) => void
   onboarded: boolean
   refresh: () => void
   completeOnboarding: (label: string) => void
@@ -24,6 +27,7 @@ export function TastePassProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<UserProfile>(store.getProfile())
   const [preferences, setPreferences] = useState<Preference[]>(store.getPreferences())
   const [savedIds, setSavedIds] = useState<string[]>(store.getSavedProductIds())
+  const [viewedProduct, setViewedProduct] = useState<Product | null>(null)
 
   const refresh = useCallback(() => {
     setProfile(store.getProfile())
@@ -58,6 +62,8 @@ export function TastePassProvider({ children }: { children: ReactNode }) {
       profile,
       preferences,
       savedIds,
+      viewedProduct,
+      setViewedProduct,
       onboarded: profile.onboardedAt != null,
       refresh,
       completeOnboarding: (label) => {
@@ -103,7 +109,7 @@ export function TastePassProvider({ children }: { children: ReactNode }) {
         return added
       },
     }),
-    [profile, preferences, savedIds, refresh],
+    [profile, preferences, savedIds, viewedProduct, refresh],
   )
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
