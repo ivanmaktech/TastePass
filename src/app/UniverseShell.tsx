@@ -106,7 +106,7 @@ export function UniverseShell({
         <div className="pointer-events-none absolute bottom-6 left-1/2 z-30 flex -translate-x-1/2 md:bottom-8">
           <button
             onClick={() => onNavigate('dna')}
-            className="pointer-events-auto group flex items-center gap-3 rounded-2xl border border-white/50 bg-white/45 px-6 py-3.5 shadow-glass backdrop-blur-sm transition hover:bg-white/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400 max-md:px-3 max-md:py-2 max-md:bottom-4 max-md:left-3 max-md:right-20 max-md:z-30"
+            className="pointer-events-auto group flex items-center gap-3 rounded-2xl border border-white/50 bg-white/45 px-6 py-3.5 shadow-glass backdrop-blur-sm transition hover:bg-white/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400 max-md:px-3 max-md:py-2 max-md:bottom-[74px] max-md:left-3 max-md:right-20 max-md:z-30"
             aria-label={`Shopping DNA ${completeness}% complete — open DNA Sanctuary`}
           >
             <DnaRing value={completeness} />
@@ -123,7 +123,7 @@ export function UniverseShell({
 
       {/* ---------- functional glass sidebar (layer 3) ---------- */}
       <aside
-        className={`absolute right-4 top-16 bottom-4 z-20 flex max-sm:w-[95vw] flex-col overflow-hidden rounded-3xl border border-white/50 shadow-glass-lg transition-all duration-300 ${
+        className={`absolute right-4 top-16 bottom-4 z-20 flex max-sm:w-[95vw] flex-col overflow-hidden rounded-3xl border border-white/50 shadow-glass-lg transition-all duration-300 max-md:fixed max-md:inset-x-3 max-md:top-3 max-md:bottom-3 max-md:w-auto max-md:max-w-none max-md:min-w-0 max-md:z-[60] max-md:bg-[#0d111d]/95 max-md:backdrop-blur-xl max-md:border max-md:border-white/15 max-md:rounded-2xl ${
           islandMode ? 'translate-x-0 opacity-100' : 'pointer-events-none translate-x-[110%] opacity-0'
         }`}
         style={{
@@ -182,7 +182,7 @@ export function UniverseShell({
 
       {/* mobile island nav (bottom) */}
       {active === 'home' && (
-        <nav aria-label="Island navigation mobile" className="pointer-events-auto absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 gap-1.5 rounded-2xl border border-white/50 bg-white/40 p-1.5 shadow-glass backdrop-blur-sm md:hidden">
+        <nav aria-label="Island navigation mobile" className="pointer-events-auto absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 gap-1.5 rounded-2xl border border-white/50 bg-white/40 p-1.5 shadow-glass backdrop-blur-sm md:hidden max-md:right-20">
           {worlds.map((w) => {
             const a = islandAccent[w.id]
             return (

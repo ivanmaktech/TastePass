@@ -223,7 +223,7 @@ export function TasteBuddyWidget({ product: productProp }: { product?: Product }
         onClick={() => setOpen(!open)}
         whileHover={{ scale: 1.08 }}
         whileTap={{ scale: 0.95 }}
-        className="fixed bottom-5 right-5 z-[60] flex h-16 w-16 items-center justify-center rounded-full border border-white/70 bg-gradient-to-br from-white/90 to-lavender-200/90 shadow-glass-lg backdrop-blur-sm transition-transform duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-500 sm:right-[27rem] sm:max-[920px]:right-5 max-md:h-14 max-md:w-14 max-md:bottom-3 max-md:right-3"
+        className="fixed bottom-5 right-5 z-[60] flex h-16 w-16 items-center justify-center rounded-full border border-white/70 bg-gradient-to-br from-white/90 to-lavender-200/90 shadow-glass-lg backdrop-blur-sm transition-transform duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-500 sm:right-[27rem] sm:max-[920px]:right-5 max-md:h-14 max-md:w-14 max-md:bottom-3 max-md:right-3 max-md:z-[65]"
         aria-label={open ? 'Close TasteBuddy chat' : 'Open TasteBuddy chat'}
         aria-expanded={open}
         title="Chat with TasteBuddy"
@@ -239,11 +239,11 @@ export function TasteBuddyWidget({ product: productProp }: { product?: Product }
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.96 }}
             transition={{ type: 'spring', damping: 26, stiffness: 320 }}
-            className="fixed bottom-24 right-5 z-[60] flex h-[560px] w-[min(92vw,540px)] min-w-[420px] flex-col overflow-hidden rounded-3xl border border-white/60 shadow-glass-lg sm:right-[27rem] sm:max-[920px]:right-5"
+            className="fixed bottom-24 right-5 z-[60] flex h-[560px] w-[min(92vw,540px)] min-w-[420px] max-md:w-auto max-md:max-w-none max-md:min-w-0 flex-col overflow-hidden rounded-3xl border border-white/60 shadow-glass-lg sm:right-[27rem] sm:max-[920px]:right-5"
             role="dialog"
             aria-label="TasteBuddy chat"
           >
-            <div className="flex items-center gap-3 border-b border-lavender-100 bg-gradient-to-r from-lavender-100/80 to-pastel-pink/60 px-4 py-3">
+            <div className="flex items-center gap-3 border-b border-lavender-100 bg-gradient-to-r from-lavender-100/80 to-pastel-pink/60 px-4 py-3 max-md:w-full max-md:min-w-0">
               <span className="text-3xl">🤖</span>
               <div className="flex-1">
                 <p className="text-base font-semibold text-ink">TasteBuddy</p>
@@ -253,7 +253,7 @@ export function TasteBuddyWidget({ product: productProp }: { product?: Product }
               </div>
             </div>
 
-            <div className="flex-1 space-y-3 overflow-y-auto overflow-x-hidden px-4 py-3">
+            <div className="flex-1 space-y-3 overflow-y-auto overflow-x-hidden px-4 py-3 max-md:w-full max-md:min-w-0">
               {messages.map((m) => (
                 <div key={m.id} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                   <div
@@ -355,7 +355,7 @@ export function TasteBuddyWidget({ product: productProp }: { product?: Product }
             </div>
 
             {messages.length <= 1 && (
-              <div className="flex flex-wrap gap-1.5 px-4 pb-2">
+              <div className="flex flex-wrap gap-1.5 px-4 pb-2 max-md:w-full max-md:min-w-0">
                 {suggestions.map((s) => (
                   <button
                     key={s}
@@ -369,7 +369,7 @@ export function TasteBuddyWidget({ product: productProp }: { product?: Product }
             )}
 
             <form
-              className="flex gap-2 border-t border-lavender-100 p-3"
+              className="flex gap-2 border-t border-lavender-100 p-3 max-md:w-full max-md:min-w-0"
               onSubmit={(e) => {
                 e.preventDefault()
                 send(input)
