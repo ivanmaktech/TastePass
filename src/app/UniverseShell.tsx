@@ -106,7 +106,7 @@ export function UniverseShell({
         <div className="pointer-events-none absolute bottom-6 left-1/2 z-30 flex -translate-x-1/2 md:bottom-8">
           <button
             onClick={() => onNavigate('dna')}
-            className="pointer-events-auto group flex items-center gap-3 rounded-2xl border border-white/50 bg-white/45 px-6 py-3.5 shadow-glass backdrop-blur-sm transition hover:bg-white/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400 max-md:px-3 max-md:py-2"
+            className="pointer-events-auto group flex items-center gap-3 rounded-2xl border border-white/50 bg-white/45 px-6 py-3.5 shadow-glass backdrop-blur-sm transition hover:bg-white/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400 max-md:px-3 max-md:py-2 max-md:bottom-4 max-md:left-3 max-md:right-20 max-md:z-30"
             aria-label={`Shopping DNA ${completeness}% complete — open DNA Sanctuary`}
           >
             <DnaRing value={completeness} />

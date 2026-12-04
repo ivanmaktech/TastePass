@@ -253,7 +253,7 @@ export function TasteBuddyWidget({ product: productProp }: { product?: Product }
               </div>
             </div>
 
-            <div className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
+            <div className="flex-1 space-y-3 overflow-y-auto overflow-x-hidden px-4 py-3">
               {messages.map((m) => (
                 <div key={m.id} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                   <div
@@ -360,7 +360,7 @@ export function TasteBuddyWidget({ product: productProp }: { product?: Product }
                   <button
                     key={s}
                     onClick={() => send(s)}
-                    className="rounded-full border border-lavender-200 bg-white/70 px-3 py-1.5 text-xs text-ink-soft transition hover:bg-lavender-50"
+                    className="rounded-full border border-lavender-200 bg-white/70 px-3 py-1.5 text-xs text-ink-soft transition hover:bg-lavender-50 max-w-full"
                   >
                     {s}
                   </button>

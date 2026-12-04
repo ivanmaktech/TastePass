@@ -94,10 +94,10 @@ function CameraRig({ active, controlsRef }: { active: WorldId; controlsRef: Reac
   useFrame((state, delta) => {
     const world = worlds.find((w) => w.id === active)!
     // Portrait phones (< 1 aspect) need a wider framing so all gateways stay visible
-    const portraitBoost = state.viewport.aspect < 1 ? 1.25 : 1
+    const portraitBoost = state.viewport.aspect < 1 ? 1.3 : 1
     if (active === 'home') {
       target.set(0, 34 * portraitBoost, 53 * portraitBoost) // boosted on portrait screens
-      lookAt.set(0, 4.0, 0)
+      lookAt.set(0, 4.0 - (portraitBoost > 1 ? 0.35 : 0), 0)
     } else {
       const [x, y, z] = world.position
       target.set(x + 7 * portraitBoost, y + 8 * portraitBoost, z + 13 * portraitBoost)
