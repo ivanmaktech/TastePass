@@ -24,6 +24,7 @@ export function TasteBuddyWidget({ product }: { product?: Product }) {
   )
   const [input, setInput] = useState('')
   const [typing, setTyping] = useState(false)
+  const abortRef = useRef<AbortController | null>(null)
   const endRef = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
   const { refresh } = useTastePass()
@@ -60,6 +61,16 @@ export function TasteBuddyWidget({ product }: { product?: Product }) {
   /** Try the real TasteBuddy serverless API; fall back to the rule-based engine. */
   async function sendToBackend(trimmed: string) {
     let reply: ChatReply | null = null
+    let hadError = false
+    // Abort any still-pending request from a previous turn before sending.
+    if (abortRef.current) {
+      try { abortRef.current.abort() } catch { /* already aborted */ }
+      abortRef.current = null
+    }
+    const controller = new AbortController()
+    abortRef.current = controller
+    // Client-side timeout: never wait longer than 15s before falling back.
+    const timeoutId = setTimeout(() => controller.abort(), 15000)
     try {
       const res = await fetch('/api/tastebuddy', {
         method: 'POST',
@@ -104,8 +115,12 @@ export function TasteBuddyWidget({ product }: { product?: Product }) {
             : null,
           marketplace: product ? marketplaceInfo[product.marketplace].name : null,
         }),
+        signal: controller.signal,
       })
-      if (res.ok) {
+      if (!res.ok) {
+        // HTTP 429 / 500 / 504 — show a clean error bubble, then fall back below.
+        hadError = true
+      } else {
         const data = (await res.json()) as {
           reply: string
           buddyState?: string
@@ -142,7 +157,12 @@ export function TasteBuddyWidget({ product }: { product?: Product }) {
         reply = { text: data.reply, actions }
       }
     } catch {
-      /* offline or API not deployed — fall back below */
+      // Network failure, timeout (abort), or offline — fall back to local engine.
+      hadError = true
+    } finally {
+      // ALWAYS clean up: release the reader lock / abort controller refs.
+      clearTimeout(timeoutId)
+      abortRef.current = null
     }
     if (!reply) {
       // Local rule-based fallback keeps the rich actions (product cards, navigation).
@@ -150,6 +170,11 @@ export function TasteBuddyWidget({ product }: { product?: Product }) {
         product,
         marketplaceName: product ? marketplaceInfo[product.marketplace].name : undefined,
       })
+      if (hadError && !product) {
+        reply.text = 'I had trouble reaching the AI service just now, so here\'s my offline take:\n\n' + reply.text
+      }
+    } else if (hadError) {
+      reply.text = '(reconnected after a slow AI response)\n\n' + reply.text
     }
     const botMsg: ChatMessage = { id: newMessageId(), role: 'assistant', text: reply.text, timestamp: Date.now(), contextProductId: product?.id }
     setMessages((prev) => [...prev, botMsg])

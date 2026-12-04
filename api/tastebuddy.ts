@@ -14,7 +14,7 @@
  * If ILMU_API_KEY is not configured, returns a graceful rule-based demo
  * response computed from real product data instead of crashing.
  */
-import type { ShoppingDNA, TasteBuddyResponse, TasteBuddyState } from '../src/types/tastepass';
+import type { PreferenceRecord, ShoppingDNA, TasteBuddyResponse, TasteBuddyState } from '../src/types/tastepass';
 
 const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
@@ -211,12 +211,29 @@ export default async function handler(req: Request): Promise<Response> {
     });
   }
 
-  if (!body.message || typeof body.message !== 'string') {
+  // Sanitize: coerce the message to a clean string and strip null/undefined extras
+  // so malformed turn-2+ payloads (extra fields, null values) never cause 400/500.
+  const message = typeof body.message === 'string' ? body.message.trim().slice(0, 2000) : '';
+  if (!message) {
     return new Response(JSON.stringify({ error: 'Missing required field: message' }), {
       status: 400,
       headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
     });
   }
+  body.message = message
+  // Sanitize shoppingDNA preferences: keep only clean known-shape entries.
+  if (body.shoppingDNA && Array.isArray(body.shoppingDNA.preferences)) {
+    body.shoppingDNA.preferences = body.shoppingDNA.preferences
+      .filter((p) => p && typeof p === 'object' && typeof p.value !== 'undefined' && p.value !== null)
+      .map((p) => ({
+        category: String(p.category ?? 'Shopping Behaviour'),
+        preference_key: String(p.preference_key ?? 'unknown'),
+        value: String(p.value),
+        preference_type: p.preference_type === 'inferred' ? 'inferred' : 'explicit',
+        confidence: typeof p.confidence === 'number' && isFinite(p.confidence) ? p.confidence : 0.5,
+      })) as PreferenceRecord[]
+  }
+  if (body.currentProduct && typeof body.currentProduct !== 'object') body.currentProduct = null
 
   try {
     const result = (await callIlmu(body)) ?? buildDemoResponse(body);
