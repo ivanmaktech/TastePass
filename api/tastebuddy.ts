@@ -119,8 +119,15 @@ function buildDemoResponse(req: TastebuddyRequest): TasteBuddyResponse {
  * and requires unknownAttributes to be surfaced.
  */
 async function callIlmu(req: TastebuddyRequest): Promise<TasteBuddyResponse | null> {
-  const apiKey = process.env.ILMU_API_KEY;
-  if (!apiKey) return null;
+  // Trim whitespace and strip accidental surrounding quotes from env values
+  // (copy-pasting keys into Vercel often adds quotes or trailing spaces).
+  const sanitize = (v: string | undefined) => v?.trim().replace(/^["']|["']$/g, '') || '';
+  const apiKey = sanitize(process.env.ILMU_API_KEY);
+  const baseUrl = sanitize(process.env.ILMU_BASE_URL) || 'https://api.ilmu.ai';
+  if (!apiKey) {
+    console.error('ILMU_API_KEY is not configured — TasteBuddy falls back to offline mode');
+    return null;
+  }
 
   const systemPrompt = `You are TasteBuddy, a friendly shopping companion for the TastePass app.
 Rules you MUST follow:
@@ -150,7 +157,7 @@ Return STRICT JSON with this shape: {"reply": string, "buddyState": "idle"|"gree
   };
 
   try {
-    const res = await fetch('https://api.ilmu.ai/v1/chat/completions', {
+    const res = await fetch(`${baseUrl}/v1/chat/completions`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -167,8 +174,20 @@ Return STRICT JSON with this shape: {"reply": string, "buddyState": "idle"|"gree
         ],
         temperature: 0.4,
       }),
+      // 25s: allows for cold starts + full LLM inference without aborting early.
+      // Vercel maxDuration is 60s, so this stays well inside the function budget.
+      signal: AbortSignal.timeout(25000),
     });
-    if (!res.ok) return null;
+    if (res.status === 429 || res.status === 503 || res.status === 504) {
+      const errBody = await res.text().catch(() => '');
+      console.error(`ILMU upstream ${res.status}: ${errBody.slice(0, 300)}`);
+      return null;
+    }
+    if (!res.ok) {
+      const errBody = await res.text().catch(() => '');
+      console.error(`ILMU upstream ${res.status}: ${errBody.slice(0, 300)}`);
+      return null;
+    }
     const data = (await res.json()) as {
       choices?: Array<{ message?: { content?: string } }>;
     };
@@ -185,7 +204,8 @@ Return STRICT JSON with this shape: {"reply": string, "buddyState": "idle"|"gree
       buddyState: parsed.buddyState ?? 'thinking',
       proposedPreference: parsed.proposedPreference ?? null,
     };
-  } catch {
+  } catch (err) {
+    console.error('ILMU request failed:', err instanceof Error ? err.message : err);
     return null;
   }
 }
