@@ -25,12 +25,6 @@ const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Headers': 'Content-Type, Authorization',
 };
 
-const json = (status: number, payload: unknown): Response =>
-  new Response(JSON.stringify(payload), {
-    status,
-    headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
-  });
-
 // ---------------------------------------------------------------- Supabase
 // Server-side client built per-request using env vars. Supabase JS is a plain
 // HTTPS client, so it works inside a Vercel Node function without a browser.
@@ -86,68 +80,120 @@ function normaliseExtractedProduct(raw: Record<string, unknown>, marketplace: Ma
   };
 }
 
-export default async function handler(req: Request): Promise<Response> {
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { status: 204, headers: CORS_HEADERS });
+// Vercel standard Node.js handler signature: (req, res) => void.
+// (The previous Web-Fetch style returned `Response` objects, which Vercel's
+// Node runtime ignores — causing 60s timeouts. All responses go through res.)
+type VercelReq = {
+  method?: string
+  url?: string
+  body?: unknown
+  query?: Record<string, string | string[] | undefined>
+}
+
+type VercelRes = {
+  setHeader: (name: string, value: string) => void
+  status: (code: number) => { json: (payload: unknown) => void; end: () => void }
+}
+
+function applyCors(res: VercelRes) {
+  for (const [name, value] of Object.entries(CORS_HEADERS)) {
+    res.setHeader(name, value)
+  }
+}
+
+function readBody(req: VercelReq): Record<string, unknown> | null {
+  const raw = req.body
+  if (!raw) return null
+  if (typeof raw === 'string') {
+    try {
+      return JSON.parse(raw) as Record<string, unknown>
+    } catch {
+      return null
+    }
+  }
+  return raw as Record<string, unknown>
+}
+
+export default async function handler(req: VercelReq, res: VercelRes): Promise<void> {
+  applyCors(res)
+
+  if (req.method === 'GET') {
+    // Parse query params from the URL (Node-style req needs manual parsing)
+    const url = new URL(req.url ?? `http://localhost/?${new URLSearchParams(req.query as Record<string,string>).toString()}`)
+    const userId = url.searchParams.get('userId')
+    if (!userId) {
+      res.status(400).json({ error: 'Missing query parameter: userId' })
+      return
+    }
+    const dna = await fetchDNA(userId)
+    res.status(200).json({ dna })
+    return
   }
 
-  try {
-    if (req.method === 'GET') {
-      const url = new URL(req.url);
-      const userId = url.searchParams.get('userId');
-      if (!userId) return json(400, { error: 'Missing query parameter: userId' });
-      const dna = await fetchDNA(userId);
-      return json(200, { dna });
+  if (req.method === 'POST') {
+    const body = readBody(req) as {
+      action?: 'assess' | 'feedback'
+      userId?: string
+      marketplace?: MarketplaceName
+      product?: Record<string, unknown>
+      feedbackTag?: QuickFeedbackTag
+    } | null
+    if (!body) {
+      res.status(400).json({ error: 'Invalid JSON body' })
+      return
+    }
+    if (!body.userId) {
+      res.status(400).json({ error: 'Missing field: userId' })
+      return
     }
 
-    if (req.method === 'POST') {
-      const body = (await req.json()) as {
-        action?: 'assess' | 'feedback';
-        userId?: string;
-        marketplace?: MarketplaceName;
-        product?: Record<string, unknown>;
-        feedbackTag?: QuickFeedbackTag;
-      };
-
-      if (!body.userId) return json(400, { error: 'Missing field: userId' });
-
-      if (body.action === 'assess') {
-        if (!body.product) return json(400, { error: 'Missing field: product' });
-        const marketplace: MarketplaceName = body.marketplace ?? 'Marketplace A';
-        const product = normaliseExtractedProduct(body.product, marketplace);
-        const dna = await fetchDNA(body.userId);
-        const assessment = evaluateProduct(product, dna.preferences);
-        return json(200, {
-          assessment,
-          dna: { completeness: dna.completeness, preferenceCount: dna.preferences.length },
-          unknownAttributes: assessment.unknownAttributes,
-        });
+    if (body.action === 'assess') {
+      if (!body.product) {
+        res.status(400).json({ error: 'Missing field: product' })
+        return
       }
-
-      if (body.action === 'feedback') {
-        if (!body.feedbackTag) return json(400, { error: 'Missing field: feedbackTag' });
-        const validTags: QuickFeedbackTag[] = ['Too expensive', 'Too bulky', 'Wrong colour', 'Not my style', 'I like this', 'I prefer something lighter'];
-        if (!validTags.includes(body.feedbackTag)) {
-          return json(400, { error: `Invalid feedbackTag. Valid: ${validTags.join(', ')}` });
-        }
-        const result = await processQuickFeedback(
-          body.userId,
-          body.feedbackTag,
-          body.product ? normaliseExtractedProduct(body.product, body.marketplace ?? 'Marketplace A') : undefined
-        );
-        if (result.error) return json(500, { error: result.error });
-        return json(200, {
-          ok: true,
-          needsConfirmation: result.needsConfirmation,
-          preference: result.preference,
-        });
-      }
-
-      return json(400, { error: "Invalid action. Use 'assess' or 'feedback'" });
+      const marketplace: MarketplaceName = body.marketplace ?? 'Marketplace A'
+      const product = normaliseExtractedProduct(body.product, marketplace)
+      const dna = await fetchDNA(body.userId)
+      const assessment = evaluateProduct(product, dna.preferences)
+      res.status(200).json({
+        assessment,
+        dna: { completeness: dna.completeness, preferenceCount: dna.preferences.length },
+        unknownAttributes: assessment.unknownAttributes,
+      })
+      return
     }
 
-    return json(405, { error: 'Method not allowed' });
-  } catch (err) {
-    return json(500, { error: err instanceof Error ? err.message : 'Internal error' });
+    if (body.action === 'feedback') {
+      if (!body.feedbackTag) {
+        res.status(400).json({ error: 'Missing field: feedbackTag' })
+        return
+      }
+      const validTags: QuickFeedbackTag[] = ['Too expensive', 'Too bulky', 'Wrong colour', 'Not my style', 'I like this', 'I prefer something lighter']
+      if (!validTags.includes(body.feedbackTag)) {
+        res.status(400).json({ error: `Invalid feedbackTag. Valid: ${validTags.join(', ')}` })
+        return
+      }
+      const result = await processQuickFeedback(
+        body.userId,
+        body.feedbackTag,
+        body.product ? normaliseExtractedProduct(body.product, body.marketplace ?? 'Marketplace A') : undefined,
+      )
+      if (result.error) {
+        res.status(500).json({ error: result.error })
+        return
+      }
+      res.status(200).json({
+        ok: true,
+        needsConfirmation: result.needsConfirmation,
+        preference: result.preference,
+      })
+      return
+    }
+
+    res.status(400).json({ error: "Invalid action. Use 'assess' or 'feedback'" })
+    return
   }
+
+  res.status(405).json({ error: 'Method not allowed' })
 }

@@ -210,35 +210,65 @@ Return STRICT JSON with this shape: {"reply": string, "buddyState": "idle"|"gree
   }
 }
 
-export default async function handler(req: Request): Promise<Response> {
+// Vercel standard Node.js handler signature: (req, res) => void.
+// The previous Web-Fetch style (returning a `Response`) caused Vercel to log
+// "default export returned a 'Response'" and hang until the 60s timeout —
+// responses MUST be sent via res.status(...).json(...) instead.
+type VercelReq = {
+  method?: string
+  body?: unknown
+  headers?: Record<string, string | string[] | undefined>
+}
+
+type VercelRes = {
+  setHeader: (name: string, value: string) => void
+  status: (code: number) => { json: (payload: unknown) => void; end: () => void }
+}
+
+function applyCors(res: VercelRes) {
+  for (const [name, value] of Object.entries(CORS_HEADERS)) {
+    res.setHeader(name, value)
+  }
+}
+
+/** Safely read the request body whether Vercel parsed it or passed a raw string. */
+function readBody(req: VercelReq): TastebuddyRequest | null {
+  const raw = req.body
+  if (!raw) return null
+  if (typeof raw === 'string') {
+    try {
+      return JSON.parse(raw) as TastebuddyRequest
+    } catch {
+      return null
+    }
+  }
+  return raw as TastebuddyRequest
+}
+
+export default async function handler(req: VercelReq, res: VercelRes): Promise<void> {
+  applyCors(res)
+
   if (req.method === 'OPTIONS') {
-    return new Response(null, { status: 204, headers: CORS_HEADERS });
+    res.status(204).end()
+    return
   }
   if (req.method !== 'POST') {
-    return new Response(JSON.stringify({ error: 'Method not allowed' }), {
-      status: 405,
-      headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
-    });
+    res.status(405).json({ error: 'Method not allowed' })
+    return
   }
 
-  let body: TastebuddyRequest;
-  try {
-    body = (await req.json()) as TastebuddyRequest;
-  } catch {
-    return new Response(JSON.stringify({ error: 'Invalid JSON body' }), {
-      status: 400,
-      headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
-    });
+  const body = readBody(req)
+  if (!body) {
+    res.status(400).json({ error: 'Invalid JSON body' })
+    return
   }
 
   // Sanitize: coerce the message to a clean string and strip null/undefined extras
-  // so malformed turn-2+ payloads (extra fields, null values) never cause 400/500.
-  const message = typeof body.message === 'string' ? body.message.trim().slice(0, 2000) : '';
+  // so malformed turn-2+ payloads (extra fields, null values) never cause a 400/500.
+  const message = typeof body.message === 'string' ? body.message.trim().slice(0, 2000) : ''
   if (!message) {
-    return new Response(JSON.stringify({ error: 'Missing required field: message' }), {
-      status: 400,
-      headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
-    });
+    res.status(400).json({ error: 'Missing required field: message' })
+    return
   }
   body.message = message
   // Sanitize shoppingDNA preferences: keep only clean known-shape entries.
@@ -257,16 +287,10 @@ export default async function handler(req: Request): Promise<Response> {
 
   try {
     const result = (await callIlmu(body)) ?? buildDemoResponse(body);
-    return new Response(JSON.stringify(result), {
-      status: 200,
-      headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
-    });
+    res.status(200).json(result)
   } catch (err) {
     // Last-resort graceful response: never 500 on a missing key or upstream hiccup.
     const fallback = buildDemoResponse(body);
-    return new Response(JSON.stringify({ ...fallback, _error: err instanceof Error ? err.message : 'unknown' }), {
-      status: 200,
-      headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
-    });
+    res.status(200).json({ ...fallback, _error: err instanceof Error ? err.message : 'unknown' })
   }
 }

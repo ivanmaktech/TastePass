@@ -14,17 +14,34 @@ const product = {
   durability_rating: null, capacity_liters: 18, features: ['Laptop sleeve', 'Water-resistant zipper'],
   unknownAttributes: ['Durability'], matchScore: 75, matchedReasons: ['Within budget'], mismatches: [],
 };
-const req = new Request('http://localhost/api/tastebuddy', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({
-    message: 'I always prefer lightweight backpacks. Is this product good for a 3-day trip?',
-    userId: 'test-user',
-    shoppingDNA: { userId: 'test-user', preferences: [], explicitPreferences: [], inferredPreferences: [], shoppingPersonality: null, completeness: 0 },
-    currentProduct: product,
-    marketplace: 'Marketplace A',
-  }),
-});
-const res = await handler(req);
-console.log('status:', res.status);
-console.log(JSON.stringify(await res.json(), null, 2));
+const payload = {
+  message: 'I always prefer lightweight backpacks. Is this product good for a 3-day trip?',
+  userId: 'test-user',
+  shoppingDNA: { userId: 'test-user', preferences: [], explicitPreferences: [], inferredPreferences: [], shoppingPersonality: null, completeness: 0 },
+  currentProduct: product,
+  marketplace: 'Marketplace A',
+};
+
+// Collect the JSON payload the handler sends via res.status().json()
+let captured: unknown = null;
+let capturedStatus = 0;
+const res = {
+  setHeader: () => {},
+  status(code: number) {
+    capturedStatus = code;
+    return {
+      json: (payload: unknown) => {
+        captured = payload;
+      },
+      end: () => {},
+    };
+  },
+};
+
+await handler(
+  { method: 'POST', body: JSON.stringify(payload), headers: { 'content-type': 'application/json' } },
+  res,
+);
+
+console.log('status:', capturedStatus);
+console.log(JSON.stringify(captured, null, 2));
