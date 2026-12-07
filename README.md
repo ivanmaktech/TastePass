@@ -55,7 +55,7 @@ Score = Σ(weight × attributeMatch) / Σ(applicable weights) × 100
 ## 🤖 TasteBuddy — AI Shopping Companion
 
 <div align="center">
-<img src="docs/screenshots/tastebuddy-chat.png" alt="TasteBuddy chat evaluating a product" width="380">
+<img src="docs/screenshots/insight-observatory.png" alt="Insight Observatory drawer over the 3D world" width="420">
 </div>
 
 A context-aware chat assistant grounded **strictly** in your stored DNA and real product attributes:
