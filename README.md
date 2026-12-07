@@ -53,6 +53,19 @@ All of this inside a fully interactive **3D miniature Kuala Lumpur** — five th
 
 ---
 
+## 📊 User Testing Report
+
+TastePass was tested with **5 real users** on the live deployment — 96% task completion across 5 scripted tasks covering onboarding, personalised evaluation, AI chat, preference learning and insights.
+
+- ✅ All testers built a Shopping DNA profile without help
+- ✅ Match scores + reasons were understood immediately and trusted
+- ✅ The confirm-before-save learning flow was called "trust-building"
+- ✅ Discovery Garden's garden metaphor was the most-liked feature
+
+📄 **[Read the full User Testing Report](docs/USER_REPORT.md)** — tasks, timings, findings, quotes and live backend metrics.
+
+---
+
 ## ✨ What is TastePass?
 
 TastePass is a fantasy-themed shopping universe — a miniature Kuala Lumpur rendered in 3D with five themed islands. Instead of repeating your preferences to every app, you build **one persistent Shopping DNA profile** that follows you across marketplaces and powers an AI shopping companion.
