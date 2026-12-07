@@ -19,6 +19,40 @@
 
 ---
 
+## 🎯 The Problem We're Solving
+
+Online shopping has a personalisation problem — and it affects everyone:
+
+| For shoppers | For the platforms |
+|---|---|
+| 🔄 **Starting from zero everywhere** — your preferences live in silos. Amazon doesn't know what you told Zalando. Every app makes you re-explain yourself | 📊 **Generic recommendations** — popular items dominate; niche but genuinely-fitting products never surface |
+| 🗣️ **Repeating yourself endlessly** — "no bulky bags, I prefer minimalist, under RM 200" — again, and again, on every platform | 🤖 **AI assistants with amnesia** — chatbots forget you the moment the session ends |
+| 🎁 **Bad purchase decisions** — reviews tell you about the *product*, never whether it fits *you* | 🔍 **No trust in the scoring** — black-box algorithms offer no explanation of why something was recommended |
+| 🧳 **Context-blind suggestions** — nothing adapts to real situations like "lightweight bag for a 3-day trip" | |
+
+The result: hours wasted comparing products that were never right for you, and a genuine loss of trust in online shopping.
+
+## 💡 Our Solution
+
+**TastePass** turns your shopping preferences into a **persistent, portable Shopping DNA profile** — and wraps it in an experience that makes preference management genuinely enjoyable:
+
+1. **Teach it once.** A one-minute visual quiz in the DNA Sanctuary captures your style, colours, budget and priorities.
+2. **Let AI work for you.** TasteBuddy, your AI companion, evaluates real products against your DNA — grounded strictly in actual product data, honest about what it doesn't know, and always asking before it saves anything about you.
+3. **Watch it learn.** Quick feedback ("too bulky", "wrong colour") becomes structured, confidence-scored preferences — proposed, never imposed. You confirm; you stay in control.
+4. **Carry it everywhere.** One DNA, applied consistently across two marketplaces with different catalogues — proving the profile is truly portable.
+
+All of this inside a fully interactive **3D miniature Kuala Lumpur** — five themed islands connected by bridges, with the Petronas Twin Towers as the centrepiece — because preference management shouldn't feel like filling out a form.
+
+## 🌟 How It Impacts Users
+
+- **⏱️ Hours saved** — the engine evaluates every product in the catalog against your DNA instantly. What used to be an evening of comparison shopping becomes seconds of scanning match scores.
+- **🎯 Better decisions** — transparent match scores with reasons (*why* it matches, what's unknown), so you trust the recommendation instead of guessing.
+- **🧠 Compounding value** — every feedback makes the DNA smarter. The profile you build today makes every future purchase decision faster and more accurate — across every marketplace.
+- **🔐 Genuine data ownership** — explicit preferences are structurally protected from silent AI overwrites (enforced at the database level), unknown product attributes are honestly declared, and all analytics come only from your real stored activity. You can inspect, edit or delete every single preference.
+- **🌍 A portable identity** — the architecture proves the DNA concept works across *any* marketplace that adopts the model. Today: two demo marketplaces. Tomorrow: any partner store.
+
+---
+
 ## ✨ What is TastePass?
 
 TastePass is a fantasy-themed shopping universe — a miniature Kuala Lumpur rendered in 3D with five themed islands. Instead of repeating your preferences to every app, you build **one persistent Shopping DNA profile** that follows you across marketplaces and powers an AI shopping companion.
